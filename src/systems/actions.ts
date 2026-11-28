@@ -16,6 +16,7 @@ import type { ResourceId } from '../data/resources';
 import type { ResearchId } from '../data/research';
 import type { SpellId } from '../data/spells';
 import type { ClassId } from '../data/units';
+import type { RoomId } from '../data/rooms';
 import type { MessageKey } from '../i18n/de';
 import { clickEnemy, endBattle, startBattle } from './battle';
 import { build, clearTile, tileAt, upgrade } from './castle';
@@ -36,6 +37,7 @@ import { startFinale } from './finale';
 import { cancelCountdown, dismissResult, requestBattle } from './scene';
 import { startLoop, toggleCurse } from './loop';
 import { buySkill } from './skills';
+import { seeRoom } from './rooms';
 import type { GameState } from './state';
 import { recruit } from './units';
 
@@ -69,6 +71,7 @@ export type Action =
   | { type: 'setThrottle'; throttle: number }
   | { type: 'startFinale' }
   | { type: 'dismissResult' }
+  | { type: 'seeRoom'; room: RoomId }
   | { type: 'requestBattle' }
   | { type: 'cancelCountdown' }
   | { type: 'toggleCurse'; curse: string }
@@ -194,6 +197,8 @@ function execute(state: GameState, action: Action): MessageKey | null {
       return startFinale(state);
     case 'dismissResult':
       return dismissResult(state);
+    case 'seeRoom':
+      return seeRoom(state, action.room);
     case 'requestBattle':
       return requestBattle(state);
     case 'cancelCountdown':

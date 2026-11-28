@@ -25,6 +25,9 @@
 
 .iso-grid {
   position: relative;
+  /* Eigene Stapelebene: Die Tiefensortierung der Felder (z-index) bleibt im Raster und
+     schiebt sich nicht über Fenster wie die Raum-Vorstellung. */
+  isolation: isolate;
   zoom: var(--iso-zoom, 2);
   image-rendering: pixelated;
   flex: none;

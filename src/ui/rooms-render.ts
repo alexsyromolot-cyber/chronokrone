@@ -7,21 +7,28 @@ import { SPELL_IDS } from '../data/spells';
 import { t } from '../i18n';
 import { spellLevel } from '../systems/spells';
 import type { GameState } from '../systems/state';
-import { achievementsHtml, statsHtml } from './achievements-panel';
+import { statsHtml } from './achievements-panel';
 import { castleHtml, type CastleUi } from './castle-panel';
 import { chronicleHtml } from './chronicle-panel';
 import { el, esc, setHtml } from './dom';
-import { completionHtml } from './finale-panel';
 import { loopHtml } from './loop-panel';
-import { companionsHtml, marketHtml } from './market-panel';
+import { marketHtml } from './market-panel';
 import { ordersHtml, ordersLogHtml } from './orders-panel';
 import { wallUpgradeHtml } from './panels-top';
-import { bestiaryHtml, unitsHtml } from './people-panels';
-import { relicsHtml } from './reactor-panel';
+import { unitsHtml } from './people-panels';
 import { researchHtml } from './research-panel';
 import { skillsHtml, type DrillUi } from './skills-panel';
+import { introReplayHtml } from './room-intro';
+import { bookHtml, type BookUi } from './treasury-book';
 import { spellbookHtml } from './spells-panel';
 import { timeMachineHtml } from './timemachine-panel';
+
+/** UI-Zustände der Räume (nicht gespeichert), gehalten in main.ts. */
+export interface RoomUis {
+  castle: CastleUi;
+  drill: DrillUi;
+  book: BookUi;
+}
 
 export type Reveal = (panel: HTMLElement, visible: boolean) => void;
 
@@ -43,16 +50,10 @@ export function showRoom(room: RoomId | null, reducedMotion: boolean): boolean {
   return opened;
 }
 
-export function renderRoom(
-  state: GameState,
-  room: RoomId | null,
-  castleUi: CastleUi,
-  drillUi: DrillUi,
-  reveal: Reveal,
-): void {
+export function renderRoom(state: GameState, room: RoomId | null, ui: RoomUis, reveal: Reveal): void {
   switch (room) {
     case 'bau':
-      setHtml(el('#castle-body'), castleHtml(state, castleUi));
+      setHtml(el('#castle-body'), castleHtml(state, ui.castle));
       reveal(el('#wall-panel'), !!state.unlocked.wall);
       if (state.unlocked.wall) setHtml(el('#wall-body'), wallUpgradeHtml(state));
       break;
@@ -60,7 +61,7 @@ export function renderRoom(
       setHtml(el('#units-body'), unitsHtml(state));
       break;
     case 'uebung':
-      setHtml(el('#skills-body'), skillsHtml(state, drillUi));
+      setHtml(el('#skills-body'), skillsHtml(state, ui.drill));
       break;
     case 'bibliothek':
       setHtml(el('#research-body'), researchHtml(state));
@@ -87,24 +88,15 @@ export function renderRoom(
       );
       break;
     }
-    case 'schatzkammer': {
-      reveal(el('#bestiary'), !!state.unlocked.bestiary);
-      if (state.unlocked.bestiary) setHtml(el('#bestiary-body'), bestiaryHtml(state));
-      // Begleiter gibt es ab Epoche 2 usw.; einmal gefunden, bleibt eine Sammlung sichtbar.
-      const companions = state.epoch >= 2 || Object.keys(state.companions).length > 0;
-      reveal(el('#companions'), companions);
-      if (companions) setHtml(el('#companions-body'), companionsHtml(state));
-      const relics = state.epoch >= 4 || Object.keys(state.relics).length > 0;
-      reveal(el('#relics'), relics);
-      if (relics) setHtml(el('#relics-body'), relicsHtml(state));
-      const completion = state.epoch >= 5 || state.loop.count > 0;
-      reveal(el('#completion'), completion);
-      if (completion) setHtml(el('#completion-body'), completionHtml(state));
-      const anyAchievement = Object.keys(state.achievements).length > 0;
-      reveal(el('#achievements'), anyAchievement);
-      if (anyAchievement) setHtml(el('#achievements-body'), achievementsHtml(state));
+    case 'schatzkammer':
+      setHtml(el('#treasury-body'), bookHtml(state, ui.book));
+      // Umblättern: Die Klasse kommt nachträglich ans fertige Element. Stünde sie im HTML,
+      // würde das nächste Zeichnen ohne sie die Seite austauschen und die Animation abbrechen.
+      if (ui.book.turn) {
+        document.querySelector('.book-spread')?.classList.add(`turn-${ui.book.turn}`);
+        ui.book.turn = null;
+      }
       break;
-    }
     case 'chronik': {
       const chronicle = state.totalShards > 0;
       reveal(el('#chronicle'), chronicle);
@@ -115,7 +107,7 @@ export function renderRoom(
       break;
     }
     case 'archiv':
-      setHtml(el('#stats-body'), statsHtml(state));
+      setHtml(el('#stats-body'), statsHtml(state) + introReplayHtml(state));
       break;
     case null:
       break;

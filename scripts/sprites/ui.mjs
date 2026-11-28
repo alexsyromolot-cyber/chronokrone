@@ -718,9 +718,345 @@ const EQ_ICONS = {
   },
 };
 
+// ---------- Schatzkammer: Begleiter, Relikte, Kapitel des Buchs ----------
+
+const COMPANION_ICONS = {
+  // Kampfgans mit Helm.
+  battleGoose: (p) => {
+    p.ball(6, 8, 4.5, 3, ramp('#f0f0f0'));
+    p.cyl(7, 2, 2, 6, ramp('#f0f0f0'));
+    p.ball(8, 2.5, 2, 2, ramp('#8d93a6'));
+    p.rect(10, 3, 2, 1, '#f0a030');
+    p.set(8, 3, '#202020');
+    p.rect(4, 11, 1, 1, '#f0a030');
+    p.rect(7, 11, 1, 1, '#f0a030');
+  },
+  // Roboterkatze: eckiger Kopf mit Ohren und Leuchtaugen.
+  robotCat: (p) => {
+    const m = ramp('#8d93a6');
+    p.poly(
+      [
+        [2, 1],
+        [4, 4],
+        [2, 4],
+      ],
+      m[2],
+    );
+    p.poly(
+      [
+        [10, 1],
+        [10, 4],
+        [8, 4],
+      ],
+      m[2],
+    );
+    p.rect(2, 4, 8, 6, m[2]);
+    p.rect(2, 4, 8, 1, m[3]);
+    p.rect(4, 6, 1, 1, '#7ef0ff');
+    p.rect(7, 6, 1, 1, '#7ef0ff');
+    p.rect(5, 8, 2, 1, m[0]);
+    p.line(0, 7, 2, 7, m[3]);
+    p.line(10, 7, 11, 7, m[3]);
+  },
+  // Dampfpony: Kopf mit Messing-Schornstein.
+  steamPony: (p) => {
+    const b = ramp('#8a5a3a');
+    p.poly(
+      [
+        [3, 3],
+        [8, 3],
+        [10, 9],
+        [6, 11],
+        [4, 7],
+      ],
+      b[2],
+    );
+    p.rect(3, 3, 5, 1, b[3]);
+    p.rect(2, 1, 3, 3, '#3a2410');
+    p.cyl(8, 0, 2, 4, BRASS);
+    p.set(9, 0, '#d0d0d0');
+    p.set(6, 5, '#202020');
+  },
+  // Grubenkanarienvogel.
+  mineCanary: (p) => {
+    p.ball(6, 7, 4, 3.5, ramp('#f0d040'));
+    p.ball(7, 4, 2.5, 2.5, ramp('#f0d040'));
+    p.rect(9, 4, 2, 1, '#f08030');
+    p.set(7, 3, '#202020');
+    p.rect(1, 6, 2, 2, ramp('#f0d040')[1]);
+    p.rect(5, 1, 3, 1, ramp('#c8963a')[3]);
+  },
+  // Professoren-Eule mit Brille.
+  owlProfessor: (p) => {
+    const o = ramp('#8a6a4a');
+    p.ball(6, 6.5, 5, 5, o);
+    p.poly(
+      [
+        [1, 1],
+        [3, 3],
+        [1, 3],
+      ],
+      o[2],
+    );
+    p.poly(
+      [
+        [11, 1],
+        [11, 3],
+        [9, 3],
+      ],
+      o[2],
+    );
+    p.ball(4, 5, 1.8, 1.8, ramp('#f0f0e0'));
+    p.ball(8, 5, 1.8, 1.8, ramp('#f0f0e0'));
+    p.set(4, 5, '#202020');
+    p.set(8, 5, '#202020');
+    p.line(5, 5, 7, 5, BRASS[3]);
+    p.rect(6, 7, 1, 2, '#f0a030');
+  },
+  // Kröten-Vertrauter mit Krone.
+  toadFamiliar: (p) => {
+    p.ball(6, 8, 5, 3.5, ramp('#5a9a4a'));
+    p.ball(3.5, 4.5, 1.8, 1.8, ramp('#5a9a4a'));
+    p.ball(8.5, 4.5, 1.8, 1.8, ramp('#5a9a4a'));
+    p.set(3, 4, '#202020');
+    p.set(8, 4, '#202020');
+    p.line(3, 9, 9, 9, '#2a4a20');
+    p.rect(5, 1, 3, 2, BRASS[3]);
+    p.set(5, 0, BRASS[4]);
+    p.set(7, 0, BRASS[4]);
+  },
+  // Falke, Flügel gespreizt.
+  hawk: (p) => {
+    const h = ramp('#7a5a3a');
+    p.poly(
+      [
+        [0, 3],
+        [6, 6],
+        [12, 3],
+        [9, 8],
+        [3, 8],
+      ],
+      h[2],
+    );
+    p.ball(6, 6, 2, 3, h);
+    p.ball(6, 3, 1.6, 1.6, ramp('#d8c8a8'));
+    p.set(7, 3, '#f0c030');
+    p.rect(5, 9, 2, 2, h[1]);
+  },
+  // Kohlenmaulwurf mit Grubenlampe.
+  coalMole: (p) => {
+    p.ball(6, 7, 5, 4, ramp('#4a4050'));
+    p.ball(9, 8, 1.5, 1.2, ramp('#e89a9a'));
+    p.rect(3, 2, 6, 2, ramp('#c8963a')[2]);
+    p.rect(5, 1, 2, 2, '#ffe66d');
+    p.rect(2, 10, 2, 1, '#e89a9a');
+    p.rect(7, 10, 2, 1, '#e89a9a');
+  },
+};
+
+const RELIC_ICONS = {
+  // Bleischürze.
+  leadApron: (p) => {
+    const l = ramp('#6a7080');
+    p.poly(
+      [
+        [3, 2],
+        [9, 2],
+        [10, 11],
+        [2, 11],
+      ],
+      l[2],
+    );
+    p.rect(3, 2, 6, 1, l[3]);
+    p.line(3, 2, 1, 0, '#3a3a40');
+    p.line(9, 2, 11, 0, '#3a3a40');
+    p.ball(6, 7, 2, 2, ramp('#f0d040'));
+    p.set(6, 7, '#202020');
+  },
+  // Gesprungene Sanduhr.
+  crackedHourglass: (p) => {
+    p.rect(2, 0, 8, 1, WOOD[3]);
+    p.rect(2, 11, 8, 1, WOOD[3]);
+    p.poly(
+      [
+        [3, 1],
+        [9, 1],
+        [6, 6],
+      ],
+      GLASS,
+    );
+    p.poly(
+      [
+        [6, 6],
+        [9, 11],
+        [3, 11],
+      ],
+      GLASS,
+    );
+    p.poly(
+      [
+        [4, 8],
+        [8, 8],
+        [9, 11],
+        [3, 11],
+      ],
+      SAND[3],
+    );
+    p.line(7, 2, 5, 5, '#f8f8ff');
+    p.line(5, 5, 7, 7, '#f8f8ff');
+  },
+  // Goldene Waage.
+  goldenScale: (p) => {
+    p.line(6, 1, 6, 10, BRASS[3]);
+    p.rect(3, 10, 7, 1, BRASS[2]);
+    p.line(1, 3, 11, 3, BRASS[4]);
+    p.line(1, 3, 0, 7, BRASS[2]);
+    p.line(1, 3, 3, 7, BRASS[2]);
+    p.rect(0, 7, 4, 1, BRASS[3]);
+    p.line(11, 3, 9, 6, BRASS[2]);
+    p.rect(8, 6, 4, 1, BRASS[3]);
+  },
+  // Glücks-Isotop: leuchtendes Kleeblatt.
+  luckyIsotope: (p) => {
+    const g = ramp('#6af06a');
+    p.ball(4, 4, 2.2, 2.2, g);
+    p.ball(8, 4, 2.2, 2.2, g);
+    p.ball(4, 8, 2.2, 2.2, g);
+    p.ball(8, 8, 2.2, 2.2, g);
+    p.ball(6, 6, 1.4, 1.4, ramp('#f0f0a0'));
+    p.line(8, 9, 11, 11, '#3a8a3a');
+  },
+  // Doppelschlag: zwei gekreuzte Klingen.
+  twinStrike: (p) => {
+    p.line(1, 10, 10, 1, '#e8ecf8');
+    p.line(2, 1, 11, 10, '#c8ccd8');
+    p.line(0, 8, 3, 11, BRASS[3]);
+    p.line(9, 11, 11, 8, BRASS[3]);
+  },
+  // Spiegelschild.
+  mirrorShield: (p) => {
+    p.poly(
+      [
+        [1, 1],
+        [11, 1],
+        [10, 7],
+        [6, 11],
+        [2, 7],
+      ],
+      BRASS[2],
+    );
+    p.poly(
+      [
+        [2, 2],
+        [10, 2],
+        [9, 7],
+        [6, 10],
+        [3, 7],
+      ],
+      ramp('#b8d8f0')[3],
+    );
+    p.line(4, 3, 7, 6, '#ffffff');
+  },
+  // Brennender Kelch.
+  burningChalice: (p) => {
+    p.poly(
+      [
+        [2, 4],
+        [10, 4],
+        [8, 7],
+        [4, 7],
+      ],
+      BRASS[3],
+    );
+    p.rect(5, 7, 2, 3, BRASS[2]);
+    p.rect(3, 10, 6, 1, BRASS[3]);
+    p.poly(
+      [
+        [3, 4],
+        [5, 0],
+        [6, 2],
+        [8, 0],
+        [9, 4],
+      ],
+      '#f07a30',
+    );
+    p.poly(
+      [
+        [5, 4],
+        [6, 1],
+        [7, 4],
+      ],
+      '#ffe66d',
+    );
+  },
+  // Schatzkarte mit rotem Kreuz.
+  treasureMap: (p) => {
+    p.rect(1, 2, 10, 8, PARCH[3]);
+    p.rect(1, 2, 1, 8, PARCH[1]);
+    p.rect(10, 2, 1, 8, PARCH[1]);
+    p.line(3, 8, 6, 5, '#8a6a4a');
+    p.line(6, 5, 8, 6, '#8a6a4a');
+    p.line(7, 4, 9, 6, '#c03030');
+    p.line(9, 4, 7, 6, '#c03030');
+  },
+};
+
+const BOOK_ICONS = {
+  // Bestiarium: Alien-Kopf.
+  beasts: (p) => {
+    p.ball(6, 5, 5, 4.5, ramp('#9ad1d4'));
+    p.ball(4, 5, 1.4, 1.8, ramp('#202030'));
+    p.ball(8, 5, 1.4, 1.8, ramp('#202030'));
+    p.line(3, 9, 2, 11, '#6a9a9c');
+    p.line(6, 9, 6, 11, '#6a9a9c');
+    p.line(9, 9, 10, 11, '#6a9a9c');
+  },
+  companions: (p) => COMPANION_ICONS.battleGoose(p),
+  relics: (p) => RELIC_ICONS.burningChalice(p),
+  // Vollendung: Krone.
+  completion: (p) => {
+    p.poly(
+      [
+        [1, 3],
+        [4, 6],
+        [6, 1],
+        [8, 6],
+        [11, 3],
+        [10, 10],
+        [2, 10],
+      ],
+      BRASS[3],
+    );
+    p.rect(2, 9, 9, 1, BRASS[2]);
+    p.set(6, 6, '#c03030');
+  },
+  // Erfolge: Wachssiegel.
+  achievements: (p) => {
+    p.ball(6, 6, 5, 5, ramp('#a3423a'));
+    p.poly(
+      [
+        [6, 3],
+        [7, 5],
+        [9, 5],
+        [7.5, 7],
+        [8, 9],
+        [6, 8],
+        [4, 9],
+        [4.5, 7],
+        [3, 5],
+        [5, 5],
+      ],
+      ramp('#a3423a')[4],
+    );
+  },
+};
+
 export function drawUi() {
   return {
     ...Object.fromEntries(Object.entries(SKILL_ICONS).map(([id, draw]) => [`sk-${id}`, icon(draw)])),
+    ...Object.fromEntries(Object.entries(COMPANION_ICONS).map(([id, draw]) => [`co-${id}`, icon(draw)])),
+    ...Object.fromEntries(Object.entries(RELIC_ICONS).map(([id, draw]) => [`re-${id}`, icon(draw)])),
+    ...Object.fromEntries(Object.entries(BOOK_ICONS).map(([id, draw]) => [`bk-${id}`, icon(draw)])),
     ...Object.fromEntries(Object.entries(EQ_ICONS).map(([id, draw]) => [`eq-${id}`, icon(draw)])),
     ...Object.fromEntries(Object.entries(INFO_ICONS).map(([id, draw]) => [`ic-${id}`, icon(draw)])),
     strip: strip(),

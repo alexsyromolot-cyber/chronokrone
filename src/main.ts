@@ -8,6 +8,7 @@ import './shell.css';
 import './hud.css';
 import './iso.css';
 import './drill.css';
+import './book.css';
 import { FixedStepLoop } from './core/loop';
 import { installDebugPanel } from './dev/debug-panel';
 import { getLocale, setLocale, t, tk } from './i18n';
@@ -23,6 +24,7 @@ import { newGame, tick } from './systems/game';
 import { addLog, type FxEvent, type GameState } from './systems/state';
 import type { CastleUi } from './ui/castle-panel';
 import type { DrillUi } from './ui/skills-panel';
+import { bookView, chapterPages, type BookUi, type Chapter } from './ui/treasury-book';
 import type { ClassId } from './data/units';
 import type { BuildingId } from './data/buildings';
 import { el, setHtml } from './ui/dom';
@@ -47,7 +49,8 @@ import { EPOCHS, epochDef } from './data/epochs';
 import { shardsForJump, tokensForJump } from './systems/prestige';
 import { BATTLE_RESOURCES, type RoomId } from './data/rooms';
 import { phase } from './systems/scene';
-import { roomUnlocked } from './systems/rooms';
+import { introPending, roomUnlocked } from './systems/rooms';
+import { roomIntroHtml } from './ui/room-intro';
 import { Shell } from './ui/shell';
 import { pushToast, type ToastKind } from './ui/toasts';
 import { countdownHtml, eventModalHtml, resultHtml } from './ui/overlays';
@@ -85,6 +88,8 @@ const loop = new FixedStepLoop((dt) => tick(state, dt));
 const castleUi: CastleUi = { selected: { x: 2, y: 3 }, build: null, numbers: false };
 /** Übungsplatz: gewählte Klasse und gewählter Knoten im Skillbaum. */
 const drillUi: DrillUi = { cls: null, node: null };
+/** Schatzkammer-Buch: offenes Kapitel und Seite. */
+const bookUi: BookUi = { chapter: 'beasts', page: 0, turn: null };
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const reducedMotion = () => state.settings.reducedMotion || prefersReducedMotion.matches;
 
@@ -160,7 +165,7 @@ function renderVillage(room: RoomId | null): void {
   // Die Spieloption „Bewegung reduzieren“ gilt auch fürs CSS (pulsierende Knoten usw.).
   document.body.classList.toggle('reduced-motion', reducedMotion());
   showRoom(room, reducedMotion());
-  renderRoom(state, room, castleUi, drillUi, reveal);
+  renderRoom(state, room, { castle: castleUi, drill: drillUi, book: bookUi }, reveal);
   if (room === 'bau') fitIsoZoom();
 }
 
@@ -177,6 +182,15 @@ function fitIsoZoom(): void {
   el('#castle-body').style.setProperty('--iso-zoom', String(zoom));
 }
 
+/** Raum-Vorstellung des Erzählers: beim ersten Betreten oder als Wiederholung aus dem Archiv. */
+let introReplay: RoomId | null = null;
+function introOverlayHtml(): string {
+  if (shell.phase !== 'village') return '';
+  if (introReplay) return roomIntroHtml(introReplay, true);
+  const room = currentRoom(state, villageUi);
+  return room && introPending(state, room) ? roomIntroHtml(room, false) : '';
+}
+
 /** Ereignis (pausiert das Spiel) hat Vorrang vor dem Ergebnisfenster der Schlacht. */
 function renderOverlay(): void {
   const box = el('#overlay');
@@ -184,7 +198,7 @@ function renderOverlay(): void {
     ? eventModalHtml(state)
     : state.scene.result && shell.phase === 'battle'
       ? resultHtml(state)
-      : '';
+      : introOverlayHtml();
   box.hidden = html === '';
   if (html) setHtml(box, html);
 }
@@ -439,6 +453,17 @@ function installInput(debug: { toggle(): void }): void {
       openCredits();
       return;
     }
+    const replay = target.closest<HTMLElement>('[data-intro-replay]');
+    if (replay) {
+      introReplay = replay.dataset.introReplay as RoomId;
+      renderPanels();
+      return;
+    }
+    if (target.closest('[data-intro-close]')) {
+      introReplay = null;
+      renderPanels();
+      return;
+    }
     const tab = target.closest<HTMLElement>('[data-room-tab]');
     if (tab) {
       const id = tab.dataset.roomTab as RoomId;
@@ -461,6 +486,29 @@ function installInput(debug: { toggle(): void }): void {
     }
     if (target.closest('[data-narrator]')) {
       narratorOpen = !narratorOpen;
+      renderPanels();
+      return;
+    }
+    // Buch der Schatzkammer: Kapitel, Umblättern, Sprung über die Bildleiste.
+    const bookChapter = target.closest<HTMLElement>('[data-book-chapter]');
+    if (bookChapter) {
+      bookUi.chapter = bookChapter.dataset.bookChapter as Chapter;
+      bookUi.page = 0;
+      bookUi.turn = 'next';
+      renderPanels();
+      return;
+    }
+    const bookTurn = target.closest<HTMLElement>('[data-book-turn], [data-book-page]');
+    if (bookTurn) {
+      const view = bookView(state, bookUi);
+      if (!view.chapter) return;
+      const pages = chapterPages(view.chapter);
+      const step = Number(bookTurn.dataset.bookTurn ?? 0);
+      const target =
+        bookTurn.dataset.bookPage !== undefined ? Number(bookTurn.dataset.bookPage) : view.page + step;
+      bookUi.chapter = view.chapter;
+      bookUi.turn = target === view.page ? null : (step || target - view.page) > 0 ? 'next' : 'prev';
+      bookUi.page = ((target % pages) + pages) % pages;
       renderPanels();
       return;
     }
@@ -534,6 +582,12 @@ function installInput(debug: { toggle(): void }): void {
       toggleSettings();
     } else if (e.key === 'Escape') {
       toggleSettings(false);
+      // Esc betritt den Raum (bzw. schließt die Wiederholung) – die Vorstellung ist nie eine Falle.
+      if (introReplay) introReplay = null;
+      else {
+        const room = currentRoom(state, villageUi);
+        if (shell.phase === 'village' && room && introPending(state, room)) run({ type: 'seeRoom', room });
+      }
       document.querySelector('.modal-backdrop')?.remove();
       narratorOpen = false;
       castleUi.selected = null;

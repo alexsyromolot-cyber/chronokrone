@@ -1,0 +1,594 @@
+/*
+ * Etappe 5: Schatzkammer-Buch, Vorstellung der Räume durch den Erzähler und die übrigen
+ * Räume im Holztafel-Stil (Rahmen und Band aus `npm run sprites`, wie im Kampf-Overlay).
+ */
+
+/* ---------- Übrige Räume: Holztafel statt Glaskasten, Überschrift als Pergamentband ---------- */
+.room .panel {
+  border: 16px solid transparent;
+  border-image: url('./assets/ui/frame.png') 8 fill / 16px / 0 round;
+  border-radius: 0;
+  image-rendering: pixelated;
+  background: none;
+  backdrop-filter: none;
+  padding: 2px 8px 6px;
+  color: #f3ead7;
+  text-shadow: 0 1px 0 #1a0f08;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+}
+
+.room .panel > h2 {
+  margin: -6px -16px 10px;
+  height: 24px;
+  border: solid transparent;
+  border-width: 0 16px;
+  border-image: url('./assets/ui/banner.png') 0 8 fill / 0 16px / 0 round;
+  color: #3a2410;
+  text-shadow: none;
+  font-weight: 800;
+  font-size: 0.82em;
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Räume mit eigener Gestaltung tragen keinen Rahmen. */
+.room #castle,
+.room #skills,
+.room #units,
+.room #treasury {
+  border: 0;
+  filter: none;
+  padding: 0;
+}
+
+.room #treasury > h2 {
+  display: none;
+}
+
+.room[data-room='schatzkammer'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Fenster in der Mitte (Ergebnis, Ereignis, Raum-Vorstellung) ebenfalls als Holztafel. */
+.overlay .modal {
+  border: 16px solid transparent;
+  border-image: url('./assets/ui/frame.png') 8 fill / 16px / 0 round;
+  border-radius: 0;
+  image-rendering: pixelated;
+  background: none;
+  color: #f3ead7;
+  text-shadow: 0 1px 0 #1a0f08;
+  padding: 10px 14px;
+  box-shadow: none;
+  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.6));
+}
+
+/* ---------- Raum-Vorstellung ---------- */
+.overlay .modal.room-intro {
+  width: min(720px, 94vw);
+  max-width: none;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 18px;
+}
+
+.room-intro-figure img {
+  width: 160px;
+  height: 160px;
+  image-rendering: pixelated;
+  animation: intro-bob 2.4s ease-in-out infinite;
+}
+
+@keyframes intro-bob {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.room-intro-scroll {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  padding: 12px 16px;
+  border: 12px solid transparent;
+  border-image: url('./assets/ui/note.png') 8 fill / 12px / 0 round;
+  image-rendering: pixelated;
+  color: #3a2410;
+  text-shadow: none;
+}
+
+.room-intro-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.room-intro-head img {
+  width: 36px;
+  height: 36px;
+  image-rendering: pixelated;
+}
+
+.room-intro-head h2 {
+  margin: 0;
+  font-size: 1.3em;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  color: #5a2a10;
+}
+
+.room-intro-text {
+  margin: 0;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.room-intro-how {
+  margin: 0;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .overlay .modal.room-intro {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .room-intro-figure img {
+    width: 96px;
+    height: 96px;
+  }
+}
+
+.intro-replays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.intro-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 4px;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  background: rgba(0, 0, 0, 0.25);
+  border: 0;
+  box-shadow: inset 0 0 0 1px rgba(232, 192, 112, 0.3);
+  cursor: pointer;
+}
+
+.intro-replay:hover {
+  background: rgba(232, 192, 112, 0.15);
+}
+
+.intro-replay img {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+}
+
+/* ---------- Buch der Schatzkammer ---------- */
+.book {
+  display: grid;
+  gap: 0;
+  justify-items: center;
+  max-width: 1020px;
+  margin: 0 auto;
+}
+
+/* Ledereinband mit Messingecken; die Seiten liegen darauf. */
+.book-cover {
+  position: relative;
+  width: 100%;
+  padding: 16px 18px;
+  background:
+    radial-gradient(circle at 12px 12px, #e8c070 0 5px, transparent 6px),
+    radial-gradient(circle at calc(100% - 12px) 12px, #e8c070 0 5px, transparent 6px),
+    radial-gradient(circle at 12px calc(100% - 12px), #e8c070 0 5px, transparent 6px),
+    radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), #e8c070 0 5px, transparent 6px),
+    linear-gradient(180deg, #6a2e1c, #4a1e12);
+  box-shadow:
+    inset 0 0 0 3px #2a0f08,
+    inset 0 0 0 5px #8a4a2a,
+    0 18px 40px rgba(0, 0, 0, 0.55);
+  perspective: 1800px;
+}
+
+.book-spread {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 400px;
+  color: #3a2410;
+  text-shadow: none;
+}
+
+.book-page {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 18px 22px 34px;
+  background: #e8d8b0;
+  border: 12px solid transparent;
+  border-image: url('./assets/ui/note.png') 8 fill / 12px / 0 round;
+  image-rendering: pixelated;
+  backface-visibility: hidden;
+}
+
+/* Bundsteg: Schatten zur Buchmitte hin. */
+.book-page.left {
+  justify-items: center;
+  text-align: center;
+  box-shadow: inset -22px 0 24px -18px rgba(60, 30, 10, 0.55);
+}
+
+.book-page.right {
+  box-shadow: inset 22px 0 24px -18px rgba(60, 30, 10, 0.55);
+}
+
+.book-page.scroll {
+  max-height: 520px;
+  overflow: auto;
+}
+
+.book-page h4 {
+  margin: 0;
+  font-size: 0.8em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #7a3a1a;
+  border-bottom: 1px solid rgba(90, 50, 20, 0.35);
+  padding-bottom: 3px;
+}
+
+.book-pic {
+  width: 160px;
+  height: 160px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, rgba(255, 245, 220, 0.9), rgba(200, 170, 120, 0.25) 70%);
+  border-radius: 50%;
+}
+
+.book-sprite {
+  display: block;
+  width: 128px;
+  height: 128px;
+  image-rendering: pixelated;
+}
+
+.book-pic > img {
+  width: 128px;
+  height: 128px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.book-pic > img.book-icon {
+  width: 96px;
+  height: 96px;
+}
+
+/* Unbekannt: nur die Silhouette. */
+.book-pic.unknown .book-sprite,
+.book-pic.unknown img {
+  filter: brightness(0) opacity(0.55);
+}
+
+.book-name {
+  margin: 0;
+  font-size: 1.4em;
+  color: #5a2a10;
+}
+
+.book-quote {
+  margin: 0;
+  max-width: 34ch;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.book-quote cite {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.8em;
+  font-style: normal;
+  opacity: 0.7;
+}
+
+.book-hint {
+  margin: 0;
+  opacity: 0.7;
+  font-style: italic;
+}
+
+.book-desc {
+  margin: 0;
+}
+
+.book-rows {
+  display: grid;
+  gap: 3px;
+  cursor: help;
+}
+
+.book-row {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.book-row span {
+  flex: 1;
+  border-bottom: 1px dotted rgba(90, 50, 20, 0.4);
+}
+
+.book-bonus {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  cursor: help;
+}
+
+.book-bonus .good {
+  color: #2f6a2a;
+  font-weight: 700;
+}
+
+.book-bonus small {
+  opacity: 0.75;
+}
+
+.book-seals {
+  display: flex;
+  gap: 4px;
+}
+
+.book-seals img {
+  width: 26px;
+  height: 26px;
+  image-rendering: pixelated;
+  filter: grayscale(1) opacity(0.35);
+}
+
+.book-seals img.lit {
+  filter: none;
+}
+
+.book-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Inhalte aus den alten Panels auf Pergament lesbar halten. */
+.book-page .good {
+  color: #2f6a2a;
+}
+
+.book-page .hint {
+  color: #5a4030;
+}
+
+.book-turn {
+  position: absolute;
+  top: 50%;
+  width: 34px;
+  height: 52px;
+  margin-top: -26px;
+  border: 0;
+  font: inherit;
+  font-size: 1.1em;
+  color: #ffe6a0;
+  background: linear-gradient(180deg, #8a4a2a, #5a2a14);
+  box-shadow: 0 0 0 2px #2a0f08;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.book-turn:hover {
+  background: linear-gradient(180deg, #a85a32, #6a3218);
+}
+
+.book-turn.prev {
+  left: 0;
+}
+
+.book-turn.next {
+  right: 0;
+}
+
+.book-folio {
+  position: absolute;
+  right: 44px;
+  bottom: 22px;
+  font-size: 0.8em;
+  color: #5a3a20;
+  text-shadow: none;
+}
+
+/* Umblättern: die neue Seite klappt um den Bundsteg herein. */
+.book-spread.turn-next .book-page.right {
+  transform-origin: left center;
+  animation: page-in-next 0.4s ease-out;
+}
+
+.book-spread.turn-prev .book-page.left {
+  transform-origin: right center;
+  animation: page-in-prev 0.4s ease-out;
+}
+
+.book-spread.turn-next .book-page.left,
+.book-spread.turn-prev .book-page.right {
+  animation: page-fade 0.4s ease-out;
+}
+
+@keyframes page-in-next {
+  from {
+    transform: rotateY(-95deg);
+  }
+}
+
+@keyframes page-in-prev {
+  from {
+    transform: rotateY(95deg);
+  }
+}
+
+@keyframes page-fade {
+  from {
+    opacity: 0.3;
+  }
+}
+
+body.reduced-motion .book-spread .book-page,
+body.reduced-motion .room-intro-figure img {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-spread .book-page,
+  .room-intro-figure img {
+    animation: none;
+  }
+}
+
+/* Kapitel-Reiter: Lesezeichen, die unten aus dem Buch hängen. */
+.book-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.book-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px 8px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.85em;
+  color: #f3ead7;
+  background: linear-gradient(180deg, #4a1e12, #7a2e1e);
+  border: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 85%, 0 100%);
+  padding-bottom: 16px;
+  cursor: pointer;
+}
+
+.book-tab.active {
+  background: linear-gradient(180deg, #4a1e12, #b8862a);
+  color: #fff6d8;
+}
+
+.book-tab img {
+  width: 20px;
+  height: 20px;
+  image-rendering: pixelated;
+}
+
+/* Bildleiste: alle Einträge des Kapitels zum direkten Aufschlagen. */
+.book-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.book-thumb {
+  padding: 2px;
+  border: 0;
+  background: rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 0 0 1px rgba(232, 192, 112, 0.3);
+  cursor: pointer;
+}
+
+.book-thumb.active {
+  box-shadow: inset 0 0 0 2px #e8c070;
+}
+
+.book-thumb .book-pic {
+  zoom: 0.3;
+  background: none;
+}
+
+@media (max-width: 760px) {
+  .book-spread {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Bedienelemente in den Räumen: Holzschilder statt blauer Knöpfe ---------- */
+.room .panel .btn,
+.overlay .modal .btn {
+  color: #f3ead7;
+  background: linear-gradient(180deg, #7a4a2a, #5a3420);
+  border: 0;
+  box-shadow:
+    inset 0 2px 0 #9a6a42,
+    inset 0 -2px 0 #3a2010,
+    0 0 0 2px #2a1a0e;
+  font-weight: 700;
+  text-shadow: 0 1px 0 #1a0f08;
+}
+
+.room .panel .btn:hover:not(:disabled),
+.overlay .modal .btn:hover:not(:disabled) {
+  filter: brightness(1.15);
+}
+
+.room .panel .btn.primary,
+.overlay .modal .btn.primary {
+  background: linear-gradient(180deg, #b8862a, #8a5a1a);
+  box-shadow:
+    inset 0 2px 0 #e8c070,
+    inset 0 -2px 0 #5a3410,
+    0 0 0 2px #2a1a0e;
+}
+
+.room .panel .btn.spell {
+  box-shadow:
+    inset 0 2px 0 #9a6a42,
+    inset 0 -2px 0 #3a2010,
+    0 0 0 2px var(--spell);
+}
+
+/* Karten und Knoten (Forschung, Chronik, Markt …) als dunkle Einlegearbeit im Holz. */
+.room .panel .node,
+.room .panel .option,
+.room .panel .tile {
+  background: rgba(0, 0, 0, 0.3);
+  border: 0;
+  box-shadow: inset 0 0 0 1px rgba(232, 192, 112, 0.25);
+  color: inherit;
+}
+
+.room .panel .node.ready {
+  box-shadow:
+    inset 0 0 0 2px #e8c070,
+    0 0 8px rgba(232, 192, 112, 0.4);
+}
+
+.room .panel .node.done {
+  box-shadow: inset 0 0 0 2px #7ed37e;
+}
+
+.room .panel h3.sub {
+  color: #e8c070;
+}
+
+.room .panel select,
+.room .panel input {
+  background: #1c1610;
+  color: #f3ead7;
+  border: 0;
+  box-shadow: inset 0 0 0 1px rgba(232, 192, 112, 0.35);
+}

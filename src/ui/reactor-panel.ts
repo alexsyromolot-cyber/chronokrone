@@ -1,7 +1,7 @@
 /**
- * Reaktor-Steuerung (Epoche 4) im Detail von Reaktor und Kühlturm, dazu die Relikt-Sammlung.
+ * Reaktor-Steuerung (Epoche 4) im Detail von Reaktor und Kühlturm; Relikt-Texte fürs Schatzkammer-Buch.
  */
-import { MELTDOWN, REACTOR, RELIC_IDS, RELIC_NUMBERS, RELIC_RULES } from '../data/reactor';
+import { MELTDOWN, REACTOR, RELIC_NUMBERS } from '../data/reactor';
 import { t, tk } from '../i18n';
 import { heatRate, reactorBonus, reactorTile, rodUse } from '../systems/reactor';
 import type { GameState } from '../systems/state';
@@ -41,7 +41,7 @@ export function reactorHtml(state: GameState): string {
 }
 
 /** Was ein Relikt tut – mit den echten Zahlen aus data/reactor.ts. */
-function relicText(id: string): string {
+export function relicText(id: string): string {
   const N = RELIC_NUMBERS;
   return tk(`relic.${id}.desc`, {
     heat: pct(N.leadApronHeat),
@@ -51,23 +51,4 @@ function relicText(id: string): string {
     mult: N.chaliceMult,
     seconds: N.chaliceSeconds,
   });
-}
-
-export function relicsHtml(state: GameState): string {
-  const found = RELIC_IDS.filter((id) => state.relics[id]).length;
-  const list = RELIC_IDS.map((id) =>
-    state.relics[id]
-      ? `<li class="done"><b>${esc(tk(`relic.${id}`))}</b> <small>${esc(relicText(id))}</small></li>`
-      : `<li class="locked" ${tip(t('companion.unknown'))}>???</li>`,
-  ).join('');
-  return `<p>${esc(
-    t('relics.intro', {
-      found,
-      total: RELIC_IDS.length,
-      chance: pct(RELIC_RULES.findChance),
-      pity: RELIC_RULES.pity,
-    }),
-  )}</p>
-    <ul class="companion-list">${list}</ul>
-    <p class="${found === RELIC_IDS.length ? 'good' : 'hint'}">${esc(t('relics.set', { pct: pct(RELIC_RULES.setBonus) }))}</p>`;
 }

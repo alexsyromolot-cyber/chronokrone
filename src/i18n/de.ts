@@ -1351,6 +1351,94 @@ export const de = {
   'barracks.owned': '{n} im Dienst',
   'barracks.troopsTip':
     'Kämpfende Truppen / Platz = {base} + {per} je Stufe der Truppengebäude ({buildings})',
+
+  // --- UI-Umbau Etappe 5: Raum-Vorstellungen ---
+  'intro.enter': 'Betreten',
+  'intro.replayTitle': 'Raum-Vorstellungen des Erzählers',
+  'intro.bau.text':
+    'Das hier ist der Bauplatz. Matsch, ein paar Bäume und ein Bergfried, der mehr Hoffnung als Stein ist. Der König nennt es „Burg“. Ich nenne es „Anfang“.',
+  'intro.bau.how':
+    'Wähle unten ein Gebäude und klicke auf ein freies Feld. Grün heißt: Hier bekommt es einen Bonus.',
+  'intro.kaserne.text':
+    'Die Kaserne. Hier werden aus Bauern Helden. Oder wenigstens Bauern mit Helm. Der Unterschied ist für Aliens erstaunlich groß.',
+  'intro.kaserne.how':
+    'Wirb Leute an, sieh ihre Level und schmiede ihnen Ausrüstung. Alle Zahlen stehen im Tooltip.',
+  'intro.uebung.text':
+    'Der Übungsplatz. Hier schwitzen eure Leute für ihre Skillpunkte. Ein Strohmann ist schon geflohen.',
+  'intro.uebung.how':
+    'Wähle links eine Klasse, dann einen Knoten im Baum und setze rechts den Punkt. Ab Level 10 gabelt sich der Weg.',
+  'intro.bibliothek.text':
+    'Die Bibliothek. Mönche, Kerzen, Staub. Hier entsteht Wissen, und Wissen wird zu Erfindungen, die niemand bestellt hat.',
+  'intro.bibliothek.how': 'Forschung kostet Wissen und schaltet neue Gebäude, Regeln und Boni frei.',
+  'intro.werkstatt.text':
+    'Die Werkstatt. Es riecht nach Öl und Alien-Schrott. Und, ganz leise, nach Zukunft. Irgendwer hat hier eine Uhr rückwärts gebaut.',
+  'intro.werkstatt.how':
+    'Sammle Zeitmaschinenteile von Elitegegnern, bau Orakel und Zeitmaschine – dann springt ihr in die nächste Epoche.',
+  'intro.thronsaal.text':
+    'Der Thronsaal. Der König sitzt hier und befiehlt. Meistens Suppe. Seit Neuestem auch Schlachten.',
+  'intro.thronsaal.how':
+    'Hofbefehle laufen von allein, sobald ihre Bedingung erfüllt ist. Zauber werden hier stärker.',
+  'intro.markt.text':
+    'Der Markt. Händler aus allen Epochen, die sich gegenseitig nicht verstehen und trotzdem feilschen. Wunderschön.',
+  'intro.markt.how':
+    'Kaufe und verkaufe Rohstoffe. Die Preise schwanken – kauf billig, verkauf teuer, dann klappt es.',
+  'intro.schatzkammer.text':
+    'Die Schatzkammer. Nicht viel Gold, aber ein Buch. Mein Buch. Alles, was ihr gefunden und erschlagen habt, steht darin.',
+  'intro.schatzkammer.how':
+    'Blättere durch die Kapitel. Jede Sammlung gibt einen Bonus, ganze Sammlungen noch mehr.',
+  'intro.chronik.text':
+    'Der Chronik-Turm. Hier schreibe ich auf, was über die Zeit hinaus bleibt. Die Zeitsplitter klirren, wenn man vorbeigeht.',
+  'intro.chronik.how': 'Zeitsplitter kaufen dauerhafte Verbesserungen, die jeden Sprung überleben.',
+  'intro.archiv.text':
+    'Das Archiv. Statistiken, Zeitstrahl, Spielstände. Langweilig? Vielleicht. Aber hier steht, wie gut ihr wirklich seid.',
+  'intro.archiv.how':
+    'Hier stehen deine Zahlen und Rekorde. Speichern, Exportieren und diese Vorstellungen gibt es auch.',
+
+  // --- UI-Umbau Etappe 5: Schatzkammer-Buch ---
+  'book.narrator': '– der Erzähler',
+  'book.unknownHint': 'Noch nicht gefunden. Die Seite wartet geduldig.',
+  'book.profile': 'Steckbrief',
+  'book.collect': 'Sammelbonus',
+  'book.baseStatsTip': 'Grundwerte auf Belagerungsstufe 1 – höhere Stufen machen Gegner zäher.',
+  'book.hp': 'Lebenspunkte',
+  'book.speed': 'Tempo',
+  'book.wallDps': 'Mauerschaden/s',
+  'book.gold': 'Gold',
+  'book.fromWave': 'Ab Welle',
+  'book.armor': 'Nahkampf-Panzer',
+  'book.kills': 'Besiegt',
+  'book.nextTier': 'Nächstes Siegel bei {n} Abschüssen',
+  'book.found': '{n}/{total} gefunden',
+  'book.prev': 'Zurückblättern',
+  'book.next': 'Weiterblättern',
+  'book.empty': 'Das Buch ist noch leer. Erst etwas besiegen, dann schreibe ich.',
+  'book.chapter.beasts': 'Bestiarium',
+  'book.chapter.companions': 'Begleiter',
+  'book.chapter.relics': 'Relikte',
+  'book.chapter.completion': 'Komplettierung',
+  'book.chapter.achievements': 'Erfolge',
+  'book.quote.battleGoose': 'Sie zischt Aliens an. Die Aliens zischen zurück. Die Gans gewinnt jedes Mal.',
+  'book.quote.robotCat':
+    'Fällt Bäume, fängt Mäuse und schnurrt auf 50 Hertz. Niemand weiß, wer sie gebaut hat.',
+  'book.quote.steamPony': 'Ein Pony mit Kessel. Riecht nach Kohle und Stolz. Hauptsächlich Kohle.',
+  'book.quote.mineCanary':
+    'Singt, solange die Luft gut ist. Singt sehr viel. Ein gutes Zeichen, sagen die Bergleute.',
+  'book.quote.owlProfessor': 'Hat drei Doktortitel und keinen davon verdient. Die Mönche hören trotzdem zu.',
+  'book.quote.toadFamiliar': 'War früher ein Prinz, behauptet sie. Wir haben aufgehört nachzufragen.',
+  'book.quote.hawk': 'Sieht ein Alien auf zwei Meilen. Sagt es dem Bogenschützen aber erst bei einem.',
+  'book.quote.coalMole': 'Gräbt, schaufelt, heizt. Hasst Licht. Trägt trotzdem eine Lampe. Ein Rätsel.',
+  'book.quote.leadApron': 'Schwer, grau, sehr modisch im Atomzeitalter. Schützt vor fast allem außer Spott.',
+  'book.quote.crackedHourglass': 'Läuft nicht mehr ganz richtig. Wie ich nach dem dritten Zeitsprung.',
+  'book.quote.goldenScale': 'Wiegt alles auf, sogar schlechte Entscheidungen. Die zeigen dann zu viel an.',
+  'book.quote.luckyIsotope': 'Vierblättrig und leicht strahlend. Glück hat eben seinen Preis.',
+  'book.quote.twinStrike': 'Zwei Klingen, ein Gedanke: Noch mal. Die Aliens finden das unfair.',
+  'book.quote.mirrorShield':
+    'Wirft Schaden zurück. Und das eigene Spiegelbild. Der Ritter übt jeden Morgen davor.',
+  'book.quote.burningChalice': 'Brennt immer. Trinken wird nicht empfohlen. Der Hofnarr hat es versucht.',
+  'book.quote.treasureMap': 'Das Kreuz zeigt auf die Burg. Wir haben gegraben. Es war der Keller.',
+  'book.quote.completion':
+    'Alles finden, alles bauen, alles besiegen. Erst dann ist eine Geschichte wirklich zu Ende.',
+  'book.quote.achievements': '{n} von {total} Siegeln. Ich führe sorgfältig Buch. Auch über die peinlichen.',
 } as const;
 
 export type MessageKey = keyof typeof de;

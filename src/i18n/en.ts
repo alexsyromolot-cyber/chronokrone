@@ -1329,4 +1329,88 @@ export const en: Messages = {
   'barracks.units': 'Units',
   'barracks.owned': '{n} in service',
   'barracks.troopsTip': 'Fighting troops / room = {base} + {per} per level of troop buildings ({buildings})',
+
+  // --- UI-Umbau Etappe 5: Raum-Vorstellungen ---
+  'intro.enter': 'Enter',
+  'intro.replayTitle': "The narrator's room introductions",
+  'intro.bau.text':
+    'This is the building site. Mud, a few trees and a keep that is more hope than stone. The king calls it a “castle”. I call it a “start”.',
+  'intro.bau.how': 'Pick a building at the bottom and click a free tile. Green means it gets a bonus there.',
+  'intro.kaserne.text':
+    'The barracks. This is where peasants become heroes. Or at least peasants with helmets. Aliens find the difference surprisingly large.',
+  'intro.kaserne.how':
+    'Recruit people, check their levels and forge them gear. Every number is in the tooltip.',
+  'intro.uebung.text':
+    'The training ground. Your people sweat for their skill points here. One straw dummy has already fled.',
+  'intro.uebung.how':
+    'Pick a class on the left, then a node in the tree, and spend the point on the right. At level 10 the path forks.',
+  'intro.bibliothek.text':
+    'The library. Monks, candles, dust. Knowledge grows here, and knowledge turns into inventions nobody ordered.',
+  'intro.bibliothek.how': 'Research costs knowledge and unlocks new buildings, rules and bonuses.',
+  'intro.werkstatt.text':
+    'The workshop. It smells of oil and alien scrap. And, very faintly, of the future. Someone built a clock that runs backwards in here.',
+  'intro.werkstatt.how':
+    'Collect time machine parts from elite enemies, build the oracle and the time machine – then jump to the next epoch.',
+  'intro.thronsaal.text':
+    'The throne room. The king sits here and gives orders. Mostly for soup. Lately also for battles.',
+  'intro.thronsaal.how':
+    'Court orders run by themselves once their condition is met. Spells get stronger here.',
+  'intro.markt.text':
+    "The market. Traders from every epoch who don't understand each other and haggle anyway. Beautiful.",
+  'intro.markt.how': "Buy and sell resources. Prices move – buy low, sell high, and you'll do fine.",
+  'intro.schatzkammer.text':
+    'The treasury. Not much gold, but a book. My book. Everything you found and slew is written in it.',
+  'intro.schatzkammer.how':
+    'Leaf through the chapters. Every collection grants a bonus, complete ones even more.',
+  'intro.chronik.text':
+    'The chronicle tower. Here I write down what outlasts time. The time shards clink when you walk past.',
+  'intro.chronik.how': 'Time shards buy permanent upgrades that survive every jump.',
+  'intro.archiv.text':
+    'The archive. Statistics, timeline, save games. Boring? Maybe. But this is where it says how good you really are.',
+  'intro.archiv.how': 'Your numbers and records live here. Saving, exporting and these introductions too.',
+
+  // --- UI-Umbau Etappe 5: Schatzkammer-Buch ---
+  'book.narrator': '– the narrator',
+  'book.unknownHint': 'Not found yet. The page waits patiently.',
+  'book.profile': 'Profile',
+  'book.collect': 'Collection bonus',
+  'book.baseStatsTip': 'Base values at siege level 1 – higher levels make enemies tougher.',
+  'book.hp': 'Hit points',
+  'book.speed': 'Speed',
+  'book.wallDps': 'Wall damage/s',
+  'book.gold': 'Gold',
+  'book.fromWave': 'From wave',
+  'book.armor': 'Melee armour',
+  'book.kills': 'Defeated',
+  'book.nextTier': 'Next seal at {n} kills',
+  'book.found': '{n}/{total} found',
+  'book.prev': 'Previous page',
+  'book.next': 'Next page',
+  'book.empty': "The book is still empty. Defeat something first, then I'll write.",
+  'book.chapter.beasts': 'Bestiary',
+  'book.chapter.companions': 'Companions',
+  'book.chapter.relics': 'Relics',
+  'book.chapter.completion': 'Completion',
+  'book.chapter.achievements': 'Achievements',
+  'book.quote.battleGoose': 'She hisses at aliens. The aliens hiss back. The goose wins every time.',
+  'book.quote.robotCat': 'Fells trees, catches mice and purrs at 50 hertz. Nobody knows who built her.',
+  'book.quote.steamPony': 'A pony with a boiler. Smells of coal and pride. Mostly coal.',
+  'book.quote.mineCanary': 'Sings as long as the air is good. Sings a lot. A good sign, the miners say.',
+  'book.quote.owlProfessor': 'Holds three doctorates and earned none of them. The monks listen anyway.',
+  'book.quote.toadFamiliar': 'Claims she used to be a prince. We stopped asking.',
+  'book.quote.hawk': 'Spots an alien two miles off. Only tells the archer at one.',
+  'book.quote.coalMole': 'Digs, shovels, stokes. Hates light. Wears a lamp anyway. A mystery.',
+  'book.quote.leadApron':
+    'Heavy, grey, very fashionable in the atomic age. Protects from almost everything except mockery.',
+  'book.quote.crackedHourglass': "Doesn't quite run right any more. Like me after the third jump.",
+  'book.quote.goldenScale': 'Weighs everything, even bad decisions. Those read heavy.',
+  'book.quote.luckyIsotope': 'Four leaves and slightly glowing. Luck has its price.',
+  'book.quote.twinStrike': 'Two blades, one thought: again. The aliens call it unfair.',
+  'book.quote.mirrorShield':
+    'Throws damage back. And your reflection. The knight practises in front of it every morning.',
+  'book.quote.burningChalice': 'Always burning. Drinking is not recommended. The jester tried.',
+  'book.quote.treasureMap': 'The cross points at the castle. We dug. It was the cellar.',
+  'book.quote.completion':
+    'Find everything, build everything, defeat everything. Only then is a story truly over.',
+  'book.quote.achievements': '{n} of {total} seals. I keep careful records. Of the embarrassing ones too.',
 };

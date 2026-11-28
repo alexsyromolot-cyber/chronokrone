@@ -1,5 +1,18 @@
 import { expect, test, type Page } from '@playwright/test';
 
+const ROOMS = [
+  'bau',
+  'kaserne',
+  'uebung',
+  'bibliothek',
+  'werkstatt',
+  'thronsaal',
+  'markt',
+  'schatzkammer',
+  'chronik',
+  'archiv',
+];
+
 /** Zugriff auf den Test-Hook aus main.ts. */
 async function game<T>(page: Page, fn: string): Promise<T> {
   return page.evaluate(`(() => { const g = window.__chronokrone; return (${fn}); })()`) as Promise<T>;
@@ -23,6 +36,11 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
+  // Die Raum-Vorstellungen des Erzählers würden sonst jeden Test unterbrechen; sie haben einen eigenen Test.
+  await game(
+    page,
+    `Object.assign(g.state.roomsSeen, Object.fromEntries(${JSON.stringify(ROOMS)}.map((r) => [r, true])))`,
+  );
 });
 
 test('Erste Schlacht, Ergebnis, Dorf, Bauen, Speichern und Laden', async ({ page }) => {
@@ -283,4 +301,46 @@ test('Übungsplatz: Knoten wählen und Skillpunkt setzen', async ({ page }) => {
   await page.locator('.sdetail .sign.big').click();
   expect(await game(page, `g.state.skillPoints.peasant`)).toBe(0);
   await expect(page.locator(`.snode[data-skill-node="${id}"] .snode-badge`)).not.toHaveText('+');
+});
+
+test('Raum-Vorstellung: beim ersten Betreten, danach im Archiv erneut abspielbar', async ({ page }) => {
+  await game(page, '(g.state.roomsSeen = {})');
+  await toVillage(page);
+  const intro = page.locator('.room-intro');
+  await expect(intro).toBeVisible();
+  await expect(intro.locator('h2')).toHaveText('Bauplatz');
+  await page.screenshot({ path: 'test-results/13-raum-vorstellung.png' });
+  await intro.locator('.sign').click();
+  await expect(intro).toBeHidden();
+  expect(await game(page, 'g.state.roomsSeen.bau')).toBe(true);
+  // Archiv: Vorstellung erscheint selbst einmal, dann lässt sich die des Bauplatzes wiederholen.
+  await openRoom(page, 'archiv');
+  await intro.locator('.sign').click();
+  await page.locator('[data-intro-replay="bau"]').click();
+  await expect(intro.locator('h2')).toHaveText('Bauplatz');
+  await intro.locator('.sign').click();
+  await expect(intro).toBeHidden();
+});
+
+test('Schatzkammer-Buch: blättern, Silhouette für Unbekanntes, Kapitel wechseln', async ({ page }) => {
+  await toVillage(page);
+  await game(
+    page,
+    `(() => {
+      g.state.unlocked.bestiary = true;
+      g.state.bestiary = { saugling: 12 };
+      g.state.companions = { battleGoose: true };
+    })()`,
+  );
+  await expect(async () => {
+    await openRoom(page, 'schatzkammer');
+    await expect(page.locator('.book')).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await expect(page.locator('.book-name')).toHaveText('Saugling');
+  await page.locator('.book-turn.next').click();
+  await expect(page.locator('.book-name')).toHaveText('???');
+  await expect(page.locator('.book-page.left .book-pic.unknown')).toBeVisible();
+  await page.locator('[data-book-chapter="companions"]').click();
+  await expect(page.locator('.book-name')).toHaveText('Kampfgans');
+  await page.screenshot({ path: 'test-results/14-schatzkammer.png' });
 });

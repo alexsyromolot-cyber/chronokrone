@@ -190,6 +190,8 @@
 /* Taschenuhr-Medaillon mit Porträt (Kopf und Schultern aus dem Figuren-Atlas). */
 .medal {
   position: relative;
+  /* Eigene Stapelebene: Das Porträt (z-index −1) liegt sonst hinter jedem Hintergrund darüber. */
+  isolation: isolate;
   flex: none;
   width: 44px;
   height: 44px;

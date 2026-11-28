@@ -155,3 +155,19 @@ describe('Bau-Vorschau', () => {
     expect(placementPreview(s, grass, 'barracks').score).toBe(0);
   });
 });
+
+describe('Zwischensequenz beim ersten Betreten eines Raums', () => {
+  it('jeder offene Raum wird einmal vorgestellt, gesperrte nie', async () => {
+    const { introPending } = await import('./rooms');
+    const s = afterFirstBattle();
+    dispatch(s, { type: 'dismissResult' });
+    expect(introPending(s, 'bau')).toBe(true);
+    expect(introPending(s, 'bibliothek')).toBe(false);
+    expect(dispatch(s, { type: 'seeRoom', room: 'bibliothek' })).toBe('reason.notYet');
+    expect(dispatch(s, { type: 'seeRoom', room: 'bau' })).toBeNull();
+    expect(introPending(s, 'bau')).toBe(false);
+    // Bleibt nach Speichern und Laden gemerkt.
+    const loaded = deserialize(serialize(s)).state;
+    expect(introPending(loaded, 'bau')).toBe(false);
+  });
+});

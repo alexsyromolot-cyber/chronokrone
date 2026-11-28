@@ -1,10 +1,9 @@
 /**
- * Markt (im Gebäudedetail des Markts) und Sammlung „Begleiter“ (eigener Bereich ab Epoche 2).
+ * Markt (im Gebäudedetail des Markts). Die Begleiter stehen im Schatzkammer-Buch.
  */
 import { BASE_PRICES, MARKET } from '../data/market';
-import { COMPANION_RULES, COMPANIONS } from '../data/companions';
 import { t, tk } from '../i18n';
-import { buyAmount, companionSetMultiplier, price, sellAmount, spread, TRADABLE } from '../systems/trade';
+import { buyAmount, price, sellAmount, spread, TRADABLE } from '../systems/trade';
 import type { GameState } from '../systems/state';
 import { esc, num, pct, tip } from './dom';
 import { action } from './panels-top';
@@ -47,29 +46,4 @@ export function marketHtml(state: GameState): string {
     .join('');
   return `<p>${esc(t('market.intro', { spread: pct(s), step: MARKET.priceStep }))}</p>
     <table class="market">${rows}</table>`;
-}
-
-export function companionsHtml(state: GameState): string {
-  const found = COMPANIONS.filter((c) => state.companions[c.id]).length;
-  const items = COMPANIONS.map((c) => {
-    const has = !!state.companions[c.id];
-    const effect = t(c.kind === 'damage' ? 'companion.damage' : 'companion.production', {
-      cls: tk(`class.${c.classId}`),
-      pct: pct(c.bonus),
-    });
-    return `<li class="${has ? 'done' : 'locked'}" ${tip(has ? effect : t('companion.unknown'))}>${esc(
-      has ? tk(`companion.${c.id}`) : '???',
-    )}${has ? ` <small>${esc(effect)}</small>` : ''}</li>`;
-  }).join('');
-  const set = companionSetMultiplier(state) > 1;
-  return `<p>${esc(
-    t('companion.intro', {
-      found,
-      total: COMPANIONS.length,
-      chance: pct(COMPANION_RULES.findChance),
-      pity: COMPANION_RULES.pity,
-    }),
-  )}</p>
-    <ul class="companion-list">${items}</ul>
-    <p class="${set ? 'good' : 'hint'}">${esc(t('companion.set', { pct: pct(COMPANION_RULES.setBonus) }))}</p>`;
 }

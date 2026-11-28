@@ -232,3 +232,48 @@ body[data-epoch='1'] .stage-ext {
   position: relative;
   z-index: 1;
 }
+
+/* ---------- Korrekturen nach Alex' Test (28.11.) ---------- */
+/* Die Tafeln im Kampf liegen über dem Schlachtfeld – vorher schob sich die Bühne darüber. */
+#battle-hud,
+#troop-list,
+#spell-bar {
+  z-index: 2;
+}
+
+.troop-list {
+  overflow-x: hidden;
+}
+
+/* Bauplatz: Raster und Seitenleiste bekommen die ganze Breite, die Mauer-Tafel steht darunter. */
+.room[data-room='bau'] {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: none;
+}
+
+/* Schlachtfeld füllt den Bildschirm: über und unter der Bühne geht der Himmel bzw. Boden weiter. */
+.stage-ext {
+  background: linear-gradient(180deg, #0b0f1a 0%, #0b0f1a 50%, #1a2418 50%, #1a2418 100%);
+}
+
+/* Meldungen unten rechts: Oben rechts verdeckten sie Seitenleiste und Truppenliste. */
+.toasts,
+.countdown-card:not([hidden]) ~ .toasts,
+body:has(#app[data-phase='battle']) .toasts {
+  top: auto;
+  right: 16px;
+  bottom: 16px;
+  flex-direction: column-reverse;
+}
+
+/* Mauer-Tafel steckt jetzt in der Seitenleiste des Bauplatzes. */
+.wall-card {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(232, 192, 112, 0.25);
+}
+
+.wall-card h4 {
+  margin: 0 0 6px;
+  color: #ffe6a0;
+}

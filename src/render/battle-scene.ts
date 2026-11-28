@@ -134,14 +134,18 @@ export class BattleScene {
    */
   resize(): void {
     // Ganzzahlig skalieren (scharfe Pixel) – passend in Breite UND Höhe der Arena.
+    // Bildschirm ausfüllen (Alex' Wunsch): so groß wie möglich, auch mit krummem Faktor.
+    // Ab Faktor ~4 fallen ungleich breite Pixel kaum auf; der Rest der Breite zeigt die
+    // verlängerte Kulisse (polish.css), nichts wird verzerrt.
     const byHeight = this.sizer.clientHeight > 0 ? this.sizer.clientHeight / VIEW_H : Infinity;
-    const scale = Math.max(1, Math.floor(Math.min(this.sizer.clientWidth / VIEW_W, byHeight)));
+    const fit = Math.min(this.sizer.clientWidth / VIEW_W, byHeight);
+    const scale = Math.max(1, fit >= 3 ? fit : Math.floor(fit));
     const style = this.app.canvas.style;
-    style.width = `${VIEW_W * scale}px`;
-    style.height = `${VIEW_H * scale}px`;
+    style.width = `${(VIEW_W * scale).toFixed(2)}px`;
+    style.height = `${(VIEW_H * scale).toFixed(2)}px`;
     // Für die Verlängerung der Kulisse im CSS: gleiche Größe, damit die Ränder genau anschließen.
-    this.sizer.style.setProperty('--stage-w', `${VIEW_W * scale}px`);
-    this.sizer.style.setProperty('--stage-h', `${VIEW_H * scale}px`);
+    this.sizer.style.setProperty('--stage-w', `${(VIEW_W * scale).toFixed(2)}px`);
+    this.sizer.style.setProperty('--stage-h', `${(VIEW_H * scale).toFixed(2)}px`);
   }
 
   /** Epoche 1, neue Grafik: Ebenen aus dem Sprite-Skript; Wolken ziehen zwischen Bergen und Wald. */

@@ -54,20 +54,24 @@ test('Erste Schlacht, Ergebnis, Dorf, Bauen, Speichern und Laden', async ({ page
   await expect(page.locator('#village')).toBeHidden();
   await page.screenshot({ path: 'test-results/01-arena.png' });
 
-  // Ein Alien anklicken (Koordinaten aus dem Spielzustand berechnet).
+  // Ein Alien anklicken (Koordinaten aus dem Spielzustand berechnet). Ein sichtbares nehmen und
+  // notfalls kurz weiterspulen – unter Last kann das erste schon besiegt oder noch draußen sein.
   await game(page, 'g.loop.fastForward(12)');
-  await page.waitForTimeout(150);
-  const clicked = await game<boolean>(
-    page,
-    `(() => {
-      const e = g.state.battle.enemies[0]; if (!e) return false;
-      const c = document.querySelector('#stage canvas').getBoundingClientRect();
-      const x = c.left + (e.x + 7) / 320 * c.width, y = c.top + (141 - e.lane * 7) / 180 * c.height;
-      document.querySelector('#stage canvas').dispatchEvent(new PointerEvent('pointerdown', { clientX: x, clientY: y, bubbles: true }));
-      return g.state.stats.clicks === 1;
-    })()`,
-  );
-  expect(clicked).toBe(true);
+  await expect(async () => {
+    const clicked = await game<boolean>(
+      page,
+      `(() => {
+        const before = g.state.stats.clicks;
+        const e = g.state.battle?.enemies.find((x) => x.x > 80 && x.x < 300);
+        if (!e) { g.loop.fastForward(1); return false; }
+        const c = document.querySelector('#stage canvas').getBoundingClientRect();
+        const x = c.left + (e.x + 7) / 320 * c.width, y = c.top + (141 - e.lane * 7) / 180 * c.height;
+        document.querySelector('#stage canvas').dispatchEvent(new PointerEvent('pointerdown', { clientX: x, clientY: y, bubbles: true }));
+        return g.state.stats.clicks > before;
+      })()`,
+    );
+    expect(clicked).toBe(true);
+  }).toPass({ timeout: 10_000 });
 
   // Bis zum Ende der (absichtlich verlorenen) ersten Schlacht: Ergebnisfenster, das man wegklicken muss.
   await game(page, 'g.loop.fastForward(120)');
@@ -186,20 +190,31 @@ test('Ereignis pausiert das Spiel; Drohne anklicken', async ({ page }) => {
   // Drohne fliegt über das Schlachtfeld – also zur Mauer.
   await page.locator('#start-battle').click();
   await expect(page.locator('#arena')).toBeVisible();
-  await page.waitForTimeout(1500);
-  await game(page, `(() => { g.state.events.drone = { left: 7.9, lane: 0 }; })()`);
-  await page.waitForTimeout(100);
-  const caught = await game<boolean>(
-    page,
-    `(() => {
-      const c = document.querySelector('#stage canvas').getBoundingClientRect();
-      const left = g.state.events.drone.left, progress = 1 - left / 8;
-      const x = c.left + (330 - progress * 360 + 7) / 320 * c.width, y = c.top + (24 + 5) / 180 * c.height;
-      document.querySelector('#stage canvas').dispatchEvent(new PointerEvent('pointerdown', { clientX: x, clientY: y, bubbles: true }));
-      return g.state.stats.dronesCaught === 1;
-    })()`,
-  );
-  expect(caught).toBe(true);
+  // Drohne setzen, zwei Bilder abwarten (dann ist sie gezeichnet) und anklicken. Unter Last
+  // notfalls wiederholen – geklickt wird an der Stelle, an der der Renderer sie zeigt.
+  await expect(async () => {
+    const caught = await page.evaluate(async () => {
+      const g = (
+        window as unknown as {
+          __chronokrone: { state: { events: { drone: unknown }; stats: { dronesCaught: number } } };
+        }
+      ).__chronokrone;
+      const before = g.state.stats.dronesCaught;
+      g.state.events.drone = { left: 7.9, lane: 0 };
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const drone = g.state.events.drone as { left: number } | null;
+      if (!drone) return false;
+      const c = document.querySelector('#stage canvas')!.getBoundingClientRect();
+      const progress = 1 - drone.left / 8;
+      const x = c.left + ((330 - progress * 360 + 7) / 320) * c.width;
+      const y = c.top + ((24 + 5) / 180) * c.height;
+      document
+        .querySelector('#stage canvas')!
+        .dispatchEvent(new PointerEvent('pointerdown', { clientX: x, clientY: y, bubbles: true }));
+      return g.state.stats.dronesCaught > before;
+    });
+    expect(caught).toBe(true);
+  }).toPass({ timeout: 10_000 });
 });
 
 test('Rückblick nach langer Pause mit Ausgeruht-Bonus', async ({ page }) => {

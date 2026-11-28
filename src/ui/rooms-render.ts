@@ -14,7 +14,6 @@ import { el, esc, setHtml } from './dom';
 import { loopHtml } from './loop-panel';
 import { marketHtml } from './market-panel';
 import { ordersHtml, ordersLogHtml } from './orders-panel';
-import { wallUpgradeHtml } from './panels-top';
 import { unitsHtml } from './people-panels';
 import { researchHtml } from './research-panel';
 import { skillsHtml, type DrillUi } from './skills-panel';
@@ -54,8 +53,6 @@ export function renderRoom(state: GameState, room: RoomId | null, ui: RoomUis, r
   switch (room) {
     case 'bau':
       setHtml(el('#castle-body'), castleHtml(state, ui.castle));
-      reveal(el('#wall-panel'), !!state.unlocked.wall);
-      if (state.unlocked.wall) setHtml(el('#wall-body'), wallUpgradeHtml(state));
       break;
     case 'kaserne':
       setHtml(el('#units-body'), unitsHtml(state));

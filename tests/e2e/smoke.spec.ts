@@ -266,3 +266,21 @@ test('Bauplatz: Bau-Modus mit Vorschau, Bauen per Klick aufs Feld', async ({ pag
   await expect(page.locator('.iso-bld')).toHaveCount(2);
   await page.screenshot({ path: 'test-results/12-bauplatz.png' });
 });
+
+test('Übungsplatz: Knoten wählen und Skillpunkt setzen', async ({ page }) => {
+  await toVillage(page);
+  await game(page, `(() => { g.state.skillPoints.peasant = 1; g.state.stats.skillPointsEarned = 1; })()`);
+  // Der Reiter wird erst mit dem nächsten Zeichnen freigeschaltet – so lange erneut klicken.
+  await expect(async () => {
+    await openRoom(page, 'uebung');
+    await expect(page.locator('.snode').first()).toBeVisible({ timeout: 500 });
+  }).toPass();
+  // Der erste freie Knoten ist vorausgewählt; ein Klick auf ihn hält die Auswahl.
+  const node = page.locator('.snode.open').first();
+  const id = await node.getAttribute('data-skill-node');
+  await node.click();
+  await expect(page.locator(`.snode.selected[data-skill-node="${id}"]`)).toBeVisible();
+  await page.locator('.sdetail .sign.big').click();
+  expect(await game(page, `g.state.skillPoints.peasant`)).toBe(0);
+  await expect(page.locator(`.snode[data-skill-node="${id}"] .snode-badge`)).not.toHaveText('+');
+});

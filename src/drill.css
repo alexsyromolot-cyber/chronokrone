@@ -1,0 +1,467 @@
+/*
+ * Übungsplatz und Kaserne: Holztafeln wie im Kampf-Overlay, aber im Fluss des Raums.
+ * Wenig Text, große Icons – Details stehen in den Tooltips.
+ */
+
+#skills,
+#units {
+  background: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+#skills > h2,
+#units > h2 {
+  display: none;
+}
+
+.room[data-room='uebung'],
+.room[data-room='kaserne'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.drill .board,
+.barracks .board {
+  position: relative;
+}
+
+/* Kleines Messing-Abzeichen (Punkte, Anzahl). */
+.pts {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #ffe6a0, #c8963a 60%, #8a5a20);
+  color: #2a1a0e;
+  text-shadow: none;
+  font-weight: 800;
+  font-size: 0.85em;
+  border-radius: 11px;
+  box-shadow: 0 0 0 2px #3a2410;
+}
+
+/* ---------- Übungsplatz ---------- */
+.drill {
+  display: grid;
+  grid-template-columns: 220px minmax(0, auto) 300px;
+  gap: 16px;
+  align-items: start;
+  justify-content: center;
+}
+
+@media (max-width: 1100px) {
+  .drill {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.drill-classes-list {
+  display: grid;
+  gap: 6px;
+}
+
+.drill-class {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 4px;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  text-align: left;
+  background: rgba(0, 0, 0, 0.25);
+  border: 0;
+  box-shadow: inset 0 0 0 1px rgba(232, 192, 112, 0.25);
+  cursor: pointer;
+}
+
+.drill-class:hover {
+  background: rgba(232, 192, 112, 0.12);
+}
+
+.drill-class.active {
+  background: rgba(232, 192, 112, 0.22);
+  box-shadow: inset 0 0 0 2px #e8c070;
+}
+
+.drill-class-name {
+  flex: 1;
+}
+
+.drill-tokens {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 0.85em;
+}
+
+.drill-tree {
+  overflow-x: auto;
+}
+
+.drill-spec {
+  text-align: center;
+  font-size: 0.85em;
+  opacity: 0.85;
+  margin: 0 0 6px;
+}
+
+.drill-graph {
+  position: relative;
+  margin: 0 auto;
+}
+
+.drill-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.drill-lines line {
+  stroke: #3a2a18;
+  stroke-width: 6;
+}
+
+.drill-lines line.lit {
+  stroke: #c8963a;
+}
+
+/* Knoten: eisengerahmtes Quadrat mit Icon; Zustand an Rahmen, Helligkeit und Abzeichen. */
+.snode {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  background: #1c1610;
+  box-shadow:
+    0 0 0 3px #4a3a2a,
+    0 0 0 5px #1a0f08,
+    0 4px 8px rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.snode img,
+.gear-slot > img {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+}
+
+.snode-badge {
+  position: absolute;
+  right: -10px;
+  bottom: -8px;
+  min-width: 22px;
+  padding: 1px 4px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #f3ead7;
+  background: #2a1a0e;
+  box-shadow: 0 0 0 2px #6a4a20;
+  white-space: nowrap;
+}
+
+.snode.locked img {
+  filter: grayscale(1) brightness(0.45);
+}
+
+.snode.locked .snode-badge {
+  font-size: 10px;
+}
+
+.snode.open {
+  background: #2a2216;
+  box-shadow:
+    0 0 0 3px #e8c070,
+    0 0 0 5px #1a0f08,
+    0 4px 8px rgba(0, 0, 0, 0.5);
+  animation: snode-pulse 1.6s ease-in-out infinite;
+}
+
+.snode.open .snode-badge {
+  background: #3d7a3a;
+  box-shadow: 0 0 0 2px #1a3a18;
+}
+
+.snode.learned {
+  background: #3a3020;
+  box-shadow:
+    0 0 0 3px #c8963a,
+    0 0 0 5px #1a0f08,
+    0 4px 8px rgba(0, 0, 0, 0.5);
+}
+
+.snode.full {
+  background: radial-gradient(circle, #5a4620, #2a1e10);
+  box-shadow:
+    0 0 0 3px #ffe6a0,
+    0 0 0 5px #8a5a20,
+    0 0 12px rgba(255, 220, 140, 0.55);
+}
+
+.snode.full .snode-badge {
+  background: #c8963a;
+  color: #2a1a0e;
+}
+
+.snode.closed {
+  opacity: 0.35;
+}
+
+.snode.selected {
+  outline: 3px dashed #f3ead7;
+  outline-offset: 6px;
+}
+
+@keyframes snode-pulse {
+  50% {
+    box-shadow:
+      0 0 0 3px #ffe6a0,
+      0 0 0 5px #1a0f08,
+      0 0 14px rgba(255, 220, 140, 0.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snode.open {
+    animation: none;
+  }
+}
+
+body.reduced-motion .snode.open {
+  animation: none;
+}
+
+/* Gabelung: zwei Pergament-Schilder und eine gestrichelte Trennlinie. */
+.fork-label {
+  position: absolute;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: solid transparent;
+  border-width: 0 12px;
+  border-image: url('./assets/ui/banner.png') 0 8 fill / 0 12px / 0 round;
+  image-rendering: pixelated;
+  color: #3a2410;
+  text-shadow: none;
+  font-weight: 800;
+  font-size: 0.75em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.fork-label.closed {
+  opacity: 0.4;
+}
+
+.fork-label.chosen {
+  filter: drop-shadow(0 0 6px rgba(255, 220, 140, 0.8));
+}
+
+.fork-divider {
+  position: absolute;
+  width: 0;
+  border-left: 3px dashed rgba(232, 192, 112, 0.35);
+}
+
+/* Detailkarte */
+.sdetail {
+  display: grid;
+  gap: 10px;
+}
+
+.sdetail-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sdetail-head img {
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+  padding: 4px;
+  background: rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 0 0 2px #2a1a0e;
+}
+
+.sdetail-head h3 {
+  font-size: 1.15em;
+  color: #ffe6a0;
+  margin: 0 0 4px;
+}
+
+.sdetail-fx {
+  margin: 0;
+  cursor: help;
+}
+
+.sdetail-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ---------- Kaserne ---------- */
+.barracks {
+  display: grid;
+  gap: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.rcards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.rcard {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 10px 8px;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 0 0 1px rgba(232, 192, 112, 0.25);
+  cursor: help;
+}
+
+.rcard .pts {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+}
+
+.rcard .cost {
+  margin: 0 4px;
+}
+
+.barracks-head {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+
+.utiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+.utile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 4px;
+  background: rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 0 0 1px rgba(232, 192, 112, 0.2);
+  cursor: help;
+}
+
+.utile-info {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: 0.85em;
+}
+
+.utile-info .lvl {
+  color: #e8c070;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.utile-info .bchip {
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 1px 6px;
+  font-size: 0.9em;
+}
+
+.barracks-gear .gear-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(232, 192, 112, 0.15);
+}
+
+.barracks-gear .gear-row > strong {
+  width: 110px;
+}
+
+.gear-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.barracks-gear .gear-slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 4px;
+  color: inherit;
+  background: #1c1610;
+  border: 0;
+  box-shadow:
+    0 0 0 2px #4a3a2a,
+    0 0 0 4px #1a0f08;
+}
+
+.barracks-gear .gear-slot.owned {
+  box-shadow:
+    0 0 0 2px #c8963a,
+    0 0 0 4px #1a0f08;
+}
+
+.barracks-gear .gear-slot.full {
+  box-shadow:
+    0 0 0 2px #ffe6a0,
+    0 0 0 4px #8a5a20;
+}
+
+.barracks-gear .gear-slot .snode-badge {
+  right: auto;
+  left: 28px;
+  bottom: -6px;
+}
+
+.barracks-gear .gear-slot:disabled {
+  opacity: 0.7;
+}
+
+.barracks-gear .gear-slot:disabled > img {
+  filter: grayscale(0.6) brightness(0.7);
+}
+
+/* Wartezeit steht bei der Ausrüstung im Tooltip, sonst wird jeder Slot riesig. */
+.barracks-gear .gear-slot .wait {
+  display: none;
+}
+
+.rcard .wait {
+  font-size: 0.75em;
+  opacity: 0.75;
+}
+
+.rcard .costs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}

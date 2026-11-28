@@ -19,7 +19,7 @@ import { wallUpgradeHtml } from './panels-top';
 import { bestiaryHtml, unitsHtml } from './people-panels';
 import { relicsHtml } from './reactor-panel';
 import { researchHtml } from './research-panel';
-import { skillsHtml } from './skills-panel';
+import { skillsHtml, type DrillUi } from './skills-panel';
 import { spellbookHtml } from './spells-panel';
 import { timeMachineHtml } from './timemachine-panel';
 
@@ -43,7 +43,13 @@ export function showRoom(room: RoomId | null, reducedMotion: boolean): boolean {
   return opened;
 }
 
-export function renderRoom(state: GameState, room: RoomId | null, castleUi: CastleUi, reveal: Reveal): void {
+export function renderRoom(
+  state: GameState,
+  room: RoomId | null,
+  castleUi: CastleUi,
+  drillUi: DrillUi,
+  reveal: Reveal,
+): void {
   switch (room) {
     case 'bau':
       setHtml(el('#castle-body'), castleHtml(state, castleUi));
@@ -54,7 +60,7 @@ export function renderRoom(state: GameState, room: RoomId | null, castleUi: Cast
       setHtml(el('#units-body'), unitsHtml(state));
       break;
     case 'uebung':
-      setHtml(el('#skills-body'), skillsHtml(state));
+      setHtml(el('#skills-body'), skillsHtml(state, drillUi));
       break;
     case 'bibliothek':
       setHtml(el('#research-body'), researchHtml(state));

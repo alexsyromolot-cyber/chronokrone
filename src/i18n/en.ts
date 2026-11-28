@@ -1314,4 +1314,19 @@ export const en: Messages = {
 
   // --- Bauplatz-Karte ---
   'castle.bonus.power': 'Power',
+
+  // --- UI-Umbau Etappe 4 ---
+  'drill.classes': 'Classes',
+  'drill.detail': 'Skill',
+  'drill.none': 'No units yet – recruit people in the barracks first.',
+  'drill.now': 'Now',
+  'drill.next': 'Next rank',
+  'drill.nowTip': 'Effect with the points spent so far',
+  'drill.nextTip': 'Effect after one more point',
+  'drill.buy': 'Spend skill point',
+  'drill.buyTip': 'Costs 1 skill point of this class',
+  'barracks.recruit': 'Recruit',
+  'barracks.units': 'Units',
+  'barracks.owned': '{n} in service',
+  'barracks.troopsTip': 'Fighting troops / room = {base} + {per} per level of troop buildings ({buildings})',
 };

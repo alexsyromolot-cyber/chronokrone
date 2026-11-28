@@ -7,6 +7,7 @@ import './style.css';
 import './shell.css';
 import './hud.css';
 import './iso.css';
+import './drill.css';
 import { FixedStepLoop } from './core/loop';
 import { installDebugPanel } from './dev/debug-panel';
 import { getLocale, setLocale, t, tk } from './i18n';
@@ -21,6 +22,8 @@ import { startBattle } from './systems/battle';
 import { newGame, tick } from './systems/game';
 import { addLog, type FxEvent, type GameState } from './systems/state';
 import type { CastleUi } from './ui/castle-panel';
+import type { DrillUi } from './ui/skills-panel';
+import type { ClassId } from './data/units';
 import type { BuildingId } from './data/buildings';
 import { el, setHtml } from './ui/dom';
 import { resourcesHtml } from './ui/panels-top';
@@ -80,6 +83,8 @@ setLocale(state.settings.locale);
 
 const loop = new FixedStepLoop((dt) => tick(state, dt));
 const castleUi: CastleUi = { selected: { x: 2, y: 3 }, build: null, numbers: false };
+/** Übungsplatz: gewählte Klasse und gewählter Knoten im Skillbaum. */
+const drillUi: DrillUi = { cls: null, node: null };
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const reducedMotion = () => state.settings.reducedMotion || prefersReducedMotion.matches;
 
@@ -152,8 +157,10 @@ function renderVillage(room: RoomId | null): void {
     cardsVisible && villageUi.cardsOpen ? `<div class="float cards-pop">${cardsHtml(state)}</div>` : '';
   setHtml(el('#prep'), prepHtml(state, villageUi, cardsVisible) + cards);
   el('#room-title').textContent = room ? tk(`room.${room}`) : '';
+  // Die Spieloption „Bewegung reduzieren“ gilt auch fürs CSS (pulsierende Knoten usw.).
+  document.body.classList.toggle('reduced-motion', reducedMotion());
   showRoom(room, reducedMotion());
-  renderRoom(state, room, castleUi, reveal);
+  renderRoom(state, room, castleUi, drillUi, reveal);
   if (room === 'bau') fitIsoZoom();
 }
 
@@ -454,6 +461,19 @@ function installInput(debug: { toggle(): void }): void {
     }
     if (target.closest('[data-narrator]')) {
       narratorOpen = !narratorOpen;
+      renderPanels();
+      return;
+    }
+    const drillClass = target.closest<HTMLElement>('[data-skill-class]');
+    if (drillClass) {
+      drillUi.cls = drillClass.dataset.skillClass as ClassId;
+      drillUi.node = null;
+      renderPanels();
+      return;
+    }
+    const drillNode = target.closest<HTMLElement>('[data-skill-node]');
+    if (drillNode) {
+      drillUi.node = drillNode.dataset.skillNode ?? null;
       renderPanels();
       return;
     }

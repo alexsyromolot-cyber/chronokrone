@@ -19,6 +19,10 @@
       Arena (Kampfphase) und Dorf (Dorfphase, ein Raum pro Reiter). Welche sichtbar ist,
       entscheidet systems/scene.ts; ui/shell.ts spielt beim Wechsel den Tor-Übergang.
     -->
+    <!-- Himmel hinter allem: Tag und Nacht, Sterne, Schnee im Winter (Etappe 6, polish.css). -->
+    <div id="sky" aria-hidden="true">
+      <i class="sky-day"></i><i class="sky-stars"></i><i class="sky-snow"></i>
+    </div>
     <main id="app" data-phase="battle">
       <header class="topbar">
         <!-- Der Titel steht im Browser-Tab; sichtbar wäre er nur Platzverschwendung. -->
@@ -57,6 +61,10 @@
       <div class="scenes">
         <section id="arena" class="scene">
           <div class="stage-wrap">
+            <!-- Breitere Bildschirme: Die Kulisse läuft links und rechts weiter (polish.css). -->
+            <div class="stage-ext" aria-hidden="true">
+              <i class="ext-sky"></i><i class="ext-day"></i><i class="ext-land"></i>
+            </div>
             <div id="stage"><div id="fx-layer" aria-hidden="true"></div></div>
           </div>
           <div id="battle-hud" class="board hud-card"></div>

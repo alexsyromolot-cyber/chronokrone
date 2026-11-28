@@ -1413,4 +1413,22 @@ export const en: Messages = {
   'book.quote.completion':
     'Find everything, build everything, defeat everything. Only then is a story truly over.',
   'book.quote.achievements': '{n} of {total} seals. I keep careful records. Of the embarrassing ones too.',
+
+  // --- UI-Umbau Etappe 6: Hinweise ---
+  'hint.skills':
+    '{cls} class: {n} skill points lying around unused. The training ground is getting quite sad.',
+  'hint.upgrade': 'The {building} could take level {level}. Just a thought.',
+  'hint.research': 'The monks could research “{name}”. They look visibly bored.',
+  'hint.recruit': 'The barracks have room for another {cls}. Volunteers, step forward!',
+  'hint.build': "There's still room on the building site. A {building} would look good there.",
+  'hint.battle': "Right now the gold won't buy anything. There's some lying outside the wall. On aliens.",
+  'hint.label': "The narrator's tip",
+
+  // --- UI-Umbau Etappe 6: Tag und Nacht ---
+  'daynight.tip':
+    'Day and night: one day lasts a season ({min} minutes). Purely for the eye – only the seasons affect production.',
+
+  // --- UI-Umbau Etappe 6: Bauliste ---
+  'castle.terrainChip': 'Terrain bonus on {terrain}',
+  'castle.emptyHint': 'Build here – or pick from the catalogue below and click the tile.',
 };

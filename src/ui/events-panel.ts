@@ -1,10 +1,11 @@
 /**
  * Ereigniskarte, Jahreszeit-Anzeige und Würfeltisch.
  */
-import { DICE, EVENTS, SEASON_EFFECTS, type DiceBet } from '../data/events';
+import { DICE, EVENTS, SEASON_EFFECTS, SEASON_LENGTH, type DiceBet } from '../data/events';
 import type { ResourceId } from '../data/resources';
 import { t, tk } from '../i18n';
 import { currentSeason, diceStake } from '../systems/events';
+import { isNight } from '../systems/daynight';
 import type { GameState } from '../systems/state';
 import { esc, num, pct, tip } from './dom';
 import { action } from './panels-top';
@@ -31,7 +32,10 @@ export function seasonHtml(state: GameState): string {
   const effects = (Object.entries(SEASON_EFFECTS[season]) as [ResourceId, number][])
     .map(([r, m]) => `${tk(`res.${r}`)} ×${num(m, 2)}`)
     .join(', ');
-  return `<span class="season season-${season}" ${tip(t('season.tip', { effects: effects || t('season.none') }))}>${esc(
+  // Sonne oder Mond: Ein Tag dauert eine Jahreszeit (systems/daynight.ts), rein optisch.
+  const night = isNight(state);
+  const daytime = `<span class="daytime" ${tip(t('daynight.tip', { min: SEASON_LENGTH / 60 }))}>${night ? '☾' : '☀'}</span>`;
+  return `${daytime}<span class="season season-${season}" ${tip(t('season.tip', { effects: effects || t('season.none') }))}>${esc(
     tk(`season.${season}`),
   )}</span>`;
 }

@@ -1439,6 +1439,24 @@ export const de = {
   'book.quote.completion':
     'Alles finden, alles bauen, alles besiegen. Erst dann ist eine Geschichte wirklich zu Ende.',
   'book.quote.achievements': '{n} von {total} Siegeln. Ich führe sorgfältig Buch. Auch über die peinlichen.',
+
+  // --- UI-Umbau Etappe 6: Hinweise ---
+  'hint.skills':
+    'Klasse {cls}: {n} Skillpunkte liegen ungenutzt herum. Der Übungsplatz wird schon ganz traurig.',
+  'hint.upgrade': 'Die {building} könnte Level {level} vertragen. Nur so ein Gedanke.',
+  'hint.research': 'Die Mönche könnten „{name}“ erforschen. Sie langweilen sich sichtbar.',
+  'hint.recruit': 'In der Kaserne wäre Platz für einen weiteren {cls}. Freiwillige vor!',
+  'hint.build': 'Auf dem Bauplatz ist noch Platz. Eine {building} würde sich dort gut machen.',
+  'hint.battle': 'Gerade reicht das Gold für nichts. Draußen vor der Mauer liegt welches herum. An Aliens.',
+  'hint.label': 'Tipp des Erzählers',
+
+  // --- UI-Umbau Etappe 6: Tag und Nacht ---
+  'daynight.tip':
+    'Tag und Nacht: Ein Tag dauert eine Jahreszeit ({min} Minuten). Rein fürs Auge – auf die Produktion wirken nur die Jahreszeiten.',
+
+  // --- UI-Umbau Etappe 6: Bauliste ---
+  'castle.terrainChip': 'Gelände-Bonus auf {terrain}',
+  'castle.emptyHint': 'Hier bauen – oder unten im Katalog wählen und aufs Feld klicken.',
 } as const;
 
 export type MessageKey = keyof typeof de;

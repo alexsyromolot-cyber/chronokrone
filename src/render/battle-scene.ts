@@ -7,6 +7,9 @@
  * und die Kulisse aus `npm run sprites`; spätere Epochen vorerst die alte Grafik.
  */
 import { AnimatedSprite, Application, Container, Graphics, Sprite, type Texture } from 'pixi.js';
+import { Ambience } from './ambience';
+import { daylight } from '../systems/daynight';
+import { currentSeason } from '../systems/events';
 import { Atlas, type AnimName } from './atlas';
 import { BATTLE, ENEMIES } from '../data/enemies';
 import { t } from '../i18n';
@@ -77,6 +80,8 @@ export class BattleScene {
   private paletteEpoch = 1;
   /** Glut des Meteorkraters (nur neue Kulisse). */
   private craterGlow: Graphics | null = null;
+  /** Tag/Nacht, Sterne, Rauch, Schnee – nur mit der neuen Kulisse (Epoche 1). */
+  private ambience: Ambience | null = null;
   /** Wolken ziehen langsam über den Himmel (Parallaxe). */
   private clouds = new Container();
 
@@ -134,6 +139,9 @@ export class BattleScene {
     const style = this.app.canvas.style;
     style.width = `${VIEW_W * scale}px`;
     style.height = `${VIEW_H * scale}px`;
+    // Für die Verlängerung der Kulisse im CSS: gleiche Größe, damit die Ränder genau anschließen.
+    this.sizer.style.setProperty('--stage-w', `${VIEW_W * scale}px`);
+    this.sizer.style.setProperty('--stage-h', `${VIEW_H * scale}px`);
   }
 
   /** Epoche 1, neue Grafik: Ebenen aus dem Sprite-Skript; Wolken ziehen zwischen Bergen und Wald. */
@@ -164,20 +172,24 @@ export class BattleScene {
       .fill({ color: '#f2b33d', alpha: 0.08 });
     // Glut des Meteorkraters pulsiert (siehe update).
     this.craterGlow = new Graphics().ellipse(240, 126, 16, 4).fill({ color: '#ff8a3a', alpha: 0.25 });
+    this.ambience = new Ambience(b.skyDay, HD);
     bg.addChild(
       layer(b.sky),
+      this.ambience.sky,
       this.clouds,
       layer(b.far),
       layer(b.forest),
       layer(b.ground),
       this.craterGlow,
       lightPool,
+      this.ambience.front,
     );
     return bg;
   }
 
   private drawBackground(): Container {
     this.craterGlow = null;
+    this.ambience = null;
     if (this.paletteEpoch === 1 && this.atlas) return this.drawBackdropHd();
     const bg = new Container();
     const sky = new Graphics();
@@ -574,6 +586,8 @@ export class BattleScene {
           break;
         case 'crit':
           this.effects.text(fx.x + 6, this.enemyY(fx.lane, 10) - 14, t('fx.crit'), 'click');
+          // Kurzes Wackeln bei Krit (aus bei „Bewegung reduzieren“, siehe update).
+          this.shake = Math.max(this.shake, 1.5);
           break;
         case 'spell':
           if (fx.spell === 'stoneRain') {
@@ -604,6 +618,7 @@ export class BattleScene {
 
     const reduced = this.options.reducedMotion();
     this.torches.forEach((t, i) => (t.alpha = reduced ? 1 : 0.8 + 0.2 * Math.sin(this.time * 9 + i * 2)));
+    this.ambience?.update(dtSeconds, daylight(state), currentSeason(state) === 'winter', reduced);
     if (this.craterGlow) this.craterGlow.alpha = reduced ? 0.8 : 0.6 + 0.4 * Math.sin(this.time * 1.7);
     if (!reduced) {
       this.clouds.children.forEach((c, i) => {

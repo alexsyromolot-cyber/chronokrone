@@ -9,6 +9,7 @@ import './hud.css';
 import './iso.css';
 import './drill.css';
 import './book.css';
+import './polish.css';
 import { FixedStepLoop } from './core/loop';
 import { installDebugPanel } from './dev/debug-panel';
 import { getLocale, setLocale, t, tk } from './i18n';
@@ -50,6 +51,8 @@ import { shardsForJump, tokensForJump } from './systems/prestige';
 import { BATTLE_RESOURCES, type RoomId } from './data/rooms';
 import { phase } from './systems/scene';
 import { introPending, roomUnlocked } from './systems/rooms';
+import { daylight } from './systems/daynight';
+import { currentSeason } from './systems/events';
 import { roomIntroHtml } from './ui/room-intro';
 import { Shell } from './ui/shell';
 import { pushToast, type ToastKind } from './ui/toasts';
@@ -123,6 +126,8 @@ let holdRenderUntil = 0;
 function renderPanels(): void {
   // Während die Maus gedrückt ist, nichts neu schreiben – sonst geht der Klick verloren.
   if (performance.now() < holdRenderUntil) return;
+  // Himmel und Helligkeit in beiden Phasen (auch die verlängerte Kulisse im Kampf).
+  applySky();
   const shown = shell.phase ?? phase(state);
   const room = currentRoom(state, villageUi);
 
@@ -170,6 +175,24 @@ function renderVillage(room: RoomId | null): void {
 }
 
 /**
+ * Oberfläche mitskalieren: Full HD ist 1; WQHD und Ultrawide (1440 px hoch) werden größer,
+ * kleine Laptops etwas kleiner. Gemessen an der knapperen Seite, damit nichts überläuft.
+ * Das Schlachtfeld skaliert davon unabhängig ganzzahlig (scharfe Pixel).
+ */
+function uiZoom(): number {
+  const raw = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+  return Math.round(Math.min(1.75, Math.max(0.85, raw)) * 20) / 20;
+}
+function applyUiZoom(): void {
+  document.documentElement.style.setProperty('--ui-zoom', String(uiZoom()));
+}
+applyUiZoom();
+window.addEventListener('resize', () => {
+  applyUiZoom();
+  fitIsoZoom();
+});
+
+/**
  * Bauplatz so groß wie möglich, aber ganzzahlig vergrößert (scharfe Pixel): 2× bis 4×,
  * je nachdem, wie viel Platz neben der Seitenleiste ist.
  */
@@ -178,8 +201,28 @@ function fitIsoZoom(): void {
   const grid = document.querySelector<HTMLElement>('.iso-grid');
   if (!wrap || !grid) return;
   const natural = parseFloat(grid.style.width) || 1;
-  const zoom = Math.max(2, Math.min(4, Math.floor(wrap.clientWidth / natural)));
+  const naturalH = parseFloat(grid.style.height) || 1;
+  // Höhe: was unter dem Rasteranfang bis zum Katalog (ca. 140 px) noch frei ist.
+  const ui = uiZoom();
+  const freeH = (window.innerHeight - wrap.getBoundingClientRect().top) / ui - 140;
+  const fit = Math.min(wrap.clientWidth / natural, freeH / naturalH);
+  const zoom = Math.max(2, Math.min(4, Math.floor(fit)));
   el('#castle-body').style.setProperty('--iso-zoom', String(zoom));
+}
+
+/**
+ * Tag und Nacht der Oberfläche: Helligkeit als CSS-Variable, Jahreszeit als Attribut (Schnee).
+ * Nur bei spürbarer Änderung schreiben, damit der Browser nicht ständig neu berechnet.
+ */
+let shownDaylight = -1;
+function applySky(): void {
+  const light = Math.round(daylight(state) * 50) / 50;
+  if (light !== shownDaylight) {
+    shownDaylight = light;
+    document.body.style.setProperty('--daylight', String(light));
+  }
+  const season = state.unlocked.castle ? currentSeason(state) : 'spring';
+  if (document.body.dataset.season !== season) document.body.dataset.season = season;
 }
 
 /** Raum-Vorstellung des Erzählers: beim ersten Betreten oder als Wiederholung aus dem Archiv. */

@@ -36,15 +36,13 @@ import type { GameState, Tile } from '../systems/state';
 import { troopCapacity } from '../systems/units';
 import { isConnected, rosetteBonus, shipActive } from '../systems/starship';
 import { STARSHIP } from '../data/starship';
-import { spriteUrl } from '../render/pixel';
-import { BUILDING_SPRITES } from '../render/sprites';
 import { costHtml, esc, num, pct, reasonText, tip } from './dom';
 import { diceHtml } from './events-panel';
 import { marketHtml } from './market-panel';
 import { gridHtml } from './cards-panel';
 import { reactorHtml } from './reactor-panel';
 import { action } from './panels-top';
-import { catalogHtml, isoBuildingStyle, isoGridHtml } from './iso-castle';
+import { catalogHtml, isoBuildingStyle, isoGridHtml, isoThumb } from './iso-castle';
 import { uiIcon } from './ui-icons';
 
 export interface CastleUi {
@@ -227,11 +225,15 @@ function buildOptions(state: GameState, tile: Tile): string {
     .map((id) => {
       const blocker = buildBlocker(state, tile, id);
       const terrainBonus = BUILDINGS[id].terrainBonus?.[tile.terrain];
-      return `<div class="option">
-        <img src="${spriteUrl(BUILDING_SPRITES[id])}" alt="">
-        <div><strong>${esc(t(`building.${id}`))}</strong>${terrainBonus ? ` <span class="good">×${num(terrainBonus, 1)}</span>` : ''}
-          <p class="desc">${esc(t(`building.${id}.desc`))}</p>${costHtml(state, buildCost(state, id))}</div>
-        <button class="btn" ${blocker ? 'disabled' : ''} ${action({ type: 'build', x: tile.x, y: tile.y, building: id })} ${tip(
+      // Kompakt: Bild, Name, Gelände-Bonus, Kosten, Knopf. Die Beschreibung steht im Tooltip.
+      const bonus = terrainBonus
+        ? ` <span class="bchip good" ${tip(t('castle.terrainChip', { terrain: tk(`terrain.${tile.terrain}`) }))}>×${num(terrainBonus, 1)}</span>`
+        : '';
+      return `<div class="option boption" ${tip(`${t(`building.${id}`)}\n${t(`building.${id}.desc`)}`)}>
+        <span class="boption-img">${isoThumb(id)}</span>
+        <div class="boption-main"><strong>${esc(t(`building.${id}`))}</strong>${bonus}
+          <div>${costHtml(state, buildCost(state, id))}</div></div>
+        <button class="sign" ${blocker ? 'disabled' : ''} ${action({ type: 'build', x: tile.x, y: tile.y, building: id })} ${tip(
           `${t('castle.buildCostTip', { growth: num(BUILD_COUNT_GROWTH, 1) })}${blocker ? `\n${reasonText(blocker)}` : ''}`,
         )}>${esc(t('castle.build'))}</button>
       </div>`;
@@ -255,7 +257,8 @@ function detailHtml(state: GameState, ui: CastleUi): string {
       )}>${esc(t('castle.clear'))}</button>${costHtml(state, clearCost(state))}</div>`;
   }
   if (tile.building) return buildingDetail(state, tile);
-  return `<h3>${esc(t('castle.empty'))} · ${esc(tk(`terrain.${tile.terrain}`))}</h3>${buildOptions(state, tile)}`;
+  return `<h3 class="detail-title">${esc(t('castle.empty'))} · ${esc(tk(`terrain.${tile.terrain}`))}</h3>
+    <p class="hud-note">${esc(t('castle.emptyHint'))}</p>${buildOptions(state, tile)}`;
 }
 
 /** Bauplatz: isometrisches Raster, Seitenleiste mit dem gewählten Feld, Bau-Katalog darunter. */

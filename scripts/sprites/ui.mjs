@@ -518,8 +518,210 @@ const INFO_ICONS = {
     ),
 };
 
+// ---------- Skill-Arten und Ausrüstung (Übungsplatz, Kaserne) ----------
+
+const blade = (p) => {
+  p.line(2, 10, 9, 3, STEEL_LIGHT);
+  p.line(3, 10, 10, 3, '#8d93a6');
+  p.line(1, 8, 4, 11, '#c8963a');
+  p.set(1, 11, '#5a3a22');
+};
+const STEEL_LIGHT = '#e8ecf8';
+
+const SKILL_ICONS = {
+  damageMult: blade,
+  attackSpeed: (p) => {
+    for (const y of [3, 6, 9]) {
+      p.line(1, y, 8, y, '#e8ecf8');
+      p.poly(
+        [
+          [8, y - 2],
+          [11, y],
+          [8, y + 2],
+        ],
+        '#e8ecf8',
+      );
+    }
+  },
+  critChance: (p) => {
+    p.poly(
+      [
+        [6, 0],
+        [7, 4],
+        [11, 3],
+        [8, 6],
+        [11, 9],
+        [7, 8],
+        [6, 12],
+        [5, 8],
+        [1, 9],
+        [4, 6],
+        [1, 3],
+        [5, 4],
+      ],
+      '#ff7a6b',
+    );
+    p.ball(6, 6, 1.6, 1.6, ramp('#ffe66d'));
+  },
+  enemySlow: (p) => {
+    p.ball(7, 6, 3.5, 3.5, ramp('#c8963a'));
+    p.set(7, 6, '#5a3a1a');
+    p.rect(1, 9, 10, 2, ramp('#7ed37e')[2]);
+    p.line(1, 9, 1, 6, '#7ed37e');
+  },
+  wallHpMult: (p) => {
+    const s = ramp('#8d93a6');
+    p.poly(
+      [
+        [1, 1],
+        [11, 1],
+        [11, 6],
+        [6, 11],
+        [1, 6],
+      ],
+      s[2],
+    );
+    p.rect(2, 2, 2, 4, s[4]);
+    p.rect(6, 2, 1, 8, '#e8c070');
+  },
+  wallRegen: (p) => {
+    p.ball(4, 5, 2.5, 2.5, ramp('#ff6a7a'));
+    p.ball(8, 5, 2.5, 2.5, ramp('#ff6a7a'));
+    p.poly(
+      [
+        [2, 6],
+        [10, 6],
+        [6, 11],
+      ],
+      ramp('#ff6a7a')[2],
+    );
+  },
+  productionMult: (p) => {
+    p.rect(2, 2, 8, 3, '#8d93a6');
+    p.rect(2, 2, 8, 1, STEEL_LIGHT);
+    p.line(6, 5, 6, 11, '#9a6a3a');
+    p.line(7, 5, 7, 11, '#7a4a24');
+  },
+  terrainBonusMult: (p) => {
+    const g = ramp('#3f7a3a');
+    p.poly(
+      [
+        [6, 0],
+        [11, 8],
+        [1, 8],
+      ],
+      g[2],
+    );
+    p.line(6, 0, 1, 8, g[4]);
+    p.rect(5, 8, 2, 3, '#5a3a22');
+  },
+  xpMult: (p) => {
+    p.rect(1, 3, 10, 7, ramp('#7a2a2a')[2]);
+    p.rect(2, 2, 4, 7, PARCH[3]);
+    p.rect(6, 2, 4, 7, PARCH[2]);
+    p.line(3, 4, 5, 4, '#7a5a3a');
+    p.line(7, 4, 9, 4, '#7a5a3a');
+  },
+  lootGold: (p) => {
+    p.ball(6, 7.5, 5, 4, ramp('#7a4a2a'));
+    p.rect(4, 2, 4, 2, '#d8b070');
+    p.ball(8, 8, 2.4, 2.4, BRASS);
+  },
+  scrapChance: (p) => {
+    const r = ramp('#6ee0c8');
+    p.rect(2, 3, 8, 6, r[2]);
+    p.rect(2, 3, 8, 1, r[4]);
+    p.rect(4, 5, 4, 2, '#0b1b22');
+  },
+  recipeMult: (p) => {
+    const f = ramp('#7ed37e');
+    p.rect(5, 0, 2, 4, '#c8d8e8');
+    p.ball(6, 8, 4, 3.5, f);
+    p.set(5, 7, '#ffffff');
+  },
+  spellPower: (p) => {
+    p.line(2, 11, 8, 3, '#9a6a3a');
+    p.ball(9, 2.5, 2, 2, ramp('#9ad8ff'));
+    for (const [x, y] of [
+      [4, 2],
+      [11, 6],
+      [7, 0],
+    ])
+      p.set(x, y, '#ffe66d');
+  },
+  clickMult: (p) => {
+    const s = ramp('#e8b48a');
+    p.rect(4, 1, 2, 7, s[2]);
+    p.rect(6, 4, 2, 5, s[2]);
+    p.rect(8, 5, 2, 4, s[2]);
+    p.rect(3, 7, 8, 4, s[2]);
+    p.rect(4, 1, 1, 6, s[4]);
+  },
+  splashMult: (p) => {
+    p.poly(
+      [
+        [6, 0],
+        [8, 4],
+        [12, 6],
+        [8, 8],
+        [6, 12],
+        [4, 8],
+        [0, 6],
+        [4, 4],
+      ],
+      '#ffb84d',
+    );
+    p.ball(6, 6, 2, 2, ramp('#ffe66d'));
+  },
+  rangeAdd: (p) => {
+    for (let j = -5; j <= 5; j++) p.set(3 + Math.round((j * j) / 10), 6 + j, '#9a6a3a');
+    p.line(3, 1, 3, 11, '#e8e2c8');
+    p.line(3, 6, 11, 6, '#c8c8d0');
+    p.poly(
+      [
+        [11, 4],
+        [11, 8],
+        [12, 6],
+      ],
+      '#c8c8d0',
+    );
+  },
+  goldPerSecond: (p) => {
+    p.ball(6, 6, 5, 5, BRASS);
+    p.rect(5, 3, 2, 6, BRASS[4]);
+  },
+};
+
+const EQ_ICONS = {
+  weapon: blade,
+  armor: (p) => {
+    const s = ramp('#8d93a6');
+    p.poly(
+      [
+        [2, 1],
+        [10, 1],
+        [11, 5],
+        [9, 11],
+        [3, 11],
+        [1, 5],
+      ],
+      s[2],
+    );
+    p.rect(3, 2, 2, 7, s[4]);
+    p.rect(5, 1, 2, 3, '#3a3d50');
+  },
+  talisman: (p) => {
+    p.line(3, 0, 6, 4, '#c8963a');
+    p.line(9, 0, 6, 4, '#c8963a');
+    p.ball(6, 7.5, 3.5, 3.5, ramp('#9a5ad8'));
+    p.set(5, 6, '#ffffff');
+  },
+};
+
 export function drawUi() {
   return {
+    ...Object.fromEntries(Object.entries(SKILL_ICONS).map(([id, draw]) => [`sk-${id}`, icon(draw)])),
+    ...Object.fromEntries(Object.entries(EQ_ICONS).map(([id, draw]) => [`eq-${id}`, icon(draw)])),
     ...Object.fromEntries(Object.entries(INFO_ICONS).map(([id, draw]) => [`ic-${id}`, icon(draw)])),
     strip: strip(),
     note: note(),

@@ -1335,6 +1335,22 @@ export const de = {
 
   // --- Bauplatz-Karte ---
   'castle.bonus.power': 'Strom',
+
+  // --- UI-Umbau Etappe 4 ---
+  'drill.classes': 'Klassen',
+  'drill.detail': 'Fertigkeit',
+  'drill.none': 'Noch keine Einheiten – wirb zuerst Leute in der Kaserne an.',
+  'drill.now': 'Jetzt',
+  'drill.next': 'Nächste Stufe',
+  'drill.nowTip': 'Wirkung mit den bisher gesetzten Punkten',
+  'drill.nextTip': 'Wirkung nach einem weiteren Punkt',
+  'drill.buy': 'Skillpunkt setzen',
+  'drill.buyTip': 'Kostet 1 Skillpunkt dieser Klasse',
+  'barracks.recruit': 'Anwerben',
+  'barracks.units': 'Einheiten',
+  'barracks.owned': '{n} im Dienst',
+  'barracks.troopsTip':
+    'Kämpfende Truppen / Platz = {base} + {per} je Stufe der Truppengebäude ({buildings})',
 } as const;
 
 export type MessageKey = keyof typeof de;

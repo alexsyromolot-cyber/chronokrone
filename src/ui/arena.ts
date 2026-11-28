@@ -8,7 +8,7 @@
  * Einheiten haben keine eigenen Lebenspunkte – der Messingbalken zeigt die Erfahrung.
  */
 import { BATTLE } from '../data/enemies';
-import { CLASSES } from '../data/units';
+import { CLASSES, type ClassId } from '../data/units';
 import { t, tk } from '../i18n';
 import figuresUrl from '../assets/sprites/figures.png';
 import figuresAtlas from '../assets/sprites/figures.json';
@@ -27,7 +27,7 @@ import { clickDamage, eliteForSiege, enrageFactor, wallMaxHp } from '../systems/
 import { isRested } from '../systems/recap';
 import { keepLevel } from '../systems/resources';
 import { skillBonus } from '../systems/skills';
-import type { GameState, Unit } from '../systems/state';
+import type { GameState } from '../systems/state';
 import { attributesOf, troops, xpForNext } from '../systems/units';
 import { esc, num, pct, tip } from './dom';
 import { action } from './panels-top';
@@ -64,9 +64,14 @@ export function roman(n: number): string {
 }
 
 /** Porträt: Kopf und Schultern aus dem neuen Figuren-Atlas, sonst die alte Grafik. */
-function portrait(unit: Unit): string {
-  const f = frames[`${unit.classId}_idle_0`]?.frame;
-  if (!f) return `<img class="portrait" src="${spriteUrl(UNIT_SPRITES[unit.classId])}" alt="">`;
+/** Medaillon-Porträt einer Klasse (Kopf aus dem Figuren-Atlas) – auch für Übungsplatz und Kaserne. */
+export function classMedal(classId: ClassId): string {
+  return `<span class="medal">${portrait(classId)}</span>`;
+}
+
+function portrait(classId: ClassId): string {
+  const f = frames[`${classId}_idle_0`]?.frame;
+  if (!f) return `<img class="portrait" src="${spriteUrl(UNIT_SPRITES[classId])}" alt="">`;
   // Ausschnitt 12×12 um den Kopf (ab 10, 2 im 32er-Bild), dreifach vergrößert.
   const x = -(f.x + 10) * 3;
   const y = -(f.y + 2) * 3;
@@ -145,7 +150,7 @@ export function troopListHtml(state: GameState): string {
       const need = xpForNext(u.level);
       const share = Math.min(1, u.xp / need);
       return `<li ${tip(`${tk(`class.${u.classId}`)} · Lv ${u.level}\nXP ${num(u.xp)}/${num(need)}`)}>
-        <span class="medal">${portrait(u)}</span>
+        ${classMedal(u.classId)}
         <div class="troop-info"><span>${esc(tk(`class.${u.classId}`))}</span><b class="lvl">${roman(u.level)}</b>
           <span class="gauge"><span style="width:${(share * 100).toFixed(0)}%;--c:${CLASSES[u.classId].color}"></span></span></div>
       </li>`;

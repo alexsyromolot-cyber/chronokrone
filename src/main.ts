@@ -175,13 +175,13 @@ function renderVillage(room: RoomId | null): void {
 }
 
 /**
- * Oberfläche mitskalieren: Full HD ist 1; WQHD und Ultrawide (1440 px hoch) werden größer,
- * kleine Laptops etwas kleiner. Gemessen an der knapperen Seite, damit nichts überläuft.
+ * Oberfläche mitskalieren: 1600×900 ist 1 (Alex: „alles größer“), Full HD ≈ 1,2, WQHD und
+ * Ultrawide (1440 px hoch) ≈ 1,6, kleine Laptops etwas kleiner. Gemessen an der knapperen Seite, damit nichts überläuft.
  * Das Schlachtfeld skaliert davon unabhängig ganzzahlig (scharfe Pixel).
  */
 function uiZoom(): number {
-  const raw = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-  return Math.round(Math.min(1.75, Math.max(0.85, raw)) * 20) / 20;
+  const raw = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+  return Math.round(Math.min(2.2, Math.max(0.85, raw)) * 20) / 20;
 }
 function applyUiZoom(): void {
   document.documentElement.style.setProperty('--ui-zoom', String(uiZoom()));
@@ -206,7 +206,8 @@ function fitIsoZoom(): void {
   const ui = uiZoom();
   const freeH = (window.innerHeight - wrap.getBoundingClientRect().top) / ui - 140;
   const fit = Math.min(wrap.clientWidth / natural, freeH / naturalH);
-  const zoom = Math.max(2, Math.min(4, Math.floor(fit)));
+  // Ganzzahlig für scharfe Pixel; nur auf sehr kleinen Fenstern in Viertelschritten darunter.
+  const zoom = fit >= 2 ? Math.min(6, Math.floor(fit)) : Math.max(1.25, Math.floor(fit * 4) / 4);
   el('#castle-body').style.setProperty('--iso-zoom', String(zoom));
 }
 

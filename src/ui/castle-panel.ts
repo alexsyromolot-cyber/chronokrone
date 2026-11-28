@@ -41,7 +41,7 @@ import { diceHtml } from './events-panel';
 import { marketHtml } from './market-panel';
 import { gridHtml } from './cards-panel';
 import { reactorHtml } from './reactor-panel';
-import { action } from './panels-top';
+import { action, wallUpgradeHtml } from './panels-top';
 import { catalogHtml, isoBuildingStyle, isoGridHtml, isoThumb } from './iso-castle';
 import { uiIcon } from './ui-icons';
 
@@ -261,10 +261,16 @@ function detailHtml(state: GameState, ui: CastleUi): string {
     <p class="hud-note">${esc(t('castle.emptyHint'))}</p>${buildOptions(state, tile)}`;
 }
 
+/** Mauer verstärken – in der Seitenleiste, damit sie nicht unter den Bildrand rutscht. */
+function wallCard(state: GameState): string {
+  if (!state.unlocked.wall) return '';
+  return `<div class="wall-card"><h4>${esc(t('village.wallTitle'))}</h4>${wallUpgradeHtml(state)}</div>`;
+}
+
 /** Bauplatz: isometrisches Raster, Seitenleiste mit dem gewählten Feld, Bau-Katalog darunter. */
 export function castleHtml(state: GameState, ui: CastleUi): string {
   return `<div class="castle-layout iso">
     <div class="iso-wrap">${isoGridHtml(state, ui)}</div>
-    <aside class="detail">${detailHtml(state, ui)}</aside>
+    <aside class="detail">${detailHtml(state, ui)}${wallCard(state)}</aside>
   </div>${catalogHtml(state, ui)}`;
 }

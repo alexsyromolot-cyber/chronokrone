@@ -38,6 +38,7 @@ import { cancelCountdown, dismissResult, requestBattle } from './scene';
 import { startLoop, toggleCurse } from './loop';
 import { buySkill } from './skills';
 import { seeRoom } from './rooms';
+import { noteAction } from './hints';
 import type { GameState } from './state';
 import { recruit } from './units';
 
@@ -127,7 +128,10 @@ export function dispatch(state: GameState, action: Action): MessageKey | null {
   const needed = REQUIRED_UNLOCK[action.type];
   if (needed && !state.unlocked[needed]) return 'reason.notYet';
   const result = execute(state, action);
-  if (result === null) checkUnlocks(state);
+  if (result === null) {
+    checkUnlocks(state);
+    noteAction(state, action.type);
+  }
   return result;
 }
 

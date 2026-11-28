@@ -11,6 +11,7 @@ import type { SessionSnapshot } from './recap';
 import type { BuildingId } from '../data/buildings';
 import type { EnemyId } from '../data/enemies';
 import type { RoomId } from '../data/rooms';
+import type { Hint } from './hints';
 import type { ChronicleId } from '../data/chronicle';
 import { epochDef } from '../data/epochs';
 import { TERRAIN_CODES, type MapDef, type TerrainId } from '../data/map';
@@ -300,6 +301,8 @@ export interface GameState {
   scene: { result: BattleResult | null; countdown: number | null };
   /** Räume, die der Erzähler schon vorgestellt hat (bleibt über Zeitsprünge erhalten). */
   roomsSeen: Partial<Record<RoomId, boolean>>;
+  /** Hinweis des Erzählers: Sekunden ohne sinnvolle Aktion und der aktuelle Tipp (systems/hints.ts). */
+  hint: { idle: number; current: Hint | null };
   /** Ereignisse, Drohne, Würfel. */
   events: EventsState;
   /** Hofbefehle (bleiben beim Sprung erhalten). */
@@ -392,6 +395,7 @@ export function createInitialState(seed = Date.now()): GameState {
     finale: { wonAt: null, wins: 0 },
     scene: { result: null, countdown: null },
     roomsSeen: {},
+    hint: { idle: 0, current: null },
     loop: { count: 0, curses: [], nextCurses: [], seals: 0, best: {}, startedAt: 0 },
     timeline: [],
     achievementTimer: 0,

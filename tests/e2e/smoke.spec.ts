@@ -35,7 +35,8 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
+  // Großzügig: Bei acht parallelen Browsern mit Software-Grafik dauert der Start mal länger.
+  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true', { timeout: 15_000 });
   // Die Raum-Vorstellungen des Erzählers würden sonst jeden Test unterbrechen; sie haben einen eigenen Test.
   await game(
     page,
@@ -101,7 +102,8 @@ test('Erste Schlacht, Ergebnis, Dorf, Bauen, Speichern und Laden', async ({ page
   await page.keyboard.press('s');
   await expect(page.locator('#toasts')).toContainText('Gespeichert');
   await page.reload();
-  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
+  // Großzügig: Bei acht parallelen Browsern mit Software-Grafik dauert der Start mal länger.
+  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true', { timeout: 15_000 });
   expect(await game(page, `g.state.tiles.find(t => t.x === 2 && t.y === 3).building`)).toBe('lumberHut');
   await expect(page.locator('.narrator .bubble')).toContainText('Willkommen zurück');
 
@@ -343,4 +345,13 @@ test('Schatzkammer-Buch: blättern, Silhouette für Unbekanntes, Kapitel wechsel
   await page.locator('[data-book-chapter="companions"]').click();
   await expect(page.locator('.book-name')).toHaveText('Kampfgans');
   await page.screenshot({ path: 'test-results/14-schatzkammer.png' });
+});
+
+test('Tipp des Erzählers nach einer Minute Leerlauf im Dorf', async ({ page }) => {
+  await toVillage(page);
+  await expect(page.locator('.narrator .bubble.tip')).toHaveCount(0);
+  await game(page, 'g.loop.fastForward(61)');
+  await expect(page.locator('.narrator .bubble.tip')).toBeVisible();
+  await expect(page.locator('.narrator .bubble.tip')).toContainText('Tipp des Erzählers');
+  await page.screenshot({ path: 'test-results/15-tipp.png' });
 });

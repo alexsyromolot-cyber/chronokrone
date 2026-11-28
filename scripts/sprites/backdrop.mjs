@@ -67,6 +67,34 @@ function sky() {
   return p;
 }
 
+/**
+ * Taghimmel (Tag und Nacht, Etappe 6): wird im Spiel über den Nachthimmel geblendet.
+ * Helles Blau oben, dunstig zum Horizont, Sonne links oben mit weichem Hof.
+ */
+function skyDay() {
+  const p = new Pix(W, H);
+  const bands = ['#2e4f8e', '#3a63a4', '#4a77b6', '#5f8cc4', '#78a2d0', '#94b8da'];
+  const bandH = 46;
+  for (let y = 0; y < 250; y++) {
+    const b = Math.min(bands.length - 1, Math.floor(y / bandH));
+    const inBand = y % bandH;
+    for (let x = 0; x < W; x++) {
+      const next = bands[Math.min(bands.length - 1, b + 1)];
+      const dither = inBand > bandH - 6 && (x + y) % 2 === 0;
+      p.set(x, y, dither ? next : bands[b]);
+    }
+  }
+  for (let k = 4; k >= 1; k--) {
+    const rad = 16 + k * 9;
+    for (let y = -rad; y <= rad; y++)
+      for (let x = -rad; x <= rad; x++)
+        if (x * x + y * y <= rad * rad && (x + y) % 2 === 0)
+          p.set(150 + x, 64 + y, mix(p.get(150 + x, 64 + y) ?? '#3a63a4', '#fff2c0', 0.07 * (5 - k)));
+  }
+  p.ball(150, 64, 15, 15, ramp('#ffe68a'));
+  return p;
+}
+
 function far() {
   const p = new Pix(W, H);
   /**
@@ -253,5 +281,5 @@ function castle() {
 }
 
 export function drawBackdrop() {
-  return { sky: sky(), far: far(), forest: forest(), ground: ground(), castle: castle() };
+  return { sky: sky(), skyday: skyDay(), far: far(), forest: forest(), ground: ground(), castle: castle() };
 }

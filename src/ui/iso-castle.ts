@@ -216,6 +216,12 @@ export function isoGridHtml(state: GameState, ui: IsoUi): string {
 }
 
 /** Bau-Katalog am unteren Rand: alles, was gerade gebaut werden darf. */
+/** Kleines Bild eines Gebäudes (Stufe 1) – im Katalog und in der Bauliste der Seitenleiste. */
+export function isoThumb(id: BuildingId): string {
+  const f = BLD.frames[`${id}_0`] ? `${id}_0` : 'generic_0';
+  return `<span class="iso-cat-img" style="${bg(isoBuildingsUrl, BLD, f)}"></span>`;
+}
+
 export function catalogHtml(state: GameState, ui: IsoUi): string {
   const ids = (Object.keys(BUILDINGS) as BuildingId[]).filter((id) => buildingAvailable(state, id) === null);
   if (ids.length === 0) return '';

@@ -15,6 +15,7 @@ import { tickReactor } from './reactor';
 import { checkAchievements } from './achievements';
 import { addLog, createInitialState, type GameState } from './state';
 import { isPaused, tickScene } from './scene';
+import { tickHints } from './hints';
 
 const MAX_FX = 200;
 
@@ -31,6 +32,7 @@ export function tick(state: GameState, dt: number): void {
   tickMarket(state, dt);
   tickPower(state, dt);
   tickReactor(state, dt);
+  tickHints(state, dt);
   state.achievementTimer -= dt;
   if (state.achievementTimer <= 0) {
     state.achievementTimer = 1;

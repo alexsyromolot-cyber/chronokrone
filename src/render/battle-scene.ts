@@ -61,6 +61,8 @@ export class BattleScene {
     number,
     { sprite: Sprite; anim: Animated | null; lastCd: number; hpBar?: Graphics }
   >();
+  /** Besiegte Aliens mit echter Tod-Animation: Sprite, Schatten und Zeit seit dem Tod. */
+  private readonly corpses: { sprite: Sprite; shadow: Graphics; t: number }[] = [];
   private readonly enemies = new Map<
     number,
     {
@@ -520,6 +522,22 @@ export class BattleScene {
       .fill(share > 0.35 ? '#7bd15a' : '#e0563a');
   }
 
+  /** Gefallene Aliens: Tod-Animation läuft einmal, dann 0,6 s liegen und 0,6 s ausblenden. */
+  private updateCorpses(dt: number): void {
+    for (let i = this.corpses.length - 1; i >= 0; i--) {
+      const c = this.corpses[i]!;
+      c.t += dt;
+      const fade = Math.max(0, c.t - 1.6) / 0.6;
+      c.sprite.alpha = 1 - fade;
+      c.shadow.alpha = 1 - fade;
+      if (fade >= 1) {
+        c.sprite.destroy();
+        c.shadow.destroy();
+        this.corpses.splice(i, 1);
+      }
+    }
+  }
+
   private syncDrone(state: GameState): void {
     const d = state.events.drone;
     if (!d) {
@@ -567,10 +585,19 @@ export class BattleScene {
     const alive = new Set(list.map((e) => e.id));
     for (const [id, view] of this.enemies) {
       if (!alive.has(id)) {
-        view.sprite.destroy();
         view.hpBar.destroy();
         view.glow.destroy();
-        view.shadow.destroy();
+        // Hat die Figur eine echte Tod-Animation, bleibt sie als „Leiche“ liegen und blendet aus.
+        const dies = view.anim && (this.atlas?.anim(view.anim.id, 'death')?.length ?? 0) > 1;
+        if (dies && view.anim && !this.options.reducedMotion()) {
+          view.sprite.tint = 0xffffff;
+          view.sprite.scale.set(view.base);
+          this.setAnim(view.anim, 'death');
+          this.corpses.push({ sprite: view.sprite, shadow: view.shadow, t: 0 });
+        } else {
+          view.sprite.destroy();
+          view.shadow.destroy();
+        }
         this.enemies.delete(id);
       }
     }
@@ -603,8 +630,10 @@ export class BattleScene {
       const moving = e.x > BATTLE.wallX;
       const flying = e.type === 'brummdrohne' || e.type === 'brummkoenigin';
       if (view.anim) {
-        // Treffer-Blitz als eigenes Bild, sonst Laufen bzw. an der Mauer Hämmern (Idle-Wackeln).
-        this.setAnim(view.anim, view.flash > 0 ? 'hit' : moving ? 'walk' : 'idle');
+        // Laufen, solange es läuft; an der Mauer oder von einem Nahkämpfer festgehalten: angreifen.
+        // Treffer zeigt der rötliche Blitz unten (ein Wechsel aufs Treffer-Bild würde die Bewegung unterbrechen).
+        const walking = moving && e.heldBy === undefined;
+        this.setAnim(view.anim, walking ? 'walk' : 'attack');
       }
       const h = view.sprite.height;
       // Gehen: kleines Wippen im Schritt; Fliegen: sanftes Schweben; an der Mauer: Hämmern.
@@ -614,9 +643,11 @@ export class BattleScene {
         ? 0
         : flying
           ? half(Math.sin(this.time * 6 + e.id) * 2) - 8
-          : moving
-            ? -half(Math.abs(Math.sin(this.time * 8 + e.id)) * 1.5)
-            : -half(Math.max(0, Math.sin(this.time * 14 + e.id)) * 2);
+          : view.anim && (this.atlas?.anim(view.anim.id, 'walk')?.length ?? 0) > 1
+            ? 0 // echte Animation: die Bewegung steckt in den Bildern
+            : moving
+              ? -half(Math.abs(Math.sin(this.time * 8 + e.id)) * 1.5)
+              : -half(Math.max(0, Math.sin(this.time * 14 + e.id)) * 2);
       const x = e.prevX + (e.x - e.prevX) * alpha;
       const w = view.sprite.width;
       const footY = this.enemyY(e.lane, h) + h + bob;
@@ -746,6 +777,7 @@ export class BattleScene {
     this.syncEnemies(state, alpha);
     this.syncDrone(state);
     this.consumeFx(state);
+    this.updateCorpses(dtSeconds);
     this.effects.update(dtSeconds);
 
     const reduced = this.options.reducedMotion();

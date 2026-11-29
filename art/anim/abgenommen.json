@@ -1,0 +1,13 @@
+{
+  "hinweis": "SpriteCook-Animationen (Pixel Engine v1.1). Gruppen = 2×2-Bild, gemeinsam animiert, mit scripts/art/slice-group-anim.mjs zerlegt.",
+  "gruppe_klein_vorlage": "7ba13b4b-6d10-4e75-82d0-505a1a845a9c",
+  "gruppe_gross_vorlage": "29bd18d4-1bb4-47b0-832f-acea713b8d51",
+  "gruppe_klein": { "walk": "eab9e0d5-ebea-44b3-beb5-789bd8cde04b", "attack": "06794161-a6c6-449c-90c7-6a242bf1bcf8", "death": "bb53f3ed-7b5b-4f58-896b-3dbc8ec67217" },
+  "gruppe_gross": { "walk": "e281d618-cd41-49eb-a7e0-97f4afb58d74", "attack": "bb9ef3ff-d562-4eb0-bd68-e63648b34b2a", "death": "ec6ca3fc-b946-4fbb-af1e-58748bc4437d" },
+  "mutterschiff": { "walk": "d6271ca1-c19f-4e73-a772-ce0e5db10186", "attack": "5c8ae07c-4677-4c4f-a83c-9a6eddfbe6cb", "death": "2472d22b-a42c-4e2e-8c9c-a39e885e11d7" },
+  "knight": { "walk": "e6359228-3468-4ca8-ad28-622d61b1528c", "attack": "69413976-fac5-48c1-a630-3de53290f488", "death": "18062054-28b2-49c1-a7ae-b4cd1423355c" },
+  "archer": { "attack": "1cc094bf-1771-49d0-87dc-d58ed8b125b0" },
+  "warlock": { "attack": "835996d6-34e7-4a74-8860-3cb4565f01cb" },
+  "peasant": "siehe peasant/abgenommen.json",
+  "kosten_gesamt": "120 (Bauer inkl. Stich) + 268 (Rest) = 388 Credits"
+}

@@ -48,23 +48,29 @@ export function boxScale(src, w, h) {
 // ---------- Figuren-Atlas ----------
 // Standbild je Figur aus art/figures/. Liegen unter art/anim/<figur>/<bewegung>.png echte Bildstreifen
 // (SpriteCook, quadratische Einzelbilder nebeneinander), kommen deren Bilder in den Atlas; sonst zeigt
-// die Bewegung das Standbild. Jedes Einzelbild wird so verschoben, dass die Füße (unterste Pixel der
-// ganzen Bewegung) auf der Unterkante liegen – der Renderer verankert Figuren unten mittig.
+// die Bewegung das Standbild. Jedes Einzelbild wird so verschoben, dass die untersten Pixel der ganzen
+// Bewegung so weit über der Unterkante liegen wie beim Standbild (anteilig) – der Renderer verankert
+// Figuren unten mittig, und schwebende Figuren (Drohne, Mutterschiff) bleiben so auf ihrer Höhe.
 const FIGS = fs.readdirSync(A('figures')).filter((f) => f.endsWith('.png')).map((f) => f.slice(0, -4)).sort();
 const ANIMS = ['idle', 'walk', 'attack', 'hit', 'death'];
 {
   const cells = []; // { name, img }
   const animations = {};
+  const lowest = (img, w = img.width) => {
+    let b = 0;
+    for (let y = 0; y < img.height; y++) for (let x = 0; x < w; x++) if (img.data[(y * img.width + x) * 4 + 3] > 100) b = Math.max(b, y);
+    return b;
+  };
   for (const id of FIGS) {
-    cells.push({ name: `${id}_still`, img: read(A(`figures/${id}.png`)) });
+    const still = read(A(`figures/${id}.png`));
+    const margin = (still.height - 1 - lowest(still)) / still.height;
+    cells.push({ name: `${id}_still`, img: still });
     for (const anim of ANIMS) {
       const file = A(`anim/${id}/${anim}.png`);
       if (!fs.existsSync(file)) { animations[`${id}_${anim}`] = [`${id}_still`]; continue; }
       const strip = read(file);
       const size = strip.height, n = Math.floor(strip.width / size);
-      let bottom = 0;
-      for (let y = 0; y < size; y++) for (let x = 0; x < strip.width; x++) if (strip.data[(y * strip.width + x) * 4 + 3] > 100) bottom = Math.max(bottom, y);
-      const shift = size - 1 - bottom;
+      const shift = Math.max(0, size - 1 - Math.round(margin * size) - lowest(strip));
       const names = [];
       for (let i = 0; i < n; i++) {
         const img = new PNG({ width: size, height: size });

@@ -213,3 +213,28 @@ Es sind dieselben Gebäude, die mit jeder Epoche „mitwachsen“. Die Grundform
 - Asset-IDs in `art/village/abgenommen.json`.
 - **Im Spiel (29.11.2026):** `src/ui/transitions.ts` spielt Kamerafahrt und Burgtor für Epoche 1 (andere Epochen: altes Code-Tor). Ergebnisfenster springt auf, blaues und rotes Banner rollen ab. Beim Reiterwechsel schwingt ein Holzschild mit dem Raumnamen herein (`rooms-render.ts`). „Bewegung reduzieren“: harter Schnitt, Schild blendet nur ein.
 - **Neue Mauer (29.11.2026, 2 Credits):** Torturm mit Banner, Mauerteil mit breitem Wehrgang, Tor mit Fackeln (`art/battle/wall.png`, 202×244, im Spiel 166×200). Fernkämpfer stehen auf dem Wehrgang, Nahkämpfer unten vor dem Tor. Die Mauerkante liegt jetzt bei x = 90, der Startpunkt der Aliens bei 348, ihr Laufweg ist also gleich lang wie vorher. Asset-ID `41a2a812-9e51-48b8-9fed-5053a22ca4d5`.
+
+### Animationen (29.11.2026)
+
+- **Bewegungen:** Laufen, Angriff und Fallen für alle 13 Kämpfer. Der Bauer hat zusätzlich „Getroffen“. Fernkämpfer haben nur einen Angriff, weil sie auf dem Wehrgang stehen. Quellen liegen in `art/anim/<figur>/<bewegung>.png`, die IDs in `art/anim/abgenommen.json`.
+- **Logische Angriffe (Wunsch von Alex):**
+  - Bauer: Stich mit der Mistgabel
+  - Ritter: Schwerthieb
+  - Bogenschütze: spannt und schießt
+  - Hexenmeister: Kristallblitz
+  - Saugling: Rüssel
+  - Schildling: Pfannenhieb
+  - Blechkriecher: Klauen
+  - Brummdrohne: Stachel
+  - Muttersauger: Tentakelpeitsche
+  - Blechkoloss: Fausthammer
+  - Brummkönigin: Stachel
+  - Kommandant: Haken
+  - Mutterschiff: grüner Strahl
+- **Spartricks:**
+  - Ein Durchgang mit dem Charakter-Workflow (`generate_character_animations`, unsere Figur als `character_id`) kostet 20 Credits für die erste Bewegung und 14 für jede weitere.
+  - **Gruppen-Trick:** 4 Figuren in einem 2×2-Bild werden gemeinsam animiert. Das kostet 20 Credits für alle vier. Danach zerlegt `scripts/art/slice-group-anim.mjs` das Ergebnis. Die Figuren werden dabei um etwa 2–8 % kleiner gerechnet.
+- **Im Spiel:**
+  - Aliens laufen und greifen an der Mauer oder im Griff eines Nahkämpfers an. Treffer zeigt ein rötlicher Blitz.
+  - Besiegte Aliens spielen ihre Fall-Animation, bleiben kurz liegen und blenden dann aus.
+  - Gefallene Nahkämpfer bleiben bis zum Ende der Schlacht liegen.

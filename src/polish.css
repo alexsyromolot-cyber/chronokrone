@@ -199,19 +199,19 @@ body[data-epoch='1'] .stage-ext {
 }
 
 .ext-sky {
-  background-image: url('./assets/sprites/backdrop-1-sky.png');
+  /* Neue Kulisse (npm run art): hintere Ebene seitlich fortgesetzt */
+  background-image: url('./assets/battle/back.png');
 }
 
 .ext-day {
-  background-image: url('./assets/sprites/backdrop-1-skyday.png');
-  opacity: var(--daylight);
+  /* Tag: wie im Schlachtfeld additiv aufhellen (Ambience.dayLight) */
+  background: #6a7a9a;
+  mix-blend-mode: plus-lighter;
+  opacity: calc(0.24 * var(--daylight));
 }
 
 .ext-land {
-  background-image:
-    url('./assets/sprites/backdrop-1-ground.png'), url('./assets/sprites/backdrop-1-forest.png'),
-    url('./assets/sprites/backdrop-1-far.png');
-  filter: brightness(calc(0.8 + 0.3 * var(--daylight)));
+  background-image: url('./assets/battle/ground.png');
 }
 
 /* Nach außen hin dunkler: Der Blick bleibt auf dem eigentlichen Schlachtfeld. */

@@ -28,7 +28,8 @@ No-Gos: Werbung, Pay-to-Win, Login-Zwang, Tracking, Grind ohne Fortschritt, Spie
 - **Texte nie hart im Code:** alles über `src/i18n/` (de/en).
 - Speichern über eine abstrahierte Storage-Schicht (`src/save/`), Speicherversion + Migrationen mit Tests, Backup vor jeder Migration.
 - Keine externen Laufzeit-Abhängigkeiten außer dem eigenen Hosting (keine CDNs, keine Fonts von Google, kein Tracking).
-- Sound per Web Audio im Code (ZzFX/ZzFXM). Grafiken im Code aus Paletten oder CC0 – Lizenz in `ASSETS.md`.
+- Sound per Web Audio im Code (ZzFX/ZzFXM).
+- Grafiken: KI-Grafik über das SpriteCook-Plugin (Entscheidung von Alex, 28.11.2026; kommerzielle Nutzung laut Anbieter erlaubt), daneben Code-Grafik und CC0. Abgenommene Quellen liegen in `art/` (Regeln in `art/DESIGNBIBEL.md`), `npm run art` baut daraus die Spieldateien. Credits sparsam: Preset (2 Credits) und Code vor teuren Modellen, Kosten bei jeder Option nennen. Herkunft und Lizenz jeder Datei in `ASSETS.md`.
 
 ## Ordnerstruktur
 

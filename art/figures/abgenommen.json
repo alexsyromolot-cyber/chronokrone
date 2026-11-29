@@ -1,0 +1,87 @@
+[
+  {
+    "asset_id": "a406c579-88cb-4f16-89ba-6a9472f330d0",
+    "sha12": "5db78cc93ab0",
+    "label": "peasant (detailreich)"
+  },
+  {
+    "asset_id": "4c1a79a9-eea8-4359-97a2-56de5ab4ffb7",
+    "sha12": "ff2cc5f6041a",
+    "label": "knight (detailreich)"
+  },
+  {
+    "asset_id": "b6cbb9b9-d90d-49cb-b262-7fc8cf889c9b",
+    "sha12": "343a4c89c9fe",
+    "label": "archer (detailreich)"
+  },
+  {
+    "asset_id": "dbe39406-9769-4f7b-8293-d58e754b6637",
+    "sha12": "7d77c77354ed",
+    "label": "warlock (detailreich)"
+  },
+  {
+    "asset_id": "a1830c47-5317-487e-b344-63c141374d13",
+    "sha12": "9b7da933d33a",
+    "label": "woodcutter (detailreich)"
+  },
+  {
+    "asset_id": "f8a71d27-8c89-41d4-a3f8-514478e2d59d",
+    "sha12": "4d8da34c4cd7",
+    "label": "miner (detailreich)"
+  },
+  {
+    "asset_id": "86915939-0603-4bd7-947e-1a5d6a507aac",
+    "sha12": "b70234694d84",
+    "label": "herbalist (detailreich)"
+  },
+  {
+    "asset_id": "cfe0c555-44f6-4bf4-93ab-5f52b27cd67c",
+    "sha12": "d9566a519207",
+    "label": "monk (detailreich)"
+  },
+  {
+    "asset_id": "6dfcc3ec-6e14-449c-b484-b48d4a337daa",
+    "sha12": "883de9bec21f",
+    "label": "saugling"
+  },
+  {
+    "asset_id": "4dd22ece-3fe2-4c4a-abdd-82d4b98b2fd6",
+    "sha12": "3effe5650932",
+    "label": "blechkriecher"
+  },
+  {
+    "asset_id": "dff24169-b35a-49cf-a8c5-332410e6853c",
+    "sha12": "4407e3ac6bda",
+    "label": "brummdrohne (Hintergrundrest lokal entfernt)"
+  },
+  {
+    "asset_id": "68f023a9-39da-46fa-b185-da7dd0effee7",
+    "sha12": "8ca75ce90e1c",
+    "label": "schildling"
+  },
+  {
+    "asset_id": "adc2a3dd-6944-4caa-bf05-536c6aeeb90c",
+    "sha12": "13b4602202a9",
+    "label": "muttersauger"
+  },
+  {
+    "asset_id": "476418df-ecb8-46d7-a3e4-ad150948580e",
+    "sha12": "52897c6a7a79",
+    "label": "blechkoloss"
+  },
+  {
+    "asset_id": "88d8a446-5d59-4119-a7e0-ec4195b7cccb",
+    "sha12": "220eb03fc892",
+    "label": "brummkoenigin"
+  },
+  {
+    "asset_id": "fe314004-ea49-4a52-a5ab-988408d3cdce",
+    "sha12": "5c16cde9d32c",
+    "label": "kommandant"
+  },
+  {
+    "asset_id": "f11c874d-ed4b-4b9f-a40b-e968dec69646",
+    "sha12": "700c5685053a",
+    "label": "mutterschiff"
+  }
+]

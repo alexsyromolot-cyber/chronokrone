@@ -20,7 +20,8 @@
     "desktop": "npm run build:desktop && electron .",
     "build:desktop": "node scripts/build-desktop.mjs",
     "desktop:pack": "npm run build:desktop && electron-builder --win portable",
-    "sprites": "node scripts/sprites/build.mjs"
+    "sprites": "node scripts/sprites/build.mjs",
+    "art": "node scripts/art/build.mjs"
   },
   "dependencies": {
     "break_eternity.js": "^2.2.2",

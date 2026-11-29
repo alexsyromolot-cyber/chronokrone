@@ -353,3 +353,67 @@ body[data-epoch='1'] .iso-catalog {
   margin: 0 auto;
   z-index: 25;
 }
+
+/* ---------- Mehr Platz fürs Spielfeld: Kopf- und Reiterleiste flacher ---------- */
+/* Kopfleiste in einer Zeile: Lagergrenzen stehen im Tooltip, nicht in der Leiste. */
+body[data-epoch='1'] .topbar {
+  flex-wrap: nowrap;
+  padding: 6px 12px 2px;
+  margin-bottom: 0;
+}
+
+body[data-epoch='1'] .resources {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 2px 12px;
+}
+
+body[data-epoch='1'] .resources .res-cap {
+  display: none;
+}
+
+body[data-epoch='1'] .top-actions {
+  flex: none;
+  gap: 6px;
+}
+
+body[data-epoch='1'] .iconbtn {
+  width: 40px;
+  height: 40px;
+}
+
+body[data-epoch='1'] .iconbtn img {
+  width: 40px;
+  height: 40px;
+}
+
+body[data-epoch='1'] .village-bar {
+  padding: 0 16px;
+  gap: 12px;
+}
+
+body[data-epoch='1'] .prep .to-wall {
+  width: 150px;
+  padding-top: 34px;
+  font-size: 1.25em;
+}
+
+body[data-epoch='1'] .room-tabs .tab {
+  width: 52px;
+  height: 52px;
+}
+
+body[data-epoch='1'] .room-tabs .tab img {
+  width: 50px;
+  height: 50px;
+}
+
+/* Auf dem Bauplatz ist der Raumname überflüssig (Reiter ist markiert) – Platz fürs Raster. */
+body[data-epoch='1'] #village:has(.room[data-room='bau']:not([hidden])) .room-title {
+  display: none;
+}
+
+body[data-epoch='1'] #rooms:has(> .room[data-room='bau']:not([hidden])) {
+  padding-top: 4px;
+  padding-bottom: 132px;
+}

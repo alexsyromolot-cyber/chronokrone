@@ -45,7 +45,7 @@ const FIG = figuresAtlas as {
 const TW = 224;
 const TH = 112;
 /** Platz über der obersten Raute für hohe Gebäude, Bäume und Sammler. */
-const TOP = 120;
+const TOP = 112;
 /** Fußpunkt eines Gebäudes liegt etwas vor der Rautenmitte (Designbibel „optisch mittig“). */
 const FOOT = Math.round(TH * 0.27);
 

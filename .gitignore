@@ -11,3 +11,6 @@ test-results/
 Thumbs.db
 .claude/settings.local.json
 release/
+
+# Arbeitsordner der Grafik-Proben (nicht im Repo)
+art-probe/

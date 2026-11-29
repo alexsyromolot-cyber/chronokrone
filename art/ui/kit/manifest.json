@@ -1,0 +1,1903 @@
+{
+ "ui_kit_id": "5f9e7742-8539-4eac-89fa-0c7e24fc259b",
+ "review_url": "https://app.spritecook.ai/ui-kits?kitId=5f9e7742-8539-4eac-89fa-0c7e24fc259b",
+ "components": [
+  {
+   "name": "wide_wood_frame",
+   "asset_id": "c70ea7ad-cf2f-401b-b8d8-cc061bc0edb6",
+   "type": "panel",
+   "width": 1243,
+   "height": 166,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 37,
+    "right": 37,
+    "top": 37,
+    "bottom": 37
+   }
+  },
+  {
+   "name": "snowy_wood_frame",
+   "asset_id": "5229ea24-6fed-4585-af42-8210d7f9605e",
+   "type": "panel",
+   "width": 749,
+   "height": 170,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 37,
+    "right": 37,
+    "top": 37,
+    "bottom": 37
+   }
+  },
+  {
+   "name": "snowy_plank_button",
+   "asset_id": "1142a4a3-f584-4314-8f09-fe23477b3c77",
+   "type": "button",
+   "width": 321,
+   "height": 85,
+   "group": "plank_button",
+   "state": "normal",
+   "scalable": true,
+   "nine_slice": {
+    "left": 38,
+    "right": 38,
+    "top": 26,
+    "bottom": 26
+   }
+  },
+  {
+   "name": "plank_button_normal",
+   "asset_id": "b4710174-415f-43b6-93f4-0fca92bc31c6",
+   "type": "button",
+   "width": 447,
+   "height": 84,
+   "group": "plank_button",
+   "state": "normal",
+   "scalable": true,
+   "nine_slice": {
+    "left": 38,
+    "right": 38,
+    "top": 25,
+    "bottom": 25
+   }
+  },
+  {
+   "name": "plank_button_hover",
+   "asset_id": "d736d222-ebad-4bd5-bf88-d85ccb4df343",
+   "type": "button",
+   "width": 482,
+   "height": 84,
+   "group": "plank_button",
+   "state": "hover",
+   "scalable": true,
+   "nine_slice": {
+    "left": 38,
+    "right": 38,
+    "top": 25,
+    "bottom": 25
+   }
+  },
+  {
+   "name": "plank_button_pressed",
+   "asset_id": "14950d8e-eb45-42cb-9ff6-59162b0a5276",
+   "type": "button",
+   "width": 385,
+   "height": 84,
+   "group": "plank_button",
+   "state": "pressed",
+   "scalable": true,
+   "nine_slice": {
+    "left": 38,
+    "right": 38,
+    "top": 25,
+    "bottom": 25
+   }
+  },
+  {
+   "name": "small_dark_frame",
+   "asset_id": "ee3aa022-3533-4ead-8e0a-bf3228336080",
+   "type": "panel",
+   "width": 212,
+   "height": 100,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 22,
+    "right": 22,
+    "top": 22,
+    "bottom": 22
+   }
+  },
+  {
+   "name": "sealed_parchment_panel",
+   "asset_id": "09446749-e9ed-4809-b15f-de823dbe511a",
+   "type": "panel",
+   "width": 475,
+   "height": 880,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 64,
+    "right": 64,
+    "top": 64,
+    "bottom": 64
+   }
+  },
+  {
+   "name": "stacked_shelf_panel",
+   "asset_id": "7c326476-d66f-4a83-b5a7-bb12833e64e1",
+   "type": "panel",
+   "width": 464,
+   "height": 892,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 64,
+    "right": 64,
+    "top": 64,
+    "bottom": 64
+   }
+  },
+  {
+   "name": "snowy_dark_panel",
+   "asset_id": "ee5d88c2-c5ce-4782-ad80-6ec448c2636b",
+   "type": "panel",
+   "width": 570,
+   "height": 344,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 64,
+    "right": 64,
+    "top": 64,
+    "bottom": 64
+   }
+  },
+  {
+   "name": "snowy_parchment_panel",
+   "asset_id": "dd502140-0218-41ab-bca6-e768c91866db",
+   "type": "panel",
+   "width": 431,
+   "height": 322,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 64,
+    "right": 64,
+    "top": 64,
+    "bottom": 64
+   }
+  },
+  {
+   "name": "gear_parchment_panel",
+   "asset_id": "a165bad9-23ff-4a82-8295-9b33713623ba",
+   "type": "panel",
+   "width": 435,
+   "height": 216,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 48,
+    "right": 48,
+    "top": 48,
+    "bottom": 48
+   }
+  },
+  {
+   "name": "dark_strip_panel",
+   "asset_id": "e508f607-97d0-4409-9cbe-752483ef1743",
+   "type": "panel",
+   "width": 557,
+   "height": 159,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 72,
+    "right": 72,
+    "top": 48,
+    "bottom": 48
+   }
+  },
+  {
+   "name": "small_parchment_panel",
+   "asset_id": "f624edda-bf0f-44c5-81c8-0da1cd576f47",
+   "type": "panel",
+   "width": 259,
+   "height": 197,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 43,
+    "right": 43,
+    "top": 43,
+    "bottom": 43
+   }
+  },
+  {
+   "name": "blue_hanging_banner",
+   "asset_id": "e680560e-a62d-4a0d-b087-924b5a926bd2",
+   "type": "decoration",
+   "width": 279,
+   "height": 381,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "parchment_speech_bubble",
+   "asset_id": "94b71656-4d10-4e94-953b-2d237e60bae2",
+   "type": "tooltip",
+   "width": 405,
+   "height": 188,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "snowy_dark_strip",
+   "asset_id": "91c11426-0a3b-4235-ae44-7e2db3634412",
+   "type": "panel",
+   "width": 737,
+   "height": 180,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 81,
+    "right": 81,
+    "top": 54,
+    "bottom": 54
+   }
+  },
+  {
+   "name": "snowy_parchment_frame",
+   "asset_id": "cd91c646-4038-4d6f-ad32-11e00846ddae",
+   "type": "panel",
+   "width": 479,
+   "height": 463,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 64,
+    "right": 64,
+    "top": 64,
+    "bottom": 64
+   }
+  },
+  {
+   "name": "cornered_parchment_panel",
+   "asset_id": "96decb20-5681-45db-83e6-fc0d76ba9282",
+   "type": "panel",
+   "width": 464,
+   "height": 415,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 64,
+    "right": 64,
+    "top": 64,
+    "bottom": 64
+   }
+  },
+  {
+   "name": "hanging_wood_sign",
+   "asset_id": "ac4cab67-f8ac-4dad-8f3e-14a63cde4f69",
+   "type": "panel",
+   "width": 408,
+   "height": 245,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 54,
+    "right": 54,
+    "top": 54,
+    "bottom": 54
+   }
+  },
+  {
+   "name": "blue_short_banner",
+   "asset_id": "4a99bea7-6740-4dfc-939c-4ef86a7bf9f9",
+   "type": "decoration",
+   "width": 158,
+   "height": 248,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "snowy_wood_plaque",
+   "asset_id": "79dfc19d-fb91-4279-8243-085ae2754ed9",
+   "type": "decoration",
+   "width": 150,
+   "height": 243,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "red_seal_medallion",
+   "asset_id": "62002364-322e-4077-8e24-c666d77c8cdb",
+   "type": "badge",
+   "width": 147,
+   "height": 231,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "large_hanging_dark_sign",
+   "asset_id": "1d2ac584-c261-4dd3-a0e6-efb2814e4eba",
+   "type": "panel",
+   "width": 557,
+   "height": 298,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 64,
+    "right": 64,
+    "top": 64,
+    "bottom": 64
+   }
+  },
+  {
+   "name": "blue_long_banner",
+   "asset_id": "728d2038-3927-443e-8faa-0ac8d9cd475f",
+   "type": "decoration",
+   "width": 225,
+   "height": 390,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "red_long_banner",
+   "asset_id": "76362af8-bda6-4a97-87b0-9829d8041501",
+   "type": "decoration",
+   "width": 214,
+   "height": 389,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "wide_parchment_panel",
+   "asset_id": "7beaf240-c1cf-43ce-89bb-fa546335e3e4",
+   "type": "panel",
+   "width": 955,
+   "height": 304,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 64,
+    "right": 64,
+    "top": 64,
+    "bottom": 64
+   }
+  },
+  {
+   "name": "small_parchment_frame",
+   "asset_id": "30c6d4cf-2af3-42a7-861b-8dee4917ba7e",
+   "type": "panel",
+   "width": 219,
+   "height": 109,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 24,
+    "right": 24,
+    "top": 24,
+    "bottom": 24
+   }
+  },
+  {
+   "name": "metal_plate",
+   "asset_id": "4ae165bb-a19e-4f4b-86d2-4be3b2007979",
+   "type": "decoration",
+   "width": 161,
+   "height": 86,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "wood_plate",
+   "asset_id": "0202bffd-ea3d-4dd1-aea6-e194d2040e59",
+   "type": "decoration",
+   "width": 164,
+   "height": 79,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "balance_icon",
+   "asset_id": "7299dae6-922e-43d7-a621-d0fa1f424523",
+   "type": "icon",
+   "width": 169,
+   "height": 165,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "chest_icon",
+   "asset_id": "c43b8f8c-28b6-4cab-989c-70cd8bd7f278",
+   "type": "icon",
+   "width": 171,
+   "height": 165,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "name_spritecook": "anvil_icon"
+  },
+  {
+   "name": "tools_icon",
+   "asset_id": "8727de7f-23a9-409c-9715-49c6124bb84c",
+   "type": "icon",
+   "width": 170,
+   "height": 164,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "target_icon",
+   "asset_id": "62af4108-594a-4ef7-a7c6-fc7e32be4a74",
+   "type": "icon",
+   "width": 166,
+   "height": 165,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "book_icon",
+   "asset_id": "ceb938a3-e869-414d-aea1-8c0b2e92d637",
+   "type": "icon",
+   "width": 170,
+   "height": 164,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "gear_icon",
+   "asset_id": "e7c7e9a4-25b4-4ee5-b3e7-7db323304d8e",
+   "type": "icon",
+   "width": 165,
+   "height": 164,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "close_button_light",
+   "asset_id": "33bd24c4-80a8-4c0f-8df2-05c6de27b3c0",
+   "type": "button",
+   "width": 119,
+   "height": 125,
+   "group": "close_button",
+   "state": "normal",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "close_button_red",
+   "asset_id": "78251870-06e6-4beb-a2b0-5d4c440a8750",
+   "type": "button",
+   "width": 121,
+   "height": 125,
+   "group": "close_button",
+   "state": "pressed",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "expand_button",
+   "asset_id": "54c328cc-e837-4c77-920e-e0fad0405bfb",
+   "type": "button",
+   "width": 126,
+   "height": 127,
+   "group": "expand_button",
+   "state": "normal",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "save_button",
+   "asset_id": "54e4a1e7-5642-4b16-9a8f-d68686d3a21c",
+   "type": "button",
+   "width": 127,
+   "height": 126,
+   "group": "save_button",
+   "state": "normal",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "menu_button",
+   "asset_id": "b7b94a98-c69a-4ad5-baa0-d4b4bfcbf5c5",
+   "type": "button",
+   "width": 126,
+   "height": 125,
+   "group": "menu_button",
+   "state": "normal",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "settings_button",
+   "asset_id": "8108978f-e008-4a8f-b035-78c36dee26c0",
+   "type": "button",
+   "width": 126,
+   "height": 126,
+   "group": "settings_button",
+   "state": "normal",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "wooden_menu_panel",
+   "asset_id": "1fffe29b-5a29-4994-88ce-7c8ae7dcbcfb",
+   "type": "panel",
+   "width": 473,
+   "height": 839,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 64,
+    "right": 64,
+    "top": 64,
+    "bottom": 64
+   }
+  },
+  {
+   "name": "sealed_parchment_panel_b",
+   "asset_id": "29c0cbc7-f155-4011-b5fd-5eddb37b3f06",
+   "type": "panel",
+   "width": 546,
+   "height": 489,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 64,
+    "right": 64,
+    "top": 64,
+    "bottom": 64
+   }
+  },
+  {
+   "name": "blue_banner_small",
+   "asset_id": "82739d0b-25d0-43df-8063-6b50c14b6ce8",
+   "type": "decoration",
+   "width": 129,
+   "height": 197,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "blue_banner_large",
+   "asset_id": "a359477c-ff82-49b5-a441-496f68c17d5d",
+   "type": "decoration",
+   "width": 134,
+   "height": 195,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "parchment_panel_tall",
+   "asset_id": "02c88833-cb1c-4d93-b02d-04b46458918f",
+   "type": "panel",
+   "width": 322,
+   "height": 410,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 64,
+    "right": 64,
+    "top": 64,
+    "bottom": 64
+   }
+  },
+  {
+   "name": "gold_speech_panel",
+   "asset_id": "7c256349-0db1-47e8-95d1-1d0c0ec3d189",
+   "type": "tooltip",
+   "width": 264,
+   "height": 173,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 38,
+    "right": 38,
+    "top": 38,
+    "bottom": 38
+   }
+  },
+  {
+   "name": "alert_badge",
+   "asset_id": "3f8e646f-941e-43b3-b22d-e7ada5035f4b",
+   "type": "badge",
+   "width": 83,
+   "height": 83,
+   "group": "status_badge",
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "success_badge",
+   "asset_id": "c2ed1d6f-2053-4eb4-a695-57825f29da09",
+   "type": "badge",
+   "width": 81,
+   "height": 83,
+   "group": "status_badge",
+   "state": "checked",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "error_badge",
+   "asset_id": "709632d8-3bd1-4480-87b5-54e2f3ecf70f",
+   "type": "badge",
+   "width": 80,
+   "height": 83,
+   "group": "status_badge",
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "speech_bubble",
+   "asset_id": "b097e88f-b08c-45cd-b086-abbc4b6679e0",
+   "type": "tooltip",
+   "width": 279,
+   "height": 203,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 45,
+    "right": 45,
+    "top": 45,
+    "bottom": 45
+   }
+  },
+  {
+   "name": "green_status_dot",
+   "asset_id": "074a6902-8701-4b1f-9c40-9e4f593cd925",
+   "type": "badge",
+   "width": 58,
+   "height": 56,
+   "group": "status_dot",
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "yellow_status_dot",
+   "asset_id": "b46a7449-2946-4590-9be0-0421d2b2eb47",
+   "type": "badge",
+   "width": 56,
+   "height": 57,
+   "group": "status_dot",
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "red_status_dot",
+   "asset_id": "793e7c57-69ec-41d9-8218-82f6f76a5915",
+   "type": "badge",
+   "width": 55,
+   "height": 57,
+   "group": "status_dot",
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "gray_status_dot",
+   "asset_id": "3d8b2322-4292-40b1-bc21-1538e5e87cdb",
+   "type": "badge",
+   "width": 57,
+   "height": 56,
+   "group": "status_dot",
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "snowy_wood_header",
+   "asset_id": "8354db54-3540-419d-be38-3d3f816113cd",
+   "type": "panel",
+   "width": 734,
+   "height": 119,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 54,
+    "right": 54,
+    "top": 36,
+    "bottom": 36
+   }
+  },
+  {
+   "name": "wood_button_brown",
+   "asset_id": "f5f9153e-41cf-4b51-9088-7ec01dfa15af",
+   "type": "button",
+   "width": 200,
+   "height": 97,
+   "group": "wood_button",
+   "state": "normal",
+   "scalable": true,
+   "nine_slice": {
+    "left": 44,
+    "right": 44,
+    "top": 29,
+    "bottom": 29
+   }
+  },
+  {
+   "name": "wood_button_gold",
+   "asset_id": "249bf54e-30c9-4d95-9126-eddee993ca5e",
+   "type": "button",
+   "width": 198,
+   "height": 97,
+   "group": "wood_button",
+   "state": "hover",
+   "scalable": true,
+   "nine_slice": {
+    "left": 44,
+    "right": 44,
+    "top": 29,
+    "bottom": 29
+   }
+  },
+  {
+   "name": "wood_button_gray",
+   "asset_id": "e49680e7-42f2-478a-bde2-87eec7e6b984",
+   "type": "button",
+   "width": 199,
+   "height": 97,
+   "group": "wood_button",
+   "state": "disabled",
+   "scalable": true,
+   "nine_slice": {
+    "left": 44,
+    "right": 44,
+    "top": 29,
+    "bottom": 29
+   }
+  },
+  {
+   "name": "wood_button_brown_secondary",
+   "asset_id": "2e7b9f01-065c-4983-8443-bf16ba3fc2b1",
+   "type": "button",
+   "width": 200,
+   "height": 97,
+   "group": "wood_button_secondary",
+   "state": "normal",
+   "scalable": true,
+   "nine_slice": {
+    "left": 44,
+    "right": 44,
+    "top": 29,
+    "bottom": 29
+   }
+  },
+  {
+   "name": "wood_button_gold_secondary",
+   "asset_id": "1150b53a-cb1c-4a6e-94aa-bf679dd1ecc5",
+   "type": "button",
+   "width": 198,
+   "height": 97,
+   "group": "wood_button_secondary",
+   "state": "hover",
+   "scalable": true,
+   "nine_slice": {
+    "left": 44,
+    "right": 44,
+    "top": 29,
+    "bottom": 29
+   }
+  },
+  {
+   "name": "wood_button_gray_secondary",
+   "asset_id": "9c73e7d1-decf-4375-ab77-702339c8b8ed",
+   "type": "button",
+   "width": 199,
+   "height": 97,
+   "group": "wood_button_secondary",
+   "state": "disabled",
+   "scalable": true,
+   "nine_slice": {
+    "left": 44,
+    "right": 44,
+    "top": 29,
+    "bottom": 29
+   }
+  },
+  {
+   "name": "snowy_dark_panel_b",
+   "asset_id": "51829676-4ee9-483c-9b72-02d0f89f8dcf",
+   "type": "panel",
+   "width": 735,
+   "height": 157,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 35,
+    "right": 35,
+    "top": 35,
+    "bottom": 35
+   }
+  },
+  {
+   "name": "vertical_wood_marker",
+   "asset_id": "77d97b9b-c6d5-41fc-912e-24f5a930d7a5",
+   "type": "decoration",
+   "width": 69,
+   "height": 256,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "vertical_track_gold",
+   "asset_id": "a8757b02-54c5-4ded-94fa-edf5a145b30a",
+   "type": "track",
+   "width": 70,
+   "height": 528,
+   "group": "vertical_meter",
+   "state": "empty",
+   "scalable": true,
+   "nine_slice": {
+    "left": 264,
+    "right": 264,
+    "top": 158,
+    "bottom": 158
+   }
+  },
+  {
+   "name": "vertical_track_dark",
+   "asset_id": "c9e5a45d-c233-434d-8ef0-e235141180c9",
+   "type": "track",
+   "width": 68,
+   "height": 528,
+   "group": "vertical_meter_dark",
+   "state": "empty",
+   "scalable": true,
+   "nine_slice": {
+    "left": 264,
+    "right": 264,
+    "top": 158,
+    "bottom": 158
+   }
+  },
+  {
+   "name": "horizontal_wood_track",
+   "asset_id": "16e47e37-57b4-4f00-8215-269f16cc7b3e",
+   "type": "track",
+   "width": 424,
+   "height": 80,
+   "group": "horizontal_slider",
+   "state": "empty",
+   "scalable": true,
+   "nine_slice": {
+    "left": 40,
+    "right": 40,
+    "top": 24,
+    "bottom": 24
+   }
+  },
+  {
+   "name": "wood_strip_panel",
+   "asset_id": "25172600-a0b0-4164-b1f9-481e547f9663",
+   "type": "panel",
+   "width": 428,
+   "height": 67,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 30,
+    "right": 30,
+    "top": 20,
+    "bottom": 20
+   }
+  },
+  {
+   "name": "check_button_checked",
+   "asset_id": "bcc8276d-6cab-41d8-92a4-2f1333e82abc",
+   "type": "checkbox",
+   "width": 91,
+   "height": 91,
+   "group": "check_button",
+   "state": "checked",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "radio_button_unselected",
+   "asset_id": "f46f0774-8865-41db-9ae4-ef447492ae55",
+   "type": "radio",
+   "width": 92,
+   "height": 89,
+   "group": "radio_button",
+   "state": "unselected",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "radio_button_selected",
+   "asset_id": "7ce48010-fc36-4600-9d60-07ed3d3ed92e",
+   "type": "radio",
+   "width": 90,
+   "height": 89,
+   "group": "radio_button",
+   "state": "selected",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "checkbox_unchecked",
+   "asset_id": "b94f05da-c76a-49d3-8b17-dcffc916b290",
+   "type": "checkbox",
+   "width": 87,
+   "height": 89,
+   "group": "checkbox",
+   "state": "unchecked",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "checkbox_checked",
+   "asset_id": "df8cbd03-baa7-4f3a-8d3a-53c3119ce97d",
+   "type": "checkbox",
+   "width": 88,
+   "height": 89,
+   "group": "checkbox",
+   "state": "checked",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "slider_unselected",
+   "asset_id": "cd93cd45-acb3-441e-b456-36d17c11e778",
+   "type": "handle",
+   "width": 166,
+   "height": 80,
+   "group": "slider_control",
+   "state": "off",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "slider_selected",
+   "asset_id": "5d3f946f-c0ab-4642-97e4-06502fb13e3d",
+   "type": "handle",
+   "width": 166,
+   "height": 80,
+   "group": "slider_control",
+   "state": "on",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "slider_active",
+   "asset_id": "8b61513e-1362-4f0d-aabe-2bb474b01503",
+   "type": "toggle",
+   "width": 165,
+   "height": 80,
+   "group": "slider_control",
+   "state": "on",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "metal_slider_track",
+   "asset_id": "0be89b87-e179-45b8-9438-2da57c10eccd",
+   "type": "track",
+   "width": 401,
+   "height": 79,
+   "group": "metal_slider",
+   "state": "empty",
+   "scalable": true,
+   "nine_slice": {
+    "left": 40,
+    "right": 40,
+    "top": 24,
+    "bottom": 24
+   }
+  },
+  {
+   "name": "red_meter_fill",
+   "asset_id": "ba892913-98b5-407e-aa82-b7edd404af49",
+   "type": "fill",
+   "width": 391,
+   "height": 68,
+   "group": "red_meter",
+   "state": "fill",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "red_meter_track",
+   "asset_id": "c8d403bf-94d2-41fb-8039-546f90839499",
+   "type": "track",
+   "width": 314,
+   "height": 68,
+   "group": "red_meter",
+   "state": "empty",
+   "scalable": true,
+   "nine_slice": {
+    "left": 34,
+    "right": 34,
+    "top": 20,
+    "bottom": 20
+   }
+  },
+  {
+   "name": "red_meter_fill_small",
+   "asset_id": "783cc5c3-5d96-409e-9e09-495620b004c5",
+   "type": "fill",
+   "width": 195,
+   "height": 54,
+   "group": "red_meter_small",
+   "state": "fill",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "lightning_icon",
+   "asset_id": "225d2bae-57d5-455c-ab07-b3567e761f64",
+   "type": "icon",
+   "width": 72,
+   "height": 95,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "meat_icon",
+   "asset_id": "66dfc19b-619f-4a9b-852f-2cd57ff65d25",
+   "type": "icon",
+   "width": 95,
+   "height": 95,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "smile_badge",
+   "asset_id": "6fbed049-ff69-4bf2-892d-78d03fcd4ac0",
+   "type": "badge",
+   "width": 91,
+   "height": 95,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "heart_icon",
+   "asset_id": "a173698b-16be-4c35-ae85-edbe7331af3d",
+   "type": "icon",
+   "width": 100,
+   "height": 94,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "blue_crystal_icon",
+   "asset_id": "b63faf74-e654-4a70-af10-b233b90dcfd6",
+   "type": "icon",
+   "width": 77,
+   "height": 94,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "name_spritecook": "blue_shield_icon"
+  },
+  {
+   "name": "skull_icon",
+   "asset_id": "663413f0-646f-4362-99b7-dd39714df864",
+   "type": "icon",
+   "width": 87,
+   "height": 94,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "vertical_marker_pair",
+   "asset_id": "9b86e636-1ed7-449d-961e-7027a2b18b17",
+   "type": "decoration",
+   "width": 69,
+   "height": 270,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "blue_meter_fill",
+   "asset_id": "869c9a3a-422e-4201-b057-e85194751acd",
+   "type": "fill",
+   "width": 391,
+   "height": 69,
+   "group": "blue_meter",
+   "state": "fill",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "blue_meter_track",
+   "asset_id": "7c4aeb94-05d6-45d1-926b-f25e3c1e2978",
+   "type": "track",
+   "width": 315,
+   "height": 69,
+   "group": "blue_meter",
+   "state": "empty",
+   "scalable": true,
+   "nine_slice": {
+    "left": 35,
+    "right": 35,
+    "top": 21,
+    "bottom": 21
+   }
+  },
+  {
+   "name": "blue_meter_fill_small",
+   "asset_id": "4966e77d-b3a2-49c0-9466-2d11b0657bef",
+   "type": "fill",
+   "width": 139,
+   "height": 53,
+   "group": "blue_meter_small",
+   "state": "fill",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "orange_meter_fill",
+   "asset_id": "b6dd5886-f990-4ab4-8e71-07ce6ce8879e",
+   "type": "fill",
+   "width": 392,
+   "height": 68,
+   "group": "orange_meter",
+   "state": "fill",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "orange_meter_track",
+   "asset_id": "2877b5cd-eecf-438a-a467-cec91d17fd3f",
+   "type": "track",
+   "width": 315,
+   "height": 68,
+   "group": "orange_meter",
+   "state": "empty",
+   "scalable": true,
+   "nine_slice": {
+    "left": 34,
+    "right": 34,
+    "top": 20,
+    "bottom": 20
+   }
+  },
+  {
+   "name": "orange_meter_fill_small",
+   "asset_id": "db809379-a03a-43e9-a90e-70a9b359402f",
+   "type": "fill",
+   "width": 146,
+   "height": 54,
+   "group": "orange_meter_small",
+   "state": "fill",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "wood_icon",
+   "asset_id": "13ff881b-f484-447c-ab4b-c9635a354d6f",
+   "type": "icon",
+   "width": 104,
+   "height": 101,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "name_spritecook": "gold_coin_icon"
+  },
+  {
+   "name": "gear_scrap_icon",
+   "asset_id": "e9225ea2-3b52-4943-9246-2812ea898236",
+   "type": "icon",
+   "width": 97,
+   "height": 101,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "name_spritecook": "iron_ore_icon"
+  },
+  {
+   "name": "gold_coin_icon",
+   "asset_id": "d6aed431-e458-40b8-bb81-47058c1fe813",
+   "type": "icon",
+   "width": 93,
+   "height": 94,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "name_spritecook": "gold_coin_stack_icon"
+  },
+  {
+   "name": "stone_icon",
+   "asset_id": "e47005e4-26ad-4c1c-97c1-710f498309cb",
+   "type": "icon",
+   "width": 94,
+   "height": 88,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "name_spritecook": "wood_log_icon"
+  },
+  {
+   "name": "iron_bar_icon",
+   "asset_id": "cf1c1986-6fe1-472c-8c45-b5a48548c0a6",
+   "type": "icon",
+   "width": 98,
+   "height": 91,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "name_spritecook": "stone_icon"
+  },
+  {
+   "name": "crown_icon",
+   "asset_id": "bea91fc2-e752-416e-a6c9-f2703ec4d1a7",
+   "type": "icon",
+   "width": 92,
+   "height": 81,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "green_meter_fill",
+   "asset_id": "475dd774-4964-45c0-b870-d33fe9a68656",
+   "type": "fill",
+   "width": 392,
+   "height": 68,
+   "group": "green_meter",
+   "state": "fill",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "green_meter_track",
+   "asset_id": "4b36b2a8-45fc-409e-85fa-1a7e665cbda8",
+   "type": "track",
+   "width": 315,
+   "height": 68,
+   "group": "green_meter",
+   "state": "empty",
+   "scalable": true,
+   "nine_slice": {
+    "left": 34,
+    "right": 34,
+    "top": 20,
+    "bottom": 20
+   }
+  },
+  {
+   "name": "green_meter_fill_small",
+   "asset_id": "84904a8c-f1c0-43ae-875b-d3c1ae326362",
+   "type": "fill",
+   "width": 107,
+   "height": 53,
+   "group": "green_meter_small",
+   "state": "fill",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "snowy_frame",
+   "asset_id": "ecb7973e-5244-4471-9574-82fc46429633",
+   "type": "frame",
+   "width": 186,
+   "height": 191,
+   "group": null,
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 41,
+    "right": 41,
+    "top": 41,
+    "bottom": 41
+   }
+  },
+  {
+   "name": "torch_decoration",
+   "asset_id": "98db49b7-345e-4e75-9c92-b7f225d11f2e",
+   "type": "decoration",
+   "width": 121,
+   "height": 210,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "dark_wood_frame",
+   "asset_id": "4e7ff617-f8ef-4de1-ac6b-8dbbe7860e8b",
+   "type": "frame",
+   "width": 184,
+   "height": 190,
+   "group": "frame_variants",
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 40,
+    "right": 40,
+    "top": 40,
+    "bottom": 40
+   }
+  },
+  {
+   "name": "gold_wood_frame",
+   "asset_id": "38a00d26-3ace-4e37-a770-016ef22bf99f",
+   "type": "frame",
+   "width": 187,
+   "height": 189,
+   "group": "frame_variants",
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 41,
+    "right": 41,
+    "top": 41,
+    "bottom": 41
+   }
+  },
+  {
+   "name": "lock_icon",
+   "asset_id": "cf4f64ca-93f3-4b73-8f53-3a87d6d69148",
+   "type": "frame",
+   "width": 186,
+   "height": 181,
+   "group": "frame_variants",
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 40,
+    "right": 40,
+    "top": 40,
+    "bottom": 40
+   },
+   "name_spritecook": "snowy_dark_frame"
+  },
+  {
+   "name": "gray_metal_frame",
+   "asset_id": "566307a0-4b53-4623-a087-1615330f9038",
+   "type": "frame",
+   "width": 189,
+   "height": 188,
+   "group": "frame_variants",
+   "state": null,
+   "scalable": true,
+   "nine_slice": {
+    "left": 41,
+    "right": 41,
+    "top": 41,
+    "bottom": 41
+   }
+  },
+  {
+   "name": "hourglass_icon",
+   "asset_id": "b13b5993-f88c-499e-99bd-655d07304aa3",
+   "type": "panel",
+   "width": 204,
+   "height": 200,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 44,
+    "right": 44,
+    "top": 44,
+    "bottom": 44
+   },
+   "name_spritecook": "lock_panel"
+  },
+  {
+   "name": "snowy_signpost",
+   "asset_id": "a68687f1-2a1a-47b5-bb85-b57943a1c05c",
+   "type": "decoration",
+   "width": 158,
+   "height": 198,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "wooden_shield",
+   "asset_id": "c3639217-9f22-49aa-b4da-f7393233af15",
+   "type": "decoration",
+   "width": 197,
+   "height": 195,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "hanging_lantern",
+   "asset_id": "da5964a3-dbd7-47b2-bb7e-fe1303d5edbb",
+   "type": "decoration",
+   "width": 110,
+   "height": 178,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "cursor_white",
+   "asset_id": "8429fa55-d1c5-4948-8645-7ec36652f1b7",
+   "type": "icon",
+   "width": 94,
+   "height": 125,
+   "group": "cursor",
+   "state": "normal",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "cursor_gold",
+   "asset_id": "bd91ef83-5140-48ca-8c16-2f8337173f70",
+   "type": "icon",
+   "width": 92,
+   "height": 125,
+   "group": "cursor",
+   "state": "hover",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "hand_cursor_large",
+   "asset_id": "30f3a658-beff-4183-9748-3e3a7c042e84",
+   "type": "icon",
+   "width": 101,
+   "height": 133,
+   "group": "hand_cursor",
+   "state": "normal",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "crosshair_icon",
+   "asset_id": "dc295e34-95dd-44e4-899e-1f2577bb01ef",
+   "type": "icon",
+   "width": 136,
+   "height": 137,
+   "group": null,
+   "state": null,
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  },
+  {
+   "name": "hand_cursor_small",
+   "asset_id": "40de10a2-fc86-4702-a4a1-911cfbd84f79",
+   "type": "icon",
+   "width": 88,
+   "height": 124,
+   "group": "hand_cursor",
+   "state": "hover",
+   "scalable": false,
+   "nine_slice": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   }
+  }
+ ]
+}

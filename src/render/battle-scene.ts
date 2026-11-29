@@ -3,8 +3,9 @@
  * Klicks auf Aliens werden als Rückruf nach außen gemeldet und dort als Aktion ausgeführt.
  *
  * Logik-Koordinaten 320×180, gezeichnet intern in 640×360 (siehe view.ts) und auf ein
- * ganzzahliges Vielfaches skaliert (scharfe Pixel). Epoche 1 nutzt die neuen 32×32-Sprites
- * und die Kulisse aus `npm run sprites`; spätere Epochen vorerst die alte Grafik.
+ * ganzzahliges Vielfaches skaliert (scharfe Pixel). Epoche 1 nutzt die SpriteCook-Grafik
+ * (`npm run art`): Figuren 64 px (Elite 96, Mutterschiff 128) mit ½ → 32 Logik-Pixel hoch,
+ * Kulisse als Hinter- und Vordergrund-Ebene, Mauer als eigenes Bild. Spätere Epochen vorerst alt.
  */
 import { AnimatedSprite, Application, Container, Graphics, Sprite, type Texture } from 'pixi.js';
 import { Ambience } from './ambience';
@@ -36,6 +37,12 @@ const GROUND_Y = 146;
 const WALL_LEFT = 40;
 const WALL_TOP = 100;
 const LANE_STEP = 7;
+/**
+ * Neue Mauer (src/assets/battle/wall.png, 110×135 → ½ = 55×67,5 Logik-Pixel): rechte Kante an
+ * BATTLE.wallX (dort halten die Aliens), unten auf dem Feld. Gemessen im Bild: Wehrgang bei y = 52,
+ * Mauerteil ab x = 48, Fackeln am Torturm bei (8|110) und (38|110).
+ */
+const HDW = { x: BATTLE.wallX - 55, y: GROUND_Y - 67, walkY: 26, walkX: 24 } as const;
 
 export interface BattleSceneOptions {
   onEnemyClick: (enemyId: number) => void;
@@ -84,6 +91,10 @@ export class BattleScene {
   private ambience: Ambience | null = null;
   /** Wolken ziehen langsam über den Himmel (Parallaxe). */
   private clouds = new Container();
+  /** Hintere Kulissen-Ebene der neuen Grafik (bewegt sich beim Wackeln weniger → Tiefe). */
+  private backLayer: Sprite | null = null;
+  /** Vorderer Schnee über den Figuren. */
+  private readonly overlay = new Container();
 
   private constructor(
     private readonly app: Application,
@@ -98,7 +109,15 @@ export class BattleScene {
     this.wall = this.drawWall();
     this.world.scale.set(RENDER_SCALE);
     app.stage.addChild(this.world);
-    this.world.addChild(this.background, this.enemyLayer, this.wall, this.defenderLayer, particleLayer);
+    this.world.addChild(
+      this.background,
+      this.enemyLayer,
+      this.wall,
+      this.defenderLayer,
+      particleLayer,
+      this.overlay,
+    );
+    if (this.ambience) this.overlay.addChild(this.ambience.overlay);
     this.effects = new Effects(particleLayer, fxLayer);
     app.canvas.addEventListener('pointerdown', (e) => this.handlePointer(e));
     new ResizeObserver(() => this.resize()).observe(this.sizer);
@@ -148,7 +167,11 @@ export class BattleScene {
     this.sizer.style.setProperty('--stage-h', `${(VIEW_H * scale).toFixed(2)}px`);
   }
 
-  /** Epoche 1, neue Grafik: Ebenen aus dem Sprite-Skript; Wolken ziehen zwischen Bergen und Wald. */
+  /**
+   * Epoche 1, neue Grafik: hintere Ebene (Himmel, Berge, Wald, Meteor) und vordere (Schneefeld).
+   * Beim Wackeln bewegt sich die hintere Ebene nur halb so weit – das ergibt Tiefe (Parallaxe).
+   * Sterne, Rauch, Nebel und Schnee kommen aus Ambience.
+   */
   private drawBackdropHd(): Container {
     const bg = new Container();
     const layer = (tex: Texture) => {
@@ -157,37 +180,29 @@ export class BattleScene {
       return s;
     };
     const b = this.atlas!.backdrop;
+    this.backLayer = layer(b.back);
     this.clouds = new Container();
     for (let i = 0; i < 5; i++) {
       const c = new Graphics();
       const w = 34 + ((i * 17) % 30);
       c.rect(0, 2, w, 3)
-        .fill({ color: '#8a96c0', alpha: 0.16 })
+        .fill({ color: '#8a96c0', alpha: 0.1 })
         .rect(5, 0, w - 12, 3)
-        .fill({ color: '#aab4d8', alpha: 0.12 });
-      c.position.set((i * 83) % VIEW_W, 12 + i * 11);
+        .fill({ color: '#aab4d8', alpha: 0.08 });
+      c.position.set((i * 83) % VIEW_W, 10 + i * 9);
       this.clouds.addChild(c);
     }
-    // Warmer Lichtschein der Fackeln auf dem Boden vor der Mauer.
+    // Warmer Lichtschein der Fackeln am Torturm auf dem Schnee.
     const lightPool = new Graphics()
-      .ellipse(BATTLE.wallX - 10, GROUND_Y + 2, 46, 8)
-      .fill({ color: '#f2b33d', alpha: 0.07 })
-      .ellipse(BATTLE.wallX - 10, GROUND_Y + 2, 24, 4)
+      .ellipse(HDW.x + 14, GROUND_Y + 1, 30, 6)
+      .fill({ color: '#f2b33d', alpha: 0.08 })
+      .ellipse(HDW.x + 14, GROUND_Y + 1, 16, 3)
       .fill({ color: '#f2b33d', alpha: 0.08 });
-    // Glut des Meteorkraters pulsiert (siehe update).
-    this.craterGlow = new Graphics().ellipse(240, 126, 16, 4).fill({ color: '#ff8a3a', alpha: 0.25 });
-    this.ambience = new Ambience(b.skyDay, HD);
-    bg.addChild(
-      layer(b.sky),
-      this.ambience.sky,
-      this.clouds,
-      layer(b.far),
-      layer(b.forest),
-      layer(b.ground),
-      this.craterGlow,
-      lightPool,
-      this.ambience.front,
-    );
+    lightPool.blendMode = 'add';
+    this.ambience = new Ambience();
+    // Die gemalten Wolken ziehen nicht – die alten Streifen-Wolken passen nicht dazu, also leer.
+    this.clouds.removeChildren();
+    bg.addChild(this.backLayer, this.ambience.sky, layer(b.ground), lightPool, this.ambience.front);
     return bg;
   }
 
@@ -266,10 +281,24 @@ export class BattleScene {
     const p = this.palette;
     this.torches.length = 0;
     if (this.paletteEpoch === 1 && this.atlas) {
-      const castle = new Sprite(this.atlas.backdrop.castle);
+      const castle = new Sprite(this.atlas.backdrop.wall);
       castle.scale.set(HD);
+      castle.position.set(HDW.x, HDW.y);
       wall.addChild(castle);
-      this.addTorches(wall);
+      // Flackernder Schein über den gemalten Fackeln am Torturm.
+      for (const [x, y] of [
+        [4, 55],
+        [19, 55],
+      ] as const) {
+        const glow = new Graphics()
+          .circle(HDW.x + x, HDW.y + y, 7)
+          .fill({ color: '#ffb347', alpha: 0.14 })
+          .circle(HDW.x + x, HDW.y + y, 3)
+          .fill({ color: '#ffd27a', alpha: 0.22 });
+        glow.blendMode = 'add';
+        this.torches.push(glow);
+        wall.addChild(glow);
+      }
       return wall;
     }
     g.rect(WALL_LEFT, WALL_TOP, BATTLE.wallX - WALL_LEFT, GROUND_Y - WALL_TOP).fill(p.wall);
@@ -307,15 +336,19 @@ export class BattleScene {
     for (const view of this.defenders.values()) view.sprite.destroy();
     this.defenders.clear();
     this.palette = epochDef(epoch).palette;
-    const stage = this.app.stage;
-    const bgIndex = stage.getChildIndex(this.background);
-    const wallIndex = stage.getChildIndex(this.wall);
+    // Hintergrund und Mauer hängen in der Welt (nicht direkt auf der Bühne).
+    const world = this.world;
+    const bgIndex = world.getChildIndex(this.background);
+    const wallIndex = world.getChildIndex(this.wall);
     this.background.destroy({ children: true });
     this.wall.destroy({ children: true });
+    this.backLayer = null;
     this.background = this.drawBackground();
     this.wall = this.drawWall();
-    stage.addChildAt(this.background, bgIndex);
-    stage.addChildAt(this.wall, wallIndex);
+    world.addChildAt(this.background, bgIndex);
+    world.addChildAt(this.wall, wallIndex);
+    this.overlay.removeChildren();
+    if (this.ambience) this.overlay.addChild(this.ambience.overlay);
   }
 
   /** Klick in Feld-Koordinaten umrechnen und den nächsten Alien im Klickradius treffen. */
@@ -402,8 +435,11 @@ export class BattleScene {
         // Neue Grafik: Angriff abspielen, sobald die Abklingzeit neu startet (= gerade geschlagen).
         if (cd > view.lastCd + 0.05) this.setAnim(view.anim, 'attack', true);
         view.lastCd = cd;
-        const pos = this.defenderPos(i, 16);
-        view.sprite.position.set(pos.x + 8, pos.y + 16);
+        const pos = this.defenderPosHd(i);
+        // Bis echte Animationen da sind: Atmen und ein kurzer Ausfallschritt nach jedem Schlag.
+        const lungeHd = !reduced && cd > attackInterval(state, unit) * 0.8 ? 2 : 0;
+        const breatheHd = reduced ? 0 : Math.round(Math.sin(this.time * 2.2 + unit.id)) / 2;
+        view.sprite.position.set(pos.x + lungeHd, pos.y + breatheHd);
         return;
       }
       const pos = this.defenderPos(i, view.sprite.height);
@@ -436,6 +472,16 @@ export class BattleScene {
     );
   }
 
+  /**
+   * Neue Grafik: Fußpunkt (unten mittig) der i-ten Truppe. Die ersten vier stehen auf dem Wehrgang
+   * (etwas überlappend, wie eine Reihe Verteidiger), der Rest am Fuß des Torturms.
+   */
+  private defenderPosHd(i: number): { x: number; y: number } {
+    if (i < 4) return { x: HDW.x + HDW.walkX + 3 + i * 9, y: HDW.y + HDW.walkY };
+    const j = i - 4;
+    return { x: HDW.x + 6 + (j % 4) * 7, y: GROUND_Y - Math.floor(j / 4) * 4 };
+  }
+
   /** Platz der i-ten Truppe: die ersten vier auf dem Wehrgang, der Rest dahinter in Reihen. */
   private defenderPos(i: number, height: number): { x: number; y: number } {
     if (i < 4) return { x: WALL_LEFT + 1 + i * 8, y: WALL_TOP - height };
@@ -463,8 +509,9 @@ export class BattleScene {
         const elite = !!ENEMIES[e.type].elite;
         // Anker unten mittig: Stauchen und Wippen passieren dann „auf dem Boden“.
         sprite.anchor.set(0.5, 1);
-        // Neue Grafik ist doppelt so fein – deshalb ½ (Elite 1, Endgegner bleibt alt bei 3).
-        const base = (ENEMIES[e.type].boss ? 3 : elite ? 2 : 1) * (anim ? HD : 1);
+        // Neue Grafik ist doppelt so fein – deshalb ½; Elite (96 px) und Mutterschiff (128 px) sind
+        // schon größer gezeichnet. Alte Grafik: Elite ×2, Endgegner ×3.
+        const base = anim ? HD : ENEMIES[e.type].boss ? 3 : elite ? 2 : 1;
         sprite.scale.set(base);
         const hpBar = new Graphics();
         const glow = new Graphics();
@@ -507,7 +554,9 @@ export class BattleScene {
       const squash = view.flash > 0 && !reduced ? 0.85 : 1;
       view.sprite.scale.set(view.base * (2 - squash), view.base * squash);
       view.sprite.alpha = view.flash > 0 && !view.anim ? 0.65 : 1;
-      if (view.base > 1) {
+      // Neue Standbilder haben kein Treffer-Bild: kurz rötlich aufleuchten.
+      if (view.anim) view.sprite.tint = view.flash > 0 ? 0xff9a9a : 0xffffff;
+      if (ENEMIES[e.type].elite) {
         view.glow.position.set(Math.round(x + w / 2), Math.round(footY - h / 2));
         view.glow.alpha = reduced ? 0.6 : 0.6 + 0.4 * Math.sin(this.time * 4);
       }
@@ -624,6 +673,9 @@ export class BattleScene {
     this.torches.forEach((t, i) => (t.alpha = reduced ? 1 : 0.8 + 0.2 * Math.sin(this.time * 9 + i * 2)));
     this.ambience?.update(dtSeconds, daylight(state), currentSeason(state) === 'winter', reduced);
     if (this.craterGlow) this.craterGlow.alpha = reduced ? 0.8 : 0.6 + 0.4 * Math.sin(this.time * 1.7);
+    // Parallaxe: Die hintere Ebene folgt dem Wackeln nur halb (Gegenbewegung in Logik-Pixeln).
+    if (this.backLayer)
+      this.backLayer.position.set(-this.app.stage.x / RENDER_SCALE / 2, -this.app.stage.y / RENDER_SCALE / 2);
     if (!reduced) {
       this.clouds.children.forEach((c, i) => {
         c.x -= dtSeconds * (2 + i * 0.8);

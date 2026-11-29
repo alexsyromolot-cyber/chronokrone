@@ -43,6 +43,10 @@ import { gridHtml } from './cards-panel';
 import { reactorHtml } from './reactor-panel';
 import { action, wallUpgradeHtml } from './panels-top';
 import { catalogHtml, isoBuildingStyle, isoGridHtml, isoThumb } from './iso-castle';
+import { installSeeThrough, isoBuildingStyleHd, isoGridHtmlHd, isoThumbHd } from './iso-hd';
+
+/** Epoche 1 hat die neue Grafik (SpriteCook); spätere Epochen vorerst die alte. */
+const hd = (state: GameState) => state.epoch === 1;
 import { uiIcon } from './ui-icons';
 
 export interface CastleUi {
@@ -195,7 +199,7 @@ function buildingDetail(state: GameState, tile: Tile): string {
   const up = uiIcon('ic-upgrade');
   return `<div class="bcard">
     <div class="bcard-head" ${tip(t(`building.${id}.desc`))}>
-      <span class="bcard-img"><span style="${isoBuildingStyle(id, tile.level)}"></span></span>
+      <span class="bcard-img"><span style="${hd(state) ? isoBuildingStyleHd(id, tile.level) : isoBuildingStyle(id, tile.level)}"></span></span>
       <div class="bcard-title"><h3>${esc(t(`building.${id}`))}</h3><span class="plaque">${tile.level}</span></div>
     </div>
     ${shipHtml(state, tile)}
@@ -230,7 +234,7 @@ function buildOptions(state: GameState, tile: Tile): string {
         ? ` <span class="bchip good" ${tip(t('castle.terrainChip', { terrain: tk(`terrain.${tile.terrain}`) }))}>×${num(terrainBonus, 1)}</span>`
         : '';
       return `<div class="option boption" ${tip(`${t(`building.${id}`)}\n${t(`building.${id}.desc`)}`)}>
-        <span class="boption-img">${isoThumb(id)}</span>
+        <span class="boption-img">${hd(state) ? isoThumbHd(id) : isoThumb(id)}</span>
         <div class="boption-main"><strong>${esc(t(`building.${id}`))}</strong>${bonus}
           <div>${costHtml(state, buildCost(state, id))}</div></div>
         <button class="sign" ${blocker ? 'disabled' : ''} ${action({ type: 'build', x: tile.x, y: tile.y, building: id })} ${tip(
@@ -269,8 +273,9 @@ function wallCard(state: GameState): string {
 
 /** Bauplatz: isometrisches Raster, Seitenleiste mit dem gewählten Feld, Bau-Katalog darunter. */
 export function castleHtml(state: GameState, ui: CastleUi): string {
+  installSeeThrough();
   return `<div class="castle-layout iso">
-    <div class="iso-wrap">${isoGridHtml(state, ui)}</div>
+    <div class="iso-wrap">${hd(state) ? isoGridHtmlHd(state, ui) : isoGridHtml(state, ui)}</div>
     <aside class="detail">${detailHtml(state, ui)}${wallCard(state)}</aside>
-  </div>${catalogHtml(state, ui)}`;
+  </div>${catalogHtml(state, ui, hd(state) ? isoThumbHd : undefined)}`;
 }

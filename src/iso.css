@@ -612,3 +612,165 @@
   font-size: 0.75em;
   opacity: 0.75;
 }
+
+/* ---------- Neue Grafik (SpriteCook, Epoche 1): Rauten 224×112 in 1:1-Pixeln, siehe iso-hd.ts ---------- */
+.iso-grid.hd {
+  zoom: 1;
+}
+
+.iso-tile.hd {
+  width: 224px;
+  height: 122px;
+  background-repeat: no-repeat;
+  /* Klickfläche = Raute (Deckel 224×112) plus 10 px Erdkante unten */
+  clip-path: polygon(112px 0, 224px 56px, 224px 66px, 112px 122px, 0 66px, 0 56px);
+}
+
+.iso-tile.hd.locked {
+  filter: grayscale(0.5) brightness(0.7);
+}
+
+.iso-tile.hd.fog {
+  filter: grayscale(0.8) brightness(0.35);
+}
+
+.iso-tile.hd:hover,
+.iso-tile.hd:hover + .iso-deco.hd {
+  filter: brightness(1.18);
+}
+
+.iso-tile.hd.selected,
+.iso-tile.hd.selected + .iso-deco.hd {
+  filter: brightness(1.32) saturate(1.15);
+}
+
+.iso-tile.hd.placeable {
+  filter: brightness(1.08);
+}
+
+.iso-tile.hd .iso-q {
+  top: 40px;
+  font-size: 22px;
+}
+
+.iso-deco.hd {
+  width: 224px;
+  height: 232px;
+  background-repeat: no-repeat;
+}
+
+.iso-base {
+  position: absolute;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+.iso-bld.hd {
+  background-repeat: no-repeat;
+  transition: opacity 0.15s;
+}
+
+/* Gebäude vor dem Feld unter der Maus: leicht durchsichtig (nicht stärker, Designbibel). */
+.iso-bld.hd.see-through,
+.iso-deco.hd.see-through {
+  opacity: 0.65;
+}
+
+/* Gebäude späterer Epochen ohne neue Grafik: altes Bild doppelt groß. */
+.iso-bld.hd.legacy {
+  width: 64px;
+  height: 96px;
+  transform: scale(2);
+  transform-origin: 0 0;
+}
+
+.iso-grid.hd .iso-lvl {
+  left: auto;
+  right: 4px;
+  top: auto;
+  bottom: 4px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  font-size: 15px;
+  line-height: 22px;
+  box-shadow: 0 0 0 2px #3a2410;
+}
+
+.iso-grid.hd .iso-prod {
+  top: -26px;
+  gap: 3px;
+  padding: 1px 5px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.iso-grid.hd .iso-prod img {
+  width: 16px;
+  height: 16px;
+}
+
+.iso-grid.hd .iso-alert {
+  left: 6px;
+  top: auto;
+  bottom: 30px;
+  width: 22px;
+  height: 22px;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.iso-preview.hd {
+  width: 224px;
+  font-size: 18px;
+}
+
+.iso-grid.hd .iso-link {
+  padding: 1px 4px;
+  font-size: 13px;
+}
+
+.iso-grid.hd .iso-lines line {
+  stroke-width: 3;
+  stroke-dasharray: 8 5;
+}
+
+/* Sammler: Kampf-Figuren in Originalgröße, laufen ein Stück hin und her und wippen dabei. */
+.iso-worker.hd {
+  z-index: 4000;
+  animation:
+    iso-walk-hd 4s ease-in-out infinite alternate,
+    iso-bob-hd 0.5s steps(2) infinite;
+}
+
+@keyframes iso-walk-hd {
+  to {
+    translate: 30px 15px;
+  }
+}
+
+@keyframes iso-bob-hd {
+  to {
+    margin-top: -2px;
+  }
+}
+
+/* Vorschaubilder (Katalog, Bauliste, Karte) der neuen Gebäude: ganzes Bild eingepasst. */
+.iso-cat-img.hd {
+  left: 2px;
+  top: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  background-size: contain;
+  background-position: center bottom;
+}
+
+body.reduced-motion .iso-worker.hd {
+  animation: none;
+}
+
+/* Name unter dem Katalogbild – nur in der neuen Grafik sichtbar (dort sind die Karten groß). */
+.iso-cat-name {
+  display: none;
+}

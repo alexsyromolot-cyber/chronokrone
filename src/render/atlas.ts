@@ -1,19 +1,19 @@
 /**
- * Lädt die von `npm run sprites` erzeugten Sprite-Sheets (src/assets/sprites/).
+ * Lädt die Grafik des Schlachtfelds:
+ *  - Figuren aus `figures-hd` (SpriteCook-Grafik, gebaut mit `npm run art` aus art/figures),
+ *  - die neue Kulisse (Hinter- und Vordergrund-Ebene) und die Mauer aus src/assets/battle/,
+ *  - den Taghimmel der alten Kulisse (`npm run sprites`) nur noch als Tag-Tönung.
  *
  * Bilder werden über ein <img> geladen statt über fetch – das funktioniert im Browser,
  * auf GitHub Pages und in der Desktop-App (file://) gleichermaßen. Das Atlas-JSON ist
  * per Import im Bundle, braucht also gar keinen Netzwerkzugriff.
  */
 import { Rectangle, Texture } from 'pixi.js';
-import figuresUrl from '../assets/sprites/figures.png';
-import figuresAtlas from '../assets/sprites/figures.json';
-import skyUrl from '../assets/sprites/backdrop-1-sky.png';
-import skyDayUrl from '../assets/sprites/backdrop-1-skyday.png';
-import farUrl from '../assets/sprites/backdrop-1-far.png';
-import forestUrl from '../assets/sprites/backdrop-1-forest.png';
-import groundUrl from '../assets/sprites/backdrop-1-ground.png';
-import castleUrl from '../assets/sprites/backdrop-1-castle.png';
+import figuresUrl from '../assets/sprites/figures-hd.png';
+import figuresAtlas from '../assets/sprites/figures-hd.json';
+import backUrl from '../assets/battle/back.png';
+import groundUrl from '../assets/battle/ground.png';
+import wallUrl from '../assets/battle/wall.png';
 
 export type AnimName = 'idle' | 'walk' | 'attack' | 'hit';
 
@@ -38,7 +38,7 @@ export class Atlas {
   private constructor(
     base: Texture,
     atlas: AtlasJson,
-    readonly backdrop: Record<'sky' | 'skyDay' | 'far' | 'forest' | 'ground' | 'castle', Texture>,
+    readonly backdrop: Record<'back' | 'ground' | 'wall', Texture>,
   ) {
     const frame = new Map<string, Texture>();
     for (const [name, f] of Object.entries(atlas.frames)) {
@@ -59,17 +59,10 @@ export class Atlas {
   }
 
   static async load(): Promise<Atlas> {
-    const [base, sky, skyDay, far, forest, ground, castle] = await Promise.all(
-      [figuresUrl, skyUrl, skyDayUrl, farUrl, forestUrl, groundUrl, castleUrl].map(loadTexture),
+    const [base, back, ground, wall] = await Promise.all(
+      [figuresUrl, backUrl, groundUrl, wallUrl].map(loadTexture),
     );
-    return new Atlas(base!, figuresAtlas as AtlasJson, {
-      sky: sky!,
-      skyDay: skyDay!,
-      far: far!,
-      forest: forest!,
-      ground: ground!,
-      castle: castle!,
-    });
+    return new Atlas(base!, figuresAtlas as AtlasJson, { back: back!, ground: ground!, wall: wall! });
   }
 
   /** Bilder einer Animation, z. B. ('knight', 'attack'); null, wenn es (noch) keine neue Grafik gibt. */

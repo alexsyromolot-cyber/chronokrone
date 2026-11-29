@@ -1,0 +1,112 @@
+[
+  {
+    "asset_id": "8db66891-45cc-42c9-9bc2-a4ea44f8300c",
+    "sha12": "d1c5d3268967",
+    "label": "keep Stufe 2 (Nano-Banana-Pixelart)",
+    "quelle": "a7f6bac2-7b8f-4158-a778-dc4edbd46df7"
+  },
+  {
+    "asset_id": "d9bf7c76-0601-4210-b02a-136816ec6f03",
+    "sha12": "6b51277d7d80",
+    "label": "lumberHut Stufe 2 (Nano-Banana-Pixelart)",
+    "quelle": "4466e6ee-dfc3-49ec-b830-a9336fc18330",
+    "groesse": "per resize-sprite.mjs auf 100 px Breite gebracht"
+  },
+  {
+    "asset_id": "4074efc8-fdb6-4227-80b3-d8fe010d31e7",
+    "sha12": "9a3b728ac4e4",
+    "label": "quarry Stufe 2 (Nano-Banana-Pixelart)",
+    "quelle": "45283953-4582-4c08-8706-b6c0fd712efd"
+  },
+  {
+    "asset_id": "9991225e-3eb3-4a9e-8d8d-5f34370f2264",
+    "sha12": "5ca31e9f9a1d",
+    "label": "barracks Stufe 2 (Nano-Banana-Pixelart)",
+    "quelle": "c2774d66-0290-49ad-aa96-0e32e2664be3",
+    "groesse": "per resize-sprite.mjs auf 125 px Breite gebracht"
+  },
+  {
+    "asset_id": "40518525-c84d-436d-a4aa-099ba2ba2a7a",
+    "sha12": "3509563c80ad",
+    "label": "monastery Stufe 2 (Nano Banana, größere Kirche B)",
+    "quelle": "a5d568cd-939b-46df-b2ca-560af43e3293",
+    "groesse": "per resize-sprite.mjs auf 130 px Breite gebracht"
+  },
+  {
+    "asset_id": "5a5429de-17ae-41dc-9007-4711a2942239",
+    "sha12": "89738d874859",
+    "label": "mine Stufe 2 (Nano-Banana-Pixelart)",
+    "quelle": "626a5c63-1396-4d33-b8a0-4a5af3efa1ef"
+  },
+  {
+    "asset_id": "2488337c-b8d0-4715-86ff-ee268c8c9373",
+    "sha12": "7ec1041c160e",
+    "label": "herbGarden Stufe 2 (Nano-Banana-Pixelart)",
+    "quelle": "e077f12a-c66f-4b4f-a81d-df55e729986c",
+    "groesse": "per resize-sprite.mjs auf 110 px Breite gebracht"
+  },
+  {
+    "asset_id": "78fd5429-2004-4948-8a36-7ed7d62c29d7",
+    "sha12": "26a7edec3464",
+    "label": "storehouse Stufe 2 (Nano-Banana-Pixelart)",
+    "quelle": "344bbc48-148e-47ee-9e23-d5c4fd39ff19"
+  },
+  {
+    "asset_id": "8fa9f22f-eb8c-43c8-bdee-d5df40ee1aa6",
+    "sha12": "aa164f4fb755",
+    "label": "sawmill Stufe 2 (Nano-Banana-Pixelart)",
+    "quelle": "bafdbe2a-061d-420e-8500-12596cf6b8d4"
+  },
+  {
+    "asset_id": "71fb1c67-2ad6-4f47-84d6-d895cd3f594b",
+    "sha12": "b5207e7d3277",
+    "label": "smelter Stufe 2 (Nano-Banana-Pixelart)",
+    "quelle": "f52dfc79-2492-418d-aa2e-5ba0e448997d"
+  },
+  {
+    "asset_id": "e2860763-f766-4961-94cb-0d69a834d0ad",
+    "sha12": "b56bcc09f882",
+    "label": "alchemy Stufe 2 (Nano-Banana-Pixelart)",
+    "quelle": "759fb002-99c8-4ae3-b100-cc619e2d5d76"
+  },
+  {
+    "asset_id": "1dd1325f-101e-47ad-857e-d9449ff0fb31",
+    "sha12": "c18e34aa04a3",
+    "label": "tavern Stufe 2 (Nano-Banana-Pixelart)",
+    "quelle": "934469f0-2859-418b-a010-3f9e243beec8"
+  },
+  {
+    "asset_id": "37dac9e3-1d94-482a-9da9-97063e7d4d8c",
+    "sha12": "75101529d2d6",
+    "label": "smithy Stufe 2 (Nano-Banana-Pixelart)",
+    "quelle": "5fe3795c-1cfa-4f7f-927b-18f35239737f",
+    "groesse": "per resize-sprite.mjs auf 110 px Breite gebracht"
+  },
+  {
+    "asset_id": "8f67ebd5-a71d-4d13-970d-a8f22f8edc99",
+    "sha12": "7e4364ca1218",
+    "label": "scriptorium Stufe 2 (Nano-Banana-Pixelart)",
+    "quelle": "f9074928-e60b-4e6e-8ef5-380330bda537"
+  },
+  {
+    "asset_id": "abf5c667-4394-468d-aeff-2f530e9b4864",
+    "sha12": "ed3ff75f108d",
+    "label": "archeryRange Stufe 2 (Nano-Banana-Pixelart)",
+    "quelle": "261aa8a3-550e-4eff-8ac5-23f2a2ecdc28",
+    "groesse": "per resize-sprite.mjs auf 115 px Breite gebracht"
+  },
+  {
+    "asset_id": "e037e81b-b29e-4e65-b08d-2bb9c99e0382",
+    "sha12": "2bfe8db63b51",
+    "label": "workshop Stufe 2 (Nano-Banana-Pixelart)",
+    "quelle": "a02b9610-ea56-4d1f-b2cd-be621074690d",
+    "groesse": "per resize-sprite.mjs auf 105 px Breite gebracht"
+  },
+  {
+    "asset_id": "6a49e8bd-9a2c-4f3b-8b49-30c1fdb4cdf6",
+    "sha12": "5071c4ca9c31",
+    "label": "mageTower Stufe 2 (Nano-Banana-Pixelart)",
+    "quelle": "0b292bbc-25cc-4bf7-909a-892514f1e96a",
+    "groesse": "per resize-sprite.mjs auf 79 px Breite gebracht"
+  }
+]

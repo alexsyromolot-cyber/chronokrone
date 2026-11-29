@@ -12,3 +12,10 @@ docs/ui-mockup/
 # Von npm run sprites erzeugt
 src/assets/sprites/
 src/assets/ui/
+
+# Von npm run art erzeugt bzw. SpriteCook-Quellen
+src/assets/battle/
+src/assets/scenes/
+src/assets/iso-hd/
+src/assets/ui-hd/
+art/

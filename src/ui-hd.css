@@ -1,0 +1,704 @@
+/*
+ * Oberfläche in der neuen Grafik (UI-Kit „Entwurf 2“, SpriteCook; Teile aus `npm run art` in
+ * src/assets/ui-hd/, auf die Hälfte verkleinert). Gilt für Epoche 1 – spätere Epochen bekommen
+ * später ihr eigenes Kit (Messing, Neon). Wird als letzte Datei geladen und überschreibt die
+ * alten Holz-Texturen gleicher Klassen.
+ *
+ * Regel (Designbibel): Nur schlichte Rahmen werden gedehnt (border-image); Schmuckteile wie Schild,
+ * Siegel und Icons behalten ihre Form. Die Slice-Werte sind die Randbreiten im verkleinerten Bild.
+ */
+
+@font-face {
+  font-family: 'Pirata One';
+  src: url('./assets/fonts/PirataOne-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'MedievalSharp';
+  src: url('./assets/fonts/MedievalSharp.ttf') format('truetype');
+  font-display: swap;
+}
+
+body[data-epoch='1'] {
+  --font-head: 'Pirata One', Georgia, serif;
+  --font-text: 'MedievalSharp', Georgia, serif;
+  font-family: var(--font-text);
+}
+
+body[data-epoch='1'] :is(button, input, select, textarea) {
+  font-family: var(--font-text);
+}
+
+/* Überschriften, Bänder, Schilder: Zierschrift */
+body[data-epoch='1']
+  :is(h1, h2, h3, h4, .ribbon, .room-title, .result-modal h2, .event-head, .bubble-label, .to-wall) {
+  font-family: var(--font-head);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Tafeln: dunkles Holz mit Schnee ---------- */
+body[data-epoch='1'] .board {
+  border-image: url('./assets/ui-hd/panel-wood.png') 32 fill / 22px / 0 stretch;
+  image-rendering: auto;
+}
+
+/* Räume und Seitenleiste: schlichte dunkle Tafel (das Regal-Bild hätte Querbalken im Text) */
+body[data-epoch='1'] :is(.room .panel, .castle-layout.iso .detail) {
+  border-image: url('./assets/ui-hd/panel-dark.png') 32 fill / 22px / 0 stretch;
+  image-rendering: auto;
+}
+
+/* Bänder als Überschrift */
+body[data-epoch='1'] :is(.ribbon, .room .panel > h2, .realm, .fork-label) {
+  border-image: url('./assets/ui-hd/header-wood.png') 18 27 fill / 0 20px / 0 stretch;
+  color: #ffdc8a;
+  text-shadow: 0 2px 0 #1a0f08;
+  text-transform: none;
+  letter-spacing: 0.03em;
+  font-size: 1.05em;
+}
+
+/* Leisten: Ressourcen, Reiter, Bau-Katalog */
+body[data-epoch='1'] :is(.resources, .room-tabs, .iso-catalog) {
+  border-image: url('./assets/ui-hd/strip-dark.png') 27 40 fill / 14px 20px / 0 stretch;
+}
+
+body[data-epoch='1'] .resources .res-val {
+  font-family: var(--font-text);
+  font-size: 1.08em;
+}
+
+/* Knöpfe der Kopfleiste: fertige Kit-Knöpfe (Bild bringt den Rahmen mit) */
+body[data-epoch='1'] .iconbtn {
+  border: 0;
+  border-image: none;
+  background: url('./assets/ui-hd/kit-menu.png') center / contain no-repeat;
+}
+
+body[data-epoch='1'] .iconbtn:has(img) {
+  background: none;
+}
+
+/* Sprachknopf (Text statt Bild): schlichtes Holzbrett */
+body[data-epoch='1'] .iconbtn.lang {
+  border: 8px solid transparent;
+  border-image: url('./assets/ui-hd/btn-wood.png') 14 22 fill / 8px 12px / 0 stretch;
+  background: none;
+  color: #ffdc8a;
+  font-family: var(--font-head);
+  font-size: 1.1em;
+}
+
+body[data-epoch='1'] .realm,
+body[data-epoch='1'] .realm * {
+  color: #ffdc8a;
+  font-family: var(--font-head);
+  font-weight: 400;
+}
+
+body[data-epoch='1'] .iconbtn img {
+  width: 44px;
+  height: 44px;
+}
+
+/* ---------- Reiter: runde Messing-Knöpfe ---------- */
+body[data-epoch='1'] .room-tabs .tab {
+  width: 60px;
+  height: 60px;
+  background: none;
+  border-image: none;
+  box-shadow: none;
+}
+
+body[data-epoch='1'] .room-tabs .tab img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  image-rendering: auto;
+  filter: brightness(0.85);
+}
+
+body[data-epoch='1'] .room-tabs .tab:hover img {
+  filter: brightness(1.05);
+}
+
+body[data-epoch='1'] .room-tabs .tab.active {
+  background: none;
+  box-shadow: none;
+}
+
+body[data-epoch='1'] .room-tabs .tab.active img {
+  filter: brightness(1.15) drop-shadow(0 0 6px #ffd27a);
+}
+
+body[data-epoch='1'] .room-tabs .tab.locked img {
+  filter: grayscale(1) brightness(0.45);
+}
+
+body[data-epoch='1'] .room-tabs .tab .lock {
+  font-size: 0;
+  width: 18px;
+  height: 18px;
+  background: url('./assets/ui-hd/lock.png') center / contain no-repeat;
+}
+
+/* ---------- „Zur Mauer“: hängendes Schild (Form bleibt, Text mittig auf dem Brett) ---------- */
+body[data-epoch='1'] .prep .to-wall {
+  border: 0;
+  border-image: none;
+  background: url('./assets/ui-hd/sign-wall.png') center / 100% 100% no-repeat;
+  aspect-ratio: 204 / 123;
+  width: 190px;
+  padding: 44px 0 0;
+  border-radius: 0;
+  color: #ffdc8a;
+  font-size: 1.45em;
+  text-shadow: 0 2px 0 #1a0f08;
+  box-shadow: none;
+}
+
+body[data-epoch='1'] .prep .to-wall:disabled {
+  filter: grayscale(0.7) brightness(0.7);
+}
+
+/* ---------- Knöpfe: Holzbretter ---------- */
+body[data-epoch='1'] :is(.btn, .sign) {
+  border: 10px solid transparent;
+  border-image: url('./assets/ui-hd/btn-wood.png') 14 22 fill / 10px 16px / 0 stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff3d0;
+  text-shadow:
+    0 1px 0 #000,
+    0 0 3px #000;
+}
+
+body[data-epoch='1'] :is(.btn, .sign):hover:not(:disabled) {
+  border-image-source: url('./assets/ui-hd/btn-gold.png');
+}
+
+body[data-epoch='1'] :is(.btn, .sign):disabled {
+  border-image-source: url('./assets/ui-hd/btn-gray.png');
+  color: #b8b0a0;
+}
+
+/* ---------- Pergament: Erzähler, Meldungen, Fenster, Buchseiten ---------- */
+body[data-epoch='1'] :is(.narrator .bubble, .toast-card, .room-intro-scroll, .book-page) {
+  border-image: url('./assets/ui-hd/note-parch.png') 12 fill / 12px / 0 stretch;
+  color: #2a1a0e;
+  text-shadow: none;
+}
+
+body[data-epoch='1'] .overlay .modal {
+  border-image: url('./assets/ui-hd/panel-parch.png') 32 fill / 26px / 0 stretch;
+  color: #2a1a0e;
+  text-shadow: none;
+}
+
+/* Siegel als eigenes Bild in Originalform oben auf Fenstern */
+body[data-epoch='1'] .overlay .modal {
+  position: relative;
+}
+
+body[data-epoch='1'] .overlay .modal::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -20px;
+  width: 46px;
+  height: 72px;
+  transform: translateX(-50%);
+  background: url('./assets/ui-hd/seal.png') center top / contain no-repeat;
+  pointer-events: none;
+}
+
+body[data-epoch='1'] .overlay .modal :is(h2, .result-head) {
+  color: #7a2a1a;
+}
+
+/* Chips (Belagerung, Beute) als dunkle Holzleisten */
+body[data-epoch='1'] .chip {
+  border: 8px solid transparent;
+  border-image: url('./assets/ui-hd/chip-dark.png') 24 36 fill / 8px 12px / 0 stretch;
+  border-radius: 0;
+  background: none;
+}
+
+/* Countdown-Karte mit Sanduhr */
+body[data-epoch='1'] .countdown-card {
+  border-image: url('./assets/ui-hd/panel-dark.png') 32 fill / 18px / 0 stretch;
+}
+
+/* ---------- Bau-Katalog: kompakte Leiste in der Mitte, große Gebäudekarten mit Namen ---------- */
+body[data-epoch='1'] .iso-catalog {
+  width: fit-content;
+  max-width: min(1100px, calc(100vw - 560px));
+  margin: 12px auto 0;
+  padding: 6px 14px;
+  gap: 10px;
+  justify-content: center;
+}
+
+body[data-epoch='1'] .iso-cat-title {
+  font-family: var(--font-head);
+  font-weight: 400;
+  font-size: 1.3em;
+  color: #ffdc8a;
+}
+
+body[data-epoch='1'] .iso-cat {
+  width: 96px;
+  height: 108px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 4px 4px 2px;
+  border: 6px solid transparent;
+  border-image: url('./assets/ui-hd/chip-dark.png') 24 36 fill / 6px 9px / 0 stretch;
+  background: none;
+  overflow: visible;
+  transition: transform 0.12s;
+}
+
+body[data-epoch='1'] .iso-cat:hover {
+  transform: translateY(-3px);
+  background: none;
+}
+
+body[data-epoch='1'] .iso-cat.active {
+  background: none;
+  box-shadow: none;
+  border-image-source: url('./assets/ui-hd/btn-gold.png');
+}
+
+body[data-epoch='1'] .iso-cat .iso-cat-img.hd {
+  position: relative;
+  left: 0;
+  top: 0;
+  width: 78px;
+  height: 70px;
+  flex: none;
+}
+
+body[data-epoch='1'] .iso-cat-name {
+  display: block;
+  margin-top: 3px;
+  max-width: 88px;
+  font-size: 0.78em;
+  line-height: 1.1;
+  color: #f1dfb8;
+  text-align: center;
+  text-shadow: 0 1px 0 #000;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body[data-epoch='1'] .iso-numbers {
+  margin-left: 12px;
+}
+
+/* ---------- Bauplatz ohne Scrollen: Raster füllt den freien Platz (Faktor in iso-hd.ts) ---------- */
+body[data-epoch='1'] #rooms:has(> .room[data-room='bau']:not([hidden])) {
+  overflow: hidden;
+  padding-bottom: 150px;
+}
+
+body[data-epoch='1'] :is(.room[data-room='bau'], #castle, #castle-body) {
+  height: 100%;
+  min-height: 0;
+}
+
+body[data-epoch='1'] .room[data-room='bau'] {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+body[data-epoch='1'] #castle-body {
+  display: flex;
+  flex-direction: column;
+}
+
+body[data-epoch='1'] .castle-layout.iso {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  /* feste Zeilenhöhe = verfügbarer Platz; sonst wächst die Zeile mit dem Raster mit */
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+}
+
+body[data-epoch='1'] .castle-layout.iso .iso-wrap {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  align-items: center;
+}
+
+body[data-epoch='1'] .castle-layout.iso .detail {
+  align-self: start;
+  max-height: 100%;
+  overflow: auto;
+}
+
+/* Katalog fest unten, rechts neben dem Erzähler – nichts liegt mehr übereinander. */
+body[data-epoch='1'] .iso-catalog {
+  position: fixed;
+  left: 520px;
+  right: 16px;
+  bottom: 12px;
+  margin: 0 auto;
+  z-index: 25;
+}
+
+/* ---------- Mehr Platz fürs Spielfeld: Kopf- und Reiterleiste flacher ---------- */
+/* Kopfleiste in einer Zeile: Lagergrenzen stehen im Tooltip, nicht in der Leiste. */
+body[data-epoch='1'] .topbar {
+  flex-wrap: nowrap;
+  padding: 6px 12px 2px;
+  margin-bottom: 0;
+}
+
+body[data-epoch='1'] .resources {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 2px 12px;
+}
+
+body[data-epoch='1'] .resources .res-cap {
+  display: none;
+}
+
+body[data-epoch='1'] .top-actions {
+  flex: none;
+  gap: 6px;
+}
+
+body[data-epoch='1'] .iconbtn {
+  width: 40px;
+  height: 40px;
+}
+
+body[data-epoch='1'] .iconbtn img {
+  width: 40px;
+  height: 40px;
+}
+
+body[data-epoch='1'] .village-bar {
+  padding: 0 16px;
+  gap: 12px;
+}
+
+body[data-epoch='1'] .prep .to-wall {
+  width: 150px;
+  padding-top: 34px;
+  font-size: 1.25em;
+}
+
+body[data-epoch='1'] .room-tabs .tab {
+  width: 52px;
+  height: 52px;
+}
+
+body[data-epoch='1'] .room-tabs .tab img {
+  width: 50px;
+  height: 50px;
+}
+
+/* Auf dem Bauplatz ist der Raumname überflüssig (Reiter ist markiert) – Platz fürs Raster. */
+body[data-epoch='1'] #village:has(.room[data-room='bau']:not([hidden])) .room-title {
+  display: none;
+}
+
+body[data-epoch='1'] #rooms:has(> .room[data-room='bau']:not([hidden])) {
+  padding-top: 4px;
+  padding-bottom: 132px;
+}
+
+/* ---------- Rohstoffleiste endet mit der letzten Ressource ---------- */
+body[data-epoch='1'] .resources {
+  flex: 0 1 auto;
+}
+
+body[data-epoch='1'] .top-actions {
+  margin-left: auto;
+}
+
+/* ---------- „Zur Mauer“ hängt an Ketten unter dem Epochenband ---------- */
+@supports (anchor-name: --a) {
+  body[data-epoch='1'] .realm {
+    anchor-name: --realm;
+  }
+
+  body[data-epoch='1'] .prep .to-wall {
+    position: fixed;
+    position-anchor: --realm;
+    top: calc(anchor(bottom) - 2px);
+    left: anchor(center);
+    translate: -50% 0;
+    z-index: 21;
+  }
+}
+
+/* ---------- Dorf-Hintergrund: verschneite Lichtung im Tal (SpriteCook, 256×144, grob gepixelt) ----------
+   Liegt im Himmel-Layer hinter allem; Sterne, Schnee und Tageslicht-Tönung laufen weiter darüber. */
+body[data-epoch='1']:has(#app[data-phase='village']) #sky {
+  background: #0d1424 url('./assets/scenes/village.png') center / cover no-repeat;
+  image-rendering: pixelated;
+}
+
+/* Das grüne Meteorleuchten hinter dem Wald pulsiert langsam (nur opacity – günstig). */
+body[data-epoch='1']:has(#app[data-phase='village']) #sky::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(18% 14% at 72% 30%, rgba(120, 230, 120, 0.35), transparent 70%);
+  mix-blend-mode: screen;
+  animation: meteor-pulse 6s ease-in-out infinite;
+}
+
+@keyframes meteor-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+body.reduced-motion #sky::before {
+  animation: none;
+}
+
+/* Erzähler: neuer Geist (64 px), scharf vergrößert. */
+body[data-epoch='1'] .narrator-figure img,
+body[data-epoch='1'] .room-intro-figure img {
+  image-rendering: pixelated;
+}
+
+/* Rohstoffleiste mittig über der Reiterleiste (beide auf die Bildschirmmitte ausgerichtet).
+   Sie liegt außerhalb des Flusses, deshalb hält min-height die Kopfleiste hoch genug. */
+body[data-epoch='1'] .topbar {
+  position: relative;
+  min-height: 62px;
+  align-items: flex-start;
+}
+
+body[data-epoch='1'] .resources {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  translate: -50% 0;
+  width: max-content;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+/* Epochenband und Knöpfe auf die Mitte der Rohstoffleiste ausrichten. */
+body[data-epoch='1'] .topbar > .realm {
+  margin-top: 13px;
+}
+
+body[data-epoch='1'] .topbar > .top-actions {
+  margin-top: 4px;
+}
+
+/* ========== Übergänge Epoche 1 (ui/transitions.ts) ========== */
+/* Panorama für die Kamerafahrt: Bildhöhe = Bildschirmhöhe, Breite ergibt sich. */
+.pano {
+  position: fixed;
+  inset: 0;
+  z-index: 58;
+  display: none;
+  overflow: hidden;
+  background: #0a0d14;
+  pointer-events: auto;
+}
+
+.pano img {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: auto;
+  transform-origin: 0 50%;
+  image-rendering: pixelated;
+}
+
+/* Burgtor: das Torbild mittig geteilt, jede Hälfte ist ein Flügel. */
+.gate-hd {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: none;
+  pointer-events: auto;
+}
+
+.gate-hd .wing {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: var(--gate) no-repeat;
+  background-size: 200% 100%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 30px #000);
+}
+
+.gate-hd .wing.l {
+  left: 0;
+  background-position: 0 0;
+}
+
+.gate-hd .wing.r {
+  right: 0;
+  background-position: 100% 0;
+}
+
+.gate-hd .gate-label {
+  position: absolute;
+  left: 50%;
+  top: 78%;
+  transform: translate(-50%, -50%);
+  font: 400 48px var(--font-head, Georgia);
+  color: #ffcf6a;
+  text-shadow:
+    0 4px 0 #000,
+    0 0 18px #000;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.gate-hd .dust {
+  position: absolute;
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  background: #d8d2c4;
+  border-radius: 2px;
+  opacity: 0;
+}
+
+/* Ergebnisfenster: springt auf, zwei Banner rollen links und rechts ab. */
+.result-modal .res-banner {
+  display: none;
+}
+
+body[data-epoch='1'] .result-modal {
+  overflow: visible;
+}
+
+body[data-epoch='1'] .result-modal .res-banner {
+  display: block;
+  position: absolute;
+  top: -14px;
+  width: 52px;
+  height: 90px;
+  background: center top / contain no-repeat;
+  transform-origin: 50% 0;
+  pointer-events: none;
+  animation: banner-roll 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) 0.3s both;
+}
+
+body[data-epoch='1'] .result-modal .res-banner.l {
+  left: 22px;
+  background-image: url('./assets/ui-hd/banner-blue.png');
+}
+
+body[data-epoch='1'] .result-modal .res-banner.r {
+  right: 22px;
+  background-image: url('./assets/ui-hd/banner-red.png');
+}
+
+body[data-epoch='1'] .result-modal {
+  animation: result-pop 0.45s ease-out both;
+}
+
+@keyframes result-pop {
+  from {
+    transform: scale(0.6) rotate(-4deg);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.04) rotate(1deg);
+    opacity: 1;
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes banner-roll {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* Raumschild: schwingt beim Reiterwechsel an Ketten herein, pendelt aus und zieht wieder hoch. */
+.room-sign {
+  display: none;
+}
+
+body[data-epoch='1'] .room-sign {
+  position: absolute;
+  left: 50%;
+  top: 64px;
+  z-index: 15;
+  width: 280px;
+  aspect-ratio: 279 / 149;
+  margin-left: -140px;
+  padding-top: 62px;
+  display: block;
+  text-align: center;
+  background: url('./assets/ui-hd/sign-room.png') center / contain no-repeat;
+  image-rendering: pixelated;
+  font: 400 32px var(--font-head, Georgia);
+  color: #ffcf6a;
+  text-shadow: 0 3px 0 #000;
+  transform-origin: 50% 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+body[data-epoch='1'] .room-sign.swing {
+  animation: room-sign 2.2s ease-out both;
+}
+
+@keyframes room-sign {
+  0% {
+    transform: translateY(-160px);
+    opacity: 1;
+  }
+  20% {
+    transform: translateY(0) rotate(7deg);
+  }
+  29% {
+    transform: rotate(-4deg);
+  }
+  37% {
+    transform: rotate(2deg);
+  }
+  45%,
+  80% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-160px);
+    opacity: 0;
+  }
+}
+
+body.reduced-motion :is(.result-modal, .result-modal .res-banner) {
+  animation: none;
+}
+
+body.reduced-motion .room-sign.swing {
+  animation: room-sign-fade 1.6s ease both;
+}
+
+@keyframes room-sign-fade {
+  15%,
+  75% {
+    opacity: 1;
+  }
+}

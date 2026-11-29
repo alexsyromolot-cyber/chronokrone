@@ -31,6 +31,29 @@ export interface RoomUis {
 
 export type Reveal = (panel: HTMLElement, visible: boolean) => void;
 
+/** Zuletzt gezeigter Raum: Das Schild kommt nur beim Wechsel, nicht beim Laden. */
+let lastRoom: RoomId | null | undefined;
+
+/**
+ * Raumschild (Epoche 1, nur per CSS sichtbar): schwingt mit dem Raumnamen herein und wieder hoch.
+ * Die Klasse wird entfernt und neu gesetzt, damit die Animation bei jedem Wechsel neu startet.
+ */
+function swingSign(room: RoomId): void {
+  const village = document.querySelector<HTMLElement>('#village');
+  if (!village) return;
+  let sign = village.querySelector<HTMLElement>('.room-sign');
+  if (!sign) {
+    sign = document.createElement('div');
+    sign.className = 'room-sign';
+    sign.setAttribute('aria-hidden', 'true');
+    village.append(sign);
+  }
+  sign.textContent = t(`room.${room}`);
+  sign.classList.remove('swing');
+  void sign.offsetWidth;
+  sign.classList.add('swing');
+}
+
 /** Raum-Container ein-/ausblenden; gibt true zurück, wenn der Raum gerade neu geöffnet wurde. */
 export function showRoom(room: RoomId | null, reducedMotion: boolean): boolean {
   let opened = false;
@@ -46,6 +69,8 @@ export function showRoom(room: RoomId | null, reducedMotion: boolean): boolean {
       }
     }
   }
+  if (opened && room && lastRoom !== undefined && lastRoom !== room) swingSign(room);
+  if (room) lastRoom = room;
   return opened;
 }
 

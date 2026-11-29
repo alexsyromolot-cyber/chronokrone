@@ -10,6 +10,7 @@ import { startBattleBlocker } from '../systems/battle';
 import { roomUnlocked, visibleRooms } from '../systems/rooms';
 import type { GameState } from '../systems/state';
 import { esc, num, reasonText, tip } from './dom';
+import { roomTabIcon } from './ui-icons';
 import { action } from './panels-top';
 
 /** UI-Zustand des Dorfs (nicht gespeichert): offener Raum, gewählte Stufe, Karten-Ablage offen. */
@@ -31,7 +32,7 @@ export function tabsHtml(state: GameState, room: RoomId | null): string {
       const name = tk(`room.${id}`);
       const label = locked ? `${name}\n${tk(`room.locked.${id}`)}` : name;
       return `<button class="tab ${id === room ? 'active' : ''} ${locked ? 'locked' : ''}" data-room-tab="${id}" aria-label="${esc(name)}" ${tip(label)}>
-        <img src="${spriteUrl(ROOM_ICONS[id])}" alt="">${locked ? '<span class="lock">🔒</span>' : ''}
+        <img src="${roomTabIcon(id) ?? spriteUrl(ROOM_ICONS[id])}" alt="">${locked ? '<span class="lock">🔒</span>' : ''}
       </button>`;
     })
     .join('');

@@ -410,8 +410,21 @@ export class BattleScene {
     a.anim = anim;
     a.sprite.textures = frames;
     a.sprite.loop = !once;
-    a.sprite.animationSpeed = anim === 'attack' ? 0.25 : anim === 'walk' ? 0.15 : 0.08;
-    if (once) a.sprite.onComplete = () => this.setAnim(a, back);
+    a.sprite.animationSpeed =
+      anim === 'attack'
+        ? 0.25
+        : anim === 'walk'
+          ? 0.15
+          : anim === 'death'
+            ? 0.14
+            : anim === 'hit'
+              ? 0.2
+              : 0.08;
+    // Fallen spielt einmal und bleibt auf dem letzten Bild liegen.
+    if (anim === 'death') {
+      a.sprite.loop = false;
+      delete a.sprite.onComplete;
+    } else if (once) a.sprite.onComplete = () => this.setAnim(a, back);
     else delete a.sprite.onComplete;
     if (this.options.reducedMotion()) a.sprite.gotoAndStop(0);
     else a.sprite.gotoAndPlay(0);
@@ -443,7 +456,7 @@ export class BattleScene {
       const cd = state.battle?.cooldowns[unit.id] ?? 0;
       if (view.anim) {
         // Neue Grafik: Angriff abspielen, sobald die Abklingzeit neu startet (= gerade geschlagen).
-        if (cd > view.lastCd + 0.05) this.setAnim(view.anim, 'attack', true);
+        if (cd > view.lastCd + 0.05 && view.anim.anim !== 'death') this.setAnim(view.anim, 'attack', true);
         view.lastCd = cd;
         const melee = CLASSES[unit.classId].range <= MELEE_RANGE;
         const pos = melee ? this.meleePosHd(meleeI++) : this.rangedPosHd(rangedI++);
@@ -452,17 +465,23 @@ export class BattleScene {
         const x = field ? field.prevX + (field.x - field.prevX) * alpha : pos.x;
         const down = !!field?.down;
         const moving = !!field && !down && Math.abs(field.x - field.prevX) > 1e-3;
-        if (moving && view.anim.anim !== 'attack') this.setAnim(view.anim, 'walk');
+        // Echte Fallen-Animation vorhanden? Sonst wird die Figur unten einfach umgekippt.
+        const realDeath = (this.atlas?.anim(unit.classId, 'death')?.length ?? 0) > 1;
+        if (down) {
+          if (realDeath && view.anim.anim !== 'death') this.setAnim(view.anim, 'death');
+        } else if (view.anim.anim === 'death') this.setAnim(view.anim, 'idle');
+        else if (moving && view.anim.anim !== 'attack') this.setAnim(view.anim, 'walk');
         else if (!moving && view.anim.anim === 'walk') this.setAnim(view.anim, 'idle');
         // Bis echte Animationen da sind: Atmen und ein kleiner Ausfallschritt nach jedem Schlag.
         const hit = !reduced && !down && cd > attackInterval(state, unit) * 0.7;
         const lungeHd = hit ? (melee ? 3 : 2) : 0;
         const breatheHd = reduced || down ? 0 : Math.round(Math.sin(this.time * 2.2 + unit.id)) / 2;
         // Gefallen: liegt auf dem Rücken im Schnee, blass – steht in der nächsten Schlacht wieder.
-        view.sprite.rotation = down ? -Math.PI / 2 : 0;
-        view.sprite.alpha = down ? 0.7 : 1;
-        view.sprite.tint = down ? 0x8a94a8 : 0xffffff;
-        view.sprite.position.set(Math.round((x + lungeHd) * 2) / 2, pos.y + breatheHd - (down ? 6 : 0));
+        const tipOver = down && !realDeath;
+        view.sprite.rotation = tipOver ? -Math.PI / 2 : 0;
+        view.sprite.alpha = down ? 0.8 : 1;
+        view.sprite.tint = down ? 0x9aa4b8 : 0xffffff;
+        view.sprite.position.set(Math.round((x + lungeHd) * 2) / 2, pos.y + breatheHd - (tipOver ? 6 : 0));
         this.drawHpBar(view, field, x, pos.y - view.sprite.height - 2);
         return;
       }

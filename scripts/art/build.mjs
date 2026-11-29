@@ -3,8 +3,8 @@
  * die schlanken Spieldateien in `src/assets/`. Deterministisch: gleiche Quellen → gleiche Dateien.
  *
  *   src/assets/sprites/figures-hd.png/.json  Figuren-Atlas (PixiJS-Format wie figures.json).
- *        Es gibt bisher nur Standbilder: jede Animation (idle/walk/attack/hit) zeigt dasselbe Bild,
- *        die Bewegung macht der Code (battle-scene.ts). Echte Animationen ersetzen später nur den Atlas.
+ *        Standbilder aus art/figures, echte Bewegungen (walk/attack/hit/death) aus art/anim/<figur>/;
+ *        fehlt eine Bewegung, zeigt sie das Standbild.
  *   src/assets/battle/   Kulisse in Schlachtfeld-Auflösung (640×360 = Logik 320×180 ×2), Mauer.
  *   src/assets/scenes/   Burgtor und Panorama für die Übergänge (960×540).
  *   src/assets/iso-hd/   Gebäude (3 Stufen), Boden-Rauten und Gelände für den Bauplatz.
@@ -46,28 +46,51 @@ export function boxScale(src, w, h) {
 }
 
 // ---------- Figuren-Atlas ----------
+// Standbild je Figur aus art/figures/. Liegen unter art/anim/<figur>/<bewegung>.png echte Bildstreifen
+// (SpriteCook, quadratische Einzelbilder nebeneinander), kommen deren Bilder in den Atlas; sonst zeigt
+// die Bewegung das Standbild. Jedes Einzelbild wird so verschoben, dass die Füße (unterste Pixel der
+// ganzen Bewegung) auf der Unterkante liegen – der Renderer verankert Figuren unten mittig.
 const FIGS = fs.readdirSync(A('figures')).filter((f) => f.endsWith('.png')).map((f) => f.slice(0, -4)).sort();
-const ANIMS = ['idle', 'walk', 'attack', 'hit'];
+const ANIMS = ['idle', 'walk', 'attack', 'hit', 'death'];
 {
-  const imgs = FIGS.map((id) => ({ id, img: read(A(`figures/${id}.png`)) }));
+  const cells = []; // { name, img }
+  const animations = {};
+  for (const id of FIGS) {
+    cells.push({ name: `${id}_still`, img: read(A(`figures/${id}.png`)) });
+    for (const anim of ANIMS) {
+      const file = A(`anim/${id}/${anim}.png`);
+      if (!fs.existsSync(file)) { animations[`${id}_${anim}`] = [`${id}_still`]; continue; }
+      const strip = read(file);
+      const size = strip.height, n = Math.floor(strip.width / size);
+      let bottom = 0;
+      for (let y = 0; y < size; y++) for (let x = 0; x < strip.width; x++) if (strip.data[(y * strip.width + x) * 4 + 3] > 100) bottom = Math.max(bottom, y);
+      const shift = size - 1 - bottom;
+      const names = [];
+      for (let i = 0; i < n; i++) {
+        const img = new PNG({ width: size, height: size });
+        for (let y = 0; y + shift < size; y++) strip.data.copy(img.data, ((y + shift) * size) * 4, (y * strip.width + i * size) * 4, (y * strip.width + i * size + size) * 4);
+        const name = `${id}_${anim}_${i}`;
+        cells.push({ name, img });
+        names.push(name);
+      }
+      animations[`${id}_${anim}`] = names;
+    }
+  }
   // Einfaches Regal-Packen: Reihen bis 1024 px Breite, 1 px Abstand gegen Ausbluten.
   const W = 1024; let x = 0, y = 0, rowH = 0; const rects = {};
-  for (const { id, img } of imgs) {
+  for (const { name, img } of cells) {
     if (x + img.width > W) { x = 0; y += rowH + 1; rowH = 0; }
-    rects[id] = { x, y, w: img.width, h: img.height };
+    rects[name] = { x, y, w: img.width, h: img.height };
     x += img.width + 1; rowH = Math.max(rowH, img.height);
   }
   const sheet = new PNG({ width: W, height: y + rowH });
-  for (const { id, img } of imgs) PNG.bitblt(img, sheet, 0, 0, img.width, img.height, rects[id].x, rects[id].y);
+  for (const { name, img } of cells) PNG.bitblt(img, sheet, 0, 0, img.width, img.height, rects[name].x, rects[name].y);
   write(OUT('sprites/figures-hd.png'), sheet);
-  const frames = {}, animations = {};
-  for (const id of FIGS) {
-    const r = rects[id];
-    const frame = { frame: { x: r.x, y: r.y, w: r.w, h: r.h }, sourceSize: { w: r.w, h: r.h }, spriteSourceSize: { x: 0, y: 0, w: r.w, h: r.h } };
-    for (const anim of ANIMS) { frames[`${id}_${anim}_0`] = frame; animations[`${id}_${anim}`] = [`${id}_${anim}_0`]; }
-  }
+  const frames = {};
+  for (const [name, r] of Object.entries(rects)) frames[name] = { frame: { x: r.x, y: r.y, w: r.w, h: r.h }, sourceSize: { w: r.w, h: r.h }, spriteSourceSize: { x: 0, y: 0, w: r.w, h: r.h } };
   fs.writeFileSync(OUT('sprites/figures-hd.json'), JSON.stringify({ frames, animations, meta: { image: 'figures-hd.png', size: { w: W, h: y + rowH }, scale: 1 } }));
-  console.log(`figures-hd: ${FIGS.length} Figuren`);
+  const animated = FIGS.filter((id) => fs.existsSync(A(`anim/${id}`)));
+  console.log(`figures-hd: ${FIGS.length} Figuren, animiert: ${animated.join(', ') || 'keine'}`);
 }
 
 // ---------- Schlachtfeld ----------

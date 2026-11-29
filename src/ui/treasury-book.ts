@@ -21,7 +21,7 @@ import { classMedal } from './arena';
 import { esc, num, pct, tip } from './dom';
 import { completionHtml } from './finale-panel';
 import { relicText } from './reactor-panel';
-import { uiIcon } from './ui-icons';
+import { uiIcon, figureUrl } from './ui-icons';
 import { ACHIEVEMENTS } from '../data/achievements';
 
 export type Chapter = 'beasts' | 'companions' | 'relics' | 'completion' | 'achievements';
@@ -69,6 +69,9 @@ export function bookView(state: GameState, ui: BookUi): { chapter: Chapter | nul
 }
 
 function enemyPic(id: EnemyId, known: boolean): string {
+  const hd = figureUrl(id);
+  if (hd)
+    return `<span class="book-pic ${known ? '' : 'unknown'}"><img class="book-fig" src="${hd}" alt=""></span>`;
   const f = atlas.frames[`${id}_idle_0`]?.frame;
   const cls = `book-pic ${known ? '' : 'unknown'}`;
   if (!f) return `<span class="${cls}"><img src="${spriteUrl(ENEMY_SPRITES[id])}" alt=""></span>`;

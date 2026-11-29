@@ -83,6 +83,34 @@ fs.copyFileSync(A('village/back.png'), OUT('scenes/village.png'));
 fs.copyFileSync(A('ui/narrator.png'), OUT('ui-hd/narrator.png'));
 console.log('Schlachtfeld, Übergänge, Dorf');
 
+// ---------- Figuren als Einzelbilder und Porträts ----------
+// Für die Oberfläche (Bestiarium, Zeitmaschine, Medaillons): jede abgenommene Figur einzeln, dazu ein
+// quadratischer Kopfausschnitt. Der Kopf wird gefunden als Mitte der Pixel im oberen Drittel der Figur.
+{
+  const dir = OUT('figures');
+  fs.mkdirSync(dir, { recursive: true });
+  for (const f of fs.readdirSync(A('figures')).filter((f) => f.endsWith('.png'))) {
+    const img = read(A(`figures/${f}`));
+    fs.copyFileSync(A(`figures/${f}`), path.join(dir, f));
+    const op = (x, y) => img.data[(y * img.width + x) * 4 + 3] > 100;
+    let x0 = img.width, y0 = img.height, x1 = 0, y1 = 0;
+    for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) if (op(x, y)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    const h = y1 - y0 + 1;
+    let sum = 0, n = 0;
+    for (let y = Math.round(y0 + h * 0.15); y < y0 + h * 0.35; y++) for (let x = x0; x <= x1; x++) if (op(x, y)) { sum += x; n++; }
+    const size = Math.max(20, Math.round(h * 0.5));
+    const cx = Math.round(sum / Math.max(1, n));
+    const out = new PNG({ width: size, height: size });
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const sx = cx - Math.floor(size / 2) + x, sy = y0 - 1 + y;
+      if (sx < 0 || sy < 0 || sx >= img.width || sy >= img.height) continue;
+      img.data.copy(out.data, (y * size + x) * 4, (sy * img.width + sx) * 4, (sy * img.width + sx) * 4 + 4);
+    }
+    write(path.join(dir, `portrait-${f}`), out);
+  }
+  console.log('Figuren-Einzelbilder und Porträts');
+}
+
 // ---------- Bauplatz ----------
 {
   const dir = OUT('iso-hd');
@@ -180,6 +208,9 @@ console.log('Schlachtfeld, Übergänge, Dorf');
     'sign-room': ['large_hanging_dark_sign', 0.5],
     'banner-blue': ['blue_long_banner', 0.5],
     'banner-red': ['red_long_banner', 0.5],
+    // Rahmen für Porträt-Medaillons (normal / ausgewählt)
+    'frame-medal': ['snowy_frame', 0.35],
+    'frame-medal-gold': ['gold_wood_frame', 0.35],
   };
   for (const [name, [src, f]] of Object.entries(KIT)) {
     const img = read(A(`ui/kit/${src}.png`));

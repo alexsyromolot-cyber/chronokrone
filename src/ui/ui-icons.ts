@@ -35,3 +35,17 @@ export function roomTabIcon(room: string): string | null {
 export function narratorUrl(): string {
   return byNew.get('narrator') ?? spriteUrl(NARRATOR_SPRITE);
 }
+
+/** Abgenommene Figuren als Einzelbilder (64 px) und Kopf-Porträts, gebaut von `npm run art`. */
+const figFiles = import.meta.glob<string>('../assets/figures/*.png', { eager: true, import: 'default' });
+const byFig = toMap(figFiles);
+
+/** Ganze Figur (Klasse oder Alien), null = noch keine neue Grafik. */
+export function figureUrl(id: string): string | null {
+  return byFig.get(id) ?? null;
+}
+
+/** Kopf-Porträt einer Figur, null = noch keine neue Grafik. */
+export function portraitUrl(id: string): string | null {
+  return byFig.get(`portrait-${id}`) ?? null;
+}

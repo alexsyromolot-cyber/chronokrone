@@ -365,3 +365,26 @@ export const UNIT_FORMULAS = {
 
 /** Startaufstellung: drei Bauern mit Mistgabeln. */
 export const START_UNITS: ClassId[] = ['peasant', 'peasant', 'peasant'];
+
+/**
+ * Nahkampf vor der Mauer (Wunsch von Alex, 29.11.2026): Fernkämpfer bleiben auf dem Wehrgang,
+ * Nahkämpfer stehen vor dem Tor, laufen Aliens entgegen und halten sie fest.
+ *
+ *   Lebenspunkte eines Nahkämpfers = (hpBase + hpPerEnd × Ausdauer) × (1 + Mauer-LP-Boni)
+ *   Ein Alien, das festgehalten wird, läuft nicht weiter und trifft statt der Mauer den Nahkämpfer
+ *   mit seinem Mauerschaden × alienDpsFactor (die Wut zählt mit).
+ *   Jeder Nahkämpfer hält höchstens holdPerUnit Aliens gleichzeitig; weitere laufen an ihm vorbei.
+ *   Bei 0 LP fällt er – nur für diese Verteidigung, in der nächsten Schlacht steht er wieder da.
+ */
+export const MELEE_FIELD = {
+  hpBase: 20,
+  hpPerEnd: 4,
+  /** Laufgeschwindigkeit in Pixeln pro Sekunde. */
+  speed: 45,
+  /** So weit (Pixel vor der Mauerkante) laufen Nahkämpfer höchstens hinaus. */
+  leash: 70,
+  /** Ab diesem Abstand (Pixel) zum Alien wird gekämpft und das Alien festgehalten. */
+  contact: 10,
+  holdPerUnit: 2,
+  alienDpsFactor: 1,
+} as const;

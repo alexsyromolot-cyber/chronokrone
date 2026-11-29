@@ -14,6 +14,7 @@ import { currentSeason } from '../systems/events';
 import { Atlas, type AnimName } from './atlas';
 import { BATTLE, ENEMIES } from '../data/enemies';
 import { CLASSES, MELEE_RANGE } from '../data/units';
+import { fieldOf } from '../systems/melee';
 import { t } from '../i18n';
 import { epochDef, type EpochPalette } from '../data/epochs';
 import { DRONE } from '../data/events';
@@ -56,7 +57,10 @@ export interface BattleSceneOptions {
 }
 
 export class BattleScene {
-  private readonly defenders = new Map<number, { sprite: Sprite; anim: Animated | null; lastCd: number }>();
+  private readonly defenders = new Map<
+    number,
+    { sprite: Sprite; anim: Animated | null; lastCd: number; hpBar?: Graphics }
+  >();
   private readonly enemies = new Map<
     number,
     {
@@ -413,12 +417,13 @@ export class BattleScene {
     else a.sprite.gotoAndPlay(0);
   }
 
-  private syncDefenders(state: GameState): void {
+  private syncDefenders(state: GameState, alpha: number): void {
     const team = troops(state);
     const alive = new Set(team.map((u) => u.id));
     for (const [id, view] of this.defenders) {
       if (!alive.has(id)) {
         view.sprite.destroy();
+        view.hpBar?.destroy();
         this.defenders.delete(id);
       }
     }
@@ -442,12 +447,23 @@ export class BattleScene {
         view.lastCd = cd;
         const melee = CLASSES[unit.classId].range <= MELEE_RANGE;
         const pos = melee ? this.meleePosHd(meleeI++) : this.rangedPosHd(rangedI++);
-        // Bis echte Animationen da sind: Atmen und ein Ausfallschritt nach jedem Schlag –
-        // Nahkämpfer springen dabei ein Stück auf die Aliens zu.
-        const hit = !reduced && cd > attackInterval(state, unit) * 0.7;
-        const lungeHd = hit ? (melee ? 8 : 2) : 0;
-        const breatheHd = reduced ? 0 : Math.round(Math.sin(this.time * 2.2 + unit.id)) / 2;
-        view.sprite.position.set(pos.x + lungeHd, pos.y + breatheHd);
+        // Nahkämpfer: x kommt aus der Logik (systems/melee.ts), zwischen zwei Ticks interpoliert.
+        const field = melee && state.battle ? fieldOf(state.battle, unit.id) : null;
+        const x = field ? field.prevX + (field.x - field.prevX) * alpha : pos.x;
+        const down = !!field?.down;
+        const moving = !!field && !down && Math.abs(field.x - field.prevX) > 1e-3;
+        if (moving && view.anim.anim !== 'attack') this.setAnim(view.anim, 'walk');
+        else if (!moving && view.anim.anim === 'walk') this.setAnim(view.anim, 'idle');
+        // Bis echte Animationen da sind: Atmen und ein kleiner Ausfallschritt nach jedem Schlag.
+        const hit = !reduced && !down && cd > attackInterval(state, unit) * 0.7;
+        const lungeHd = hit ? (melee ? 3 : 2) : 0;
+        const breatheHd = reduced || down ? 0 : Math.round(Math.sin(this.time * 2.2 + unit.id)) / 2;
+        // Gefallen: liegt auf dem Rücken im Schnee, blass – steht in der nächsten Schlacht wieder.
+        view.sprite.rotation = down ? -Math.PI / 2 : 0;
+        view.sprite.alpha = down ? 0.7 : 1;
+        view.sprite.tint = down ? 0x8a94a8 : 0xffffff;
+        view.sprite.position.set(Math.round((x + lungeHd) * 2) / 2, pos.y + breatheHd - (down ? 6 : 0));
+        this.drawHpBar(view, field, x, pos.y - view.sprite.height - 2);
         return;
       }
       const pos = this.defenderPos(i, view.sprite.height);
@@ -456,6 +472,33 @@ export class BattleScene {
       const breathe = reduced ? 0 : Math.round(Math.sin(this.time * 2.5 + unit.id) * 0.6);
       view.sprite.position.set(pos.x + lunge, pos.y + breathe);
     });
+  }
+
+  /** Kleiner Lebensbalken über verletzten Nahkämpfern (ausgeblendet bei voller Gesundheit und Gefallenen). */
+  private drawHpBar(
+    view: { hpBar?: Graphics },
+    field: { hp: number; maxHp: number; down: boolean } | null,
+    x: number,
+    y: number,
+  ): void {
+    const show = !!field && !field.down && field.hp < field.maxHp;
+    if (!show) {
+      if (view.hpBar) view.hpBar.visible = false;
+      return;
+    }
+    if (!view.hpBar) {
+      view.hpBar = new Graphics();
+      this.defenderLayer.addChild(view.hpBar);
+    }
+    const w = 14;
+    const share = Math.max(0, field.hp / field.maxHp);
+    view.hpBar.visible = true;
+    view.hpBar
+      .clear()
+      .rect(Math.round(x - w / 2) - 0.5, Math.round(y) - 0.5, w + 1, 2.5)
+      .fill('#1a0f08')
+      .rect(Math.round(x - w / 2), Math.round(y), w * share, 1.5)
+      .fill(share > 0.35 ? '#7bd15a' : '#e0563a');
   }
 
   private syncDrone(state: GameState): void {
@@ -489,7 +532,8 @@ export class BattleScene {
   /** Neue Grafik: Fußpunkt des k-ten Nahkämpfers – unten vor dem Tor, in Reihen zu dritt. */
   private meleePosHd(k: number): { x: number; y: number } {
     const row = Math.floor(k / 3);
-    return { x: BATTLE.wallX + 8 + (k % 3) * 15 - (row % 2) * 7, y: GROUND_Y - row * 4 };
+    // Leicht in der Tiefe gestaffelt, damit Nahkämpfer im Gedränge nicht deckungsgleich stehen.
+    return { x: BATTLE.wallX + 8 + (k % 3) * 15 - (row % 2) * 7, y: GROUND_Y - row * 4 + (k % 3) - 1 };
   }
 
   /** Platz der i-ten Truppe: die ersten vier auf dem Wehrgang, der Rest dahinter in Reihen. */
@@ -647,6 +691,12 @@ export class BattleScene {
             'gold',
           );
           break;
+        case 'unitDown': {
+          // Ein Nahkämpfer fällt: kleine Schneewolke an seinem Platz.
+          const f = state.battle ? fieldOf(state.battle, fx.unitId) : null;
+          if (f) this.effects.burst(f.x, GROUND_Y - 4, '#dfe7f2', reduced ? 3 : 10);
+          break;
+        }
         case 'crit':
           this.effects.text(fx.x + 6, this.enemyY(fx.lane, 10) - 14, t('fx.crit'), 'click');
           // Kurzes Wackeln bei Krit (aus bei „Bewegung reduzieren“, siehe update).
@@ -673,7 +723,7 @@ export class BattleScene {
   update(state: GameState, alpha: number, dtSeconds: number): void {
     this.time += dtSeconds;
     this.applyEpoch(state.epoch);
-    this.syncDefenders(state);
+    this.syncDefenders(state, alpha);
     this.syncEnemies(state, alpha);
     this.syncDrone(state);
     this.consumeFx(state);

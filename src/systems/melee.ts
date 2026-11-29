@@ -44,6 +44,8 @@ export function tickMelee(state: GameState, b: BattleState, dt: number): void {
   const field = (b.field ??= {});
   const melee = troops(state).filter(isMelee);
   for (const e of b.enemies) delete e.heldBy;
+  // Schon vergebene Ziele: Nahkämpfer verteilen sich auf verschiedene Aliens, solange es genug gibt.
+  const taken = new Set<number>();
 
   melee.forEach((unit, k) => {
     const post = meleePost(k);
@@ -52,17 +54,24 @@ export function tickMelee(state: GameState, b: BattleState, dt: number): void {
     f.prevX = f.x;
     if (f.down) return;
 
-    // Ziel: das bisherige, solange es lebt und in Reichweite der Leine ist; sonst das vorderste Alien.
+    // Ziel: das bisherige, solange es lebt und in Reichweite der Leine ist; sonst das vorderste
+    // Alien, das noch niemand angeht – und erst wenn alle vergeben sind, das vorderste überhaupt.
     const reachable = (e: Enemy) => e.hp > 0 && e.x <= B.wallX + M.leash + M.contact;
-    let target = b.enemies.find((e) => e.id === f.target && reachable(e));
+    let target = b.enemies.find((e) => e.id === f.target && reachable(e) && !taken.has(e.id));
+    if (!target) {
+      for (const e of b.enemies)
+        if (reachable(e) && !taken.has(e.id) && (!target || e.x < target.x)) target = e;
+    }
     if (!target) {
       for (const e of b.enemies) if (reachable(e) && (!target || e.x < target.x)) target = e;
     }
     f.target = target?.id ?? null;
+    if (target) taken.add(target.id);
 
-    // Laufen: kurz vor das Ziel, nie weiter als die Leine und nie hinter die Mauerkante.
+    // Laufen: kurz vor das Ziel (je nach Platz in der Reihe etwas versetzt, damit niemand genau
+    // übereinander steht), nie weiter als die Leine und nie hinter die Mauerkante.
     const goal = target
-      ? Math.min(B.wallX + M.leash, Math.max(B.wallX + 2, target.x - M.contact * 0.6))
+      ? Math.max(B.wallX + 2, Math.min(B.wallX + M.leash, target.x - M.contact * 0.4) - (k % 3) * 6)
       : post;
     const step = M.speed * dt;
     f.x = Math.abs(goal - f.x) <= step ? goal : f.x + Math.sign(goal - f.x) * step;

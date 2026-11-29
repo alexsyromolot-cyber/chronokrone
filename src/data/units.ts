@@ -377,12 +377,12 @@ export const START_UNITS: ClassId[] = ['peasant', 'peasant', 'peasant'];
  *   Bei 0 LP fällt er – nur für diese Verteidigung, in der nächsten Schlacht steht er wieder da.
  */
 export const MELEE_FIELD = {
-  hpBase: 20,
-  hpPerEnd: 4,
+  hpBase: 12,
+  hpPerEnd: 3,
   /** Laufgeschwindigkeit in Pixeln pro Sekunde. */
   speed: 45,
   /** So weit (Pixel vor der Mauerkante) laufen Nahkämpfer höchstens hinaus. */
-  leash: 70,
+  leash: 60,
   /** Ab diesem Abstand (Pixel) zum Alien wird gekämpft und das Alien festgehalten. */
   contact: 10,
   holdPerUnit: 2,

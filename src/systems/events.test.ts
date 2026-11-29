@@ -88,14 +88,14 @@ describe('Ereignisse', () => {
 
   it('kommen von selbst, sobald die Burg steht', () => {
     const s = castle();
-    // Manche Ereignisse passen nicht immer (z. B. Händler ohne zwei Rohstoffe) – dann kommt das
-    // nächste beim folgenden Termin. Darum mehrere Termine abwarten statt an einer Zufallsfolge zu hängen.
+    // Manche Ereignisse wirken sofort ohne Fenster oder passen gerade nicht – dann kommt das nächste
+    // beim folgenden Termin. Darum mehrere Termine abwarten statt an einer Zufallsfolge zu hängen.
     for (let i = 0; i < 20 && !s.events.active; i++) {
       s.events.timer = 1;
       tickEvents(s, 2);
     }
     expect(s.events.active).not.toBeNull();
-    expect(s.stats.eventsSeen).toBe(1);
+    expect(s.stats.eventsSeen).toBeGreaterThanOrEqual(1);
   });
 });
 

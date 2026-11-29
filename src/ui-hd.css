@@ -475,3 +475,30 @@ body[data-epoch='1'] .narrator-figure img,
 body[data-epoch='1'] .room-intro-figure img {
   image-rendering: pixelated;
 }
+
+/* Rohstoffleiste mittig über der Reiterleiste (beide auf die Bildschirmmitte ausgerichtet).
+   Sie liegt außerhalb des Flusses, deshalb hält min-height die Kopfleiste hoch genug. */
+body[data-epoch='1'] .topbar {
+  position: relative;
+  min-height: 62px;
+  align-items: flex-start;
+}
+
+body[data-epoch='1'] .resources {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  translate: -50% 0;
+  width: max-content;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+/* Epochenband und Knöpfe auf die Mitte der Rohstoffleiste ausrichten. */
+body[data-epoch='1'] .topbar > .realm {
+  margin-top: 13px;
+}
+
+body[data-epoch='1'] .topbar > .top-actions {
+  margin-top: 4px;
+}

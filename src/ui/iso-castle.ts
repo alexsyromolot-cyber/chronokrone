@@ -76,7 +76,7 @@ export function isoBuildingStyle(id: BuildingId, level: number): string {
 }
 
 /** Was ein Gebäude pro Sekunde liefert – als kleine Zahl über dem Dach. */
-function prodLabel(state: GameState, tile: Tile): string {
+export function prodLabel(state: GameState, tile: Tile): string {
   const p = tileProduction(state, tile);
   if (p) {
     const icon = uiIcon(`res-${p.resource}`);
@@ -222,14 +222,18 @@ export function isoThumb(id: BuildingId): string {
   return `<span class="iso-cat-img" style="${bg(isoBuildingsUrl, BLD, f)}"></span>`;
 }
 
-export function catalogHtml(state: GameState, ui: IsoUi): string {
+export function catalogHtml(state: GameState, ui: IsoUi, thumb?: (id: BuildingId) => string): string {
   const ids = (Object.keys(BUILDINGS) as BuildingId[]).filter((id) => buildingAvailable(state, id) === null);
   if (ids.length === 0) return '';
   const items = ids
     .map((id) => {
       const f = BLD.frames[`${id}_0`] ? `${id}_0` : 'generic_0';
+      // Neue Grafik (Epoche 1) liefert ihr eigenes Vorschaubild.
+      const img = thumb
+        ? thumb(id)
+        : `<span class="iso-cat-img" style="${bg(isoBuildingsUrl, BLD, f)}"></span>`;
       return `<button class="iso-cat ${ui.build === id ? 'active' : ''}" data-build-pick="${id}" ${tip(`${tk(`building.${id}`)}\n${tk(`building.${id}.desc`)}`)} aria-label="${esc(tk(`building.${id}`))}">
-        <span class="iso-cat-img" style="${bg(isoBuildingsUrl, BLD, f)}"></span></button>`;
+        ${img}</button>`;
     })
     .join('');
   const numbers = `<button class="sign iso-numbers ${ui.numbers ? 'on' : ''}" data-iso-numbers ${tip(t('iso.numbersTip'))}>${esc(t('iso.numbers'))}</button>`;

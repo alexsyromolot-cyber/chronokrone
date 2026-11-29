@@ -83,7 +83,50 @@ console.log('Schlachtfeld und Übergänge');
 {
   const dir = OUT('iso-hd');
   fs.mkdirSync(dir, { recursive: true });
-  for (const f of fs.readdirSync(A('buildings')).filter((f) => f.endsWith('.png'))) fs.copyFileSync(A(`buildings/${f}`), path.join(dir, f));
+  // Gebäude „einblenden“ (Designbibel): Schneewehen an der Unterkante ins Bild backen, dazu je ein
+  // Sockelbild mit Schatten und Trittfläche. anchors.json sagt dem Spiel, wo die Grundfläche liegt,
+  // damit jedes Gebäude optisch mittig auf seiner Raute steht.
+  const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const smooth = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy); const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1); return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy; };
+  const SNOW = { 2: [244, 248, 250], 1: [222, 235, 243], 0: [189, 208, 215] };
+  const DIRT = { 1: [121, 87, 64], 2: [146, 116, 91] };
+  const anchors = {};
+  for (const f of fs.readdirSync(A('buildings')).filter((f) => f.endsWith('.png'))) {
+    const name = f.slice(0, -4);
+    const img = read(A(`buildings/${f}`));
+    const W = img.width, H = img.height, alpha = (x, y) => img.data[(y * W + x) * 4 + 3] > 128;
+    let bx0 = W, bx1 = 0, by = 0;
+    for (let y = Math.floor(H * 0.6); y < H; y++) for (let x = 0; x < W; x++) if (alpha(x, y)) { bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); by = Math.max(by, y); }
+    let fsum = 0, fn = 0;
+    for (let y = by - 2; y <= by; y++) for (let x = 0; x < W; x++) if (alpha(x, y)) { fsum += x; fn++; }
+    const ax = Math.round(0.5 * (fn ? fsum / fn : (bx0 + bx1) / 2) + 0.5 * ((bx0 + bx1) / 2));
+    // Schneewehen: unterste Wandreihe je Spalte 1–3 px überdecken
+    for (let x = 0; x < W; x++) {
+      let yb = -1;
+      for (let y = H - 1; y >= 0; y--) if (alpha(x, y)) { yb = y; break; }
+      if (yb < H * 0.6) continue;
+      const h = 1 + Math.floor(hash(x, 7) * 3 * (0.5 + 0.5 * Math.sin(x * 0.35)));
+      for (let k = 0; k < h; k++) img.data.set([...(k === h - 1 ? SNOW[2] : k === 0 ? SNOW[0] : SNOW[1]), 255], ((yb - k) * W + x) * 4);
+    }
+    write(path.join(dir, f), img);
+    // Sockel: Schatten (halbtransparent, nach rechts unten) + Trittfläche (gerasterter Rand)
+    const rx = (bx1 - bx0 + 1) * 0.44, ry = rx / 2, bw = Math.ceil(rx * 2.8), bh = Math.ceil(ry * 3.2);
+    const base = new PNG({ width: bw, height: bh });
+    const cx = bw / 2 - rx * 0.2, cy = bh / 2 - ry * 0.3, sxc = cx + rx * 0.35, syc = cy + ry * 0.45;
+    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
+      const o = (y * bw + x) * 4;
+      const es = ((x - sxc) / (rx * 1.2)) ** 2 + ((y - syc) / (ry * 1.2)) ** 2 + (hash(x >> 1, y) - 0.5) * 0.12;
+      if (es <= 1) base.data.set([12, 18, 38, es > 0.7 ? 70 : 105], o);
+      const e = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 + (smooth(x / 5, y / 2.5) - 0.5) * 0.45;
+      if (e > 1 || (e > 0.72 && (x + y) % 2)) continue;
+      const n = smooth(x / 4 + 31, y / 2 + 17);
+      base.data.set([...(n > 0.78 ? DIRT[1] : n > 0.66 ? DIRT[2] : n < 0.28 ? SNOW[1] : SNOW[0]), 255], o);
+    }
+    write(path.join(dir, `${name}-base.png`), base);
+    // Fußpunkt im Bild (ax|by) und Mitte der Trittfläche im Sockelbild (Pixel)
+    anchors[name] = { w: W, h: H, ax, ay: by, base: { w: bw, h: bh, cx: Math.round(cx), cy: Math.round(cy + ry * 0.55) } };
+  }
+  fs.writeFileSync(path.join(dir, 'anchors.json'), JSON.stringify(anchors));
   // Boden-Rauten (Preset-Look per Code) und Gelände – Skripte in scripts/art/
   const node = (...args) => execFileSync('node', args, { cwd: root, env: { ...process.env, STYLE: 'preset' } });
   for (const s of [1, 2, 3]) node('scripts/art/make-tile.mjs', path.join(dir, `tile-${s}.png`), String(s), '224', '16');

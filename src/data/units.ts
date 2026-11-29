@@ -60,7 +60,9 @@ export interface ClassDef {
   color: string;
 }
 
-const MELEE = 26;
+/** Reichweite der Nahkämpfer (Pixel vor der Mauer). Exportiert, damit die Darstellung Nah- und Fernkämpfer trennen kann. */
+export const MELEE_RANGE = 26;
+const MELEE = MELEE_RANGE;
 
 export const CLASSES: Record<ClassId, ClassDef> = {
   peasant: {

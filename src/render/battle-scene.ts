@@ -13,6 +13,7 @@ import { daylight } from '../systems/daynight';
 import { currentSeason } from '../systems/events';
 import { Atlas, type AnimName } from './atlas';
 import { BATTLE, ENEMIES } from '../data/enemies';
+import { CLASSES, MELEE_RANGE } from '../data/units';
 import { t } from '../i18n';
 import { epochDef, type EpochPalette } from '../data/epochs';
 import { DRONE } from '../data/events';
@@ -38,11 +39,12 @@ const WALL_LEFT = 40;
 const WALL_TOP = 100;
 const LANE_STEP = 7;
 /**
- * Neue Mauer (src/assets/battle/wall.png, 110×135 → ½ = 55×67,5 Logik-Pixel): rechte Kante an
- * BATTLE.wallX (dort halten die Aliens), unten auf dem Feld. Gemessen im Bild: Wehrgang bei y = 52,
- * Mauerteil ab x = 48, Fackeln am Torturm bei (8|110) und (38|110).
+ * Neue Mauer (src/assets/battle/wall.png, 166×200 → ½ = 83×100 Logik-Pixel): rechte Kante an
+ * BATTLE.wallX (dort halten die Aliens), unten auf dem Feld. Gemessen im Bild (Logik-Pixel ab
+ * links oben): Wehrgang des Mauerteils bei y = 34 zwischen x = 25 und 81, Fackeln bei (31|71) und (68|71).
+ * Fernkämpfer stehen auf dem Wehrgang, Nahkämpfer unten vor dem Tor.
  */
-const HDW = { x: BATTLE.wallX - 55, y: GROUND_Y - 67, walkY: 26, walkX: 24 } as const;
+const HDW = { x: BATTLE.wallX - 83, y: GROUND_Y - 100, walkY: 34, walkX: 29, walkStep: 14 } as const;
 
 export interface BattleSceneOptions {
   onEnemyClick: (enemyId: number) => void;
@@ -194,9 +196,9 @@ export class BattleScene {
     }
     // Warmer Lichtschein der Fackeln am Torturm auf dem Schnee.
     const lightPool = new Graphics()
-      .ellipse(HDW.x + 14, GROUND_Y + 1, 30, 6)
+      .ellipse(HDW.x + 50, GROUND_Y + 1, 30, 6)
       .fill({ color: '#f2b33d', alpha: 0.08 })
-      .ellipse(HDW.x + 14, GROUND_Y + 1, 16, 3)
+      .ellipse(HDW.x + 50, GROUND_Y + 1, 16, 3)
       .fill({ color: '#f2b33d', alpha: 0.08 });
     lightPool.blendMode = 'add';
     this.ambience = new Ambience();
@@ -287,8 +289,8 @@ export class BattleScene {
       wall.addChild(castle);
       // Flackernder Schein über den gemalten Fackeln am Torturm.
       for (const [x, y] of [
-        [4, 55],
-        [19, 55],
+        [31, 71],
+        [68, 71],
       ] as const) {
         const glow = new Graphics()
           .circle(HDW.x + x, HDW.y + y, 7)
@@ -421,6 +423,9 @@ export class BattleScene {
       }
     }
     const reduced = this.options.reducedMotion();
+    // Getrennt durchzählen: Fernkämpfer auf den Wehrgang, Nahkämpfer vor das Tor.
+    let rangedI = 0;
+    let meleeI = 0;
     team.forEach((unit, i) => {
       let view = this.defenders.get(unit.id);
       if (!view) {
@@ -435,9 +440,12 @@ export class BattleScene {
         // Neue Grafik: Angriff abspielen, sobald die Abklingzeit neu startet (= gerade geschlagen).
         if (cd > view.lastCd + 0.05) this.setAnim(view.anim, 'attack', true);
         view.lastCd = cd;
-        const pos = this.defenderPosHd(i);
-        // Bis echte Animationen da sind: Atmen und ein kurzer Ausfallschritt nach jedem Schlag.
-        const lungeHd = !reduced && cd > attackInterval(state, unit) * 0.8 ? 2 : 0;
+        const melee = CLASSES[unit.classId].range <= MELEE_RANGE;
+        const pos = melee ? this.meleePosHd(meleeI++) : this.rangedPosHd(rangedI++);
+        // Bis echte Animationen da sind: Atmen und ein Ausfallschritt nach jedem Schlag –
+        // Nahkämpfer springen dabei ein Stück auf die Aliens zu.
+        const hit = !reduced && cd > attackInterval(state, unit) * 0.7;
+        const lungeHd = hit ? (melee ? 8 : 2) : 0;
         const breatheHd = reduced ? 0 : Math.round(Math.sin(this.time * 2.2 + unit.id)) / 2;
         view.sprite.position.set(pos.x + lungeHd, pos.y + breatheHd);
         return;
@@ -472,14 +480,16 @@ export class BattleScene {
     );
   }
 
-  /**
-   * Neue Grafik: Fußpunkt (unten mittig) der i-ten Truppe. Die ersten vier stehen auf dem Wehrgang
-   * (etwas überlappend, wie eine Reihe Verteidiger), der Rest am Fuß des Torturms.
-   */
-  private defenderPosHd(i: number): { x: number; y: number } {
-    if (i < 4) return { x: HDW.x + HDW.walkX + 3 + i * 9, y: HDW.y + HDW.walkY };
-    const j = i - 4;
-    return { x: HDW.x + 6 + (j % 4) * 7, y: GROUND_Y - Math.floor(j / 4) * 4 };
+  /** Neue Grafik: Fußpunkt (unten mittig) des k-ten Fernkämpfers – vier auf dem Wehrgang, dahinter eine zweite Reihe. */
+  private rangedPosHd(k: number): { x: number; y: number } {
+    const row = Math.floor(k / 4);
+    return { x: HDW.x + HDW.walkX + (k % 4) * HDW.walkStep + row * 7, y: HDW.y + HDW.walkY - row * 3 };
+  }
+
+  /** Neue Grafik: Fußpunkt des k-ten Nahkämpfers – unten vor dem Tor, in Reihen zu dritt. */
+  private meleePosHd(k: number): { x: number; y: number } {
+    const row = Math.floor(k / 3);
+    return { x: BATTLE.wallX + 8 + (k % 3) * 15 - (row % 2) * 7, y: GROUND_Y - row * 4 };
   }
 
   /** Platz der i-ten Truppe: die ersten vier auf dem Wehrgang, der Rest dahinter in Reihen. */

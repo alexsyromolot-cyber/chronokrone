@@ -1280,7 +1280,7 @@ export const en: Messages = {
   'countdown.cancel': 'Cancel',
   'narrator.open': "Open the narrator's chronicle",
   'narrator.close': 'Close',
-  'troops.title': 'Troops on the wall',
+  'troops.title': 'Defenders',
   'troops.none': 'No troops on the wall.',
   'hud.loot': 'Loot: {gold} gold',
   'hud.lootTip': 'Gold this battle has brought in so far (kills and wave bonus).',

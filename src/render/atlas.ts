@@ -22,7 +22,7 @@ interface AtlasJson {
   animations: Record<string, string[]>;
 }
 
-async function loadTexture(url: string): Promise<Texture> {
+export async function loadTexture(url: string): Promise<Texture> {
   const img = new Image();
   img.src = url;
   await img.decode();

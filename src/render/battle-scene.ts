@@ -22,6 +22,7 @@ import type { FxEvent, GameState } from '../systems/state';
 import { attackInterval, troops } from '../systems/units';
 import { Effects } from './effects';
 import { Projectiles } from './projectiles';
+import { FxSprites } from './fx-sprites';
 import { spriteTexture } from './pixel';
 import { ENEMY_SPRITES, UNIT_SPRITES } from './sprites';
 import { RENDER_H, RENDER_SCALE, RENDER_W, VIEW_H, VIEW_W } from './view';
@@ -84,6 +85,8 @@ export class BattleScene {
   private readonly torches: Graphics[] = [];
   private readonly effects: Effects;
   private readonly projectiles: Projectiles;
+  /** Gezeichnete Effekte (lädt im Hintergrund nach; bis dahin nur Code-Effekte). */
+  private fx: FxSprites | null = null;
   /** Die Alien-Drohne (Minispiel): fliegt oben über den Himmel. */
   private drone: Sprite | null = null;
   private time = 0;
@@ -129,7 +132,10 @@ export class BattleScene {
     );
     if (this.ambience) this.overlay.addChild(this.ambience.overlay);
     this.effects = new Effects(particleLayer, fxLayer);
-    this.projectiles = new Projectiles(particleLayer, this.effects);
+    this.projectiles = new Projectiles(particleLayer, this.effects, (kind, x, y) => {
+      if (kind === 'bolt' && !this.options.reducedMotion()) this.fx?.play('magic', x, y, { scale: 0.8 });
+    });
+    void FxSprites.create(particleLayer).then((fx) => (this.fx = fx));
     app.canvas.addEventListener('pointerdown', (e) => this.handlePointer(e));
     new ResizeObserver(() => this.resize()).observe(this.sizer);
     this.resize();
@@ -464,7 +470,17 @@ export class BattleScene {
       const cd = state.battle?.cooldowns[unit.id] ?? 0;
       if (view.anim) {
         // Neue Grafik: Angriff abspielen, sobald die Abklingzeit neu startet (= gerade geschlagen).
-        if (cd > view.lastCd + 0.05 && view.anim.anim !== 'death') this.setAnim(view.anim, 'attack', true);
+        if (cd > view.lastCd + 0.05 && view.anim.anim !== 'death') {
+          this.setAnim(view.anim, 'attack', true);
+          // Nahkämpfer: Hieb-Sichel vor der Waffe (Ritter größer als der Bauer mit der Gabel).
+          if (CLASSES[unit.classId].range <= MELEE_RANGE && !reduced) {
+            const sp = view.sprite;
+            this.fx?.play('slash', sp.x + 12, sp.y - sp.height * 0.45, {
+              scale: unit.classId === 'knight' ? 0.8 : 0.55,
+              speed: 0.45,
+            });
+          }
+        }
         view.lastCd = cd;
         const melee = CLASSES[unit.classId].range <= MELEE_RANGE;
         const pos = melee ? this.meleePosHd(meleeI++) : this.rangedPosHd(rangedI++);
@@ -719,6 +735,12 @@ export class BattleScene {
         }
         case 'hit': {
           const v = fx.id !== undefined ? this.enemies.get(fx.id) : undefined;
+          if (v && !reduced) {
+            const hx = v.sprite.x - v.sprite.width * 0.15;
+            const hy = v.sprite.y - v.sprite.height * 0.45;
+            this.effects.ring(hx, hy, '#ffffff', 0.5, 3, 0.12, true);
+            this.effects.spark(hx, hy, fx.byClick ? '#fff3a8' : '#ffe2b8', fx.byClick ? 6 : 3);
+          }
           this.effects.number(
             v ? v.sprite.x : fx.x + 6,
             v ? v.sprite.y - v.sprite.height * 0.8 : this.enemyY(fx.lane, 10) - 4,
@@ -729,17 +751,25 @@ export class BattleScene {
         }
         case 'kill':
           this.effects.burst(
-            fx.x + 6,
+            fx.x + 19,
             this.enemyY(fx.lane, 10) + 4,
             ENEMIES[fx.enemy].color,
-            reduced ? 4 : 12,
+            reduced ? 4 : 16,
           );
+          // Stoßwelle in der Farbe des Aliens und ein Schleimspritzer (große Aliens größer).
+          if (!reduced) {
+            this.effects.ring(fx.x + 19, this.enemyY(fx.lane, 10) + 2, ENEMIES[fx.enemy].color, 2, 12, 0.3);
+            const big = ENEMIES[fx.enemy].elite ? 1.3 : 0.8;
+            this.fx?.play('slime', fx.x + 19, this.enemyY(fx.lane, 10) - 2, { scale: big, speed: 0.3 });
+          }
           this.effects.loot(fx.x + 6, this.enemyY(fx.lane, 10) - 12, fx.gold, fx.scrap);
           // Münzen fliegen in die Währungsleiste: Beute sieht man ankommen.
           if (!reduced) this.effects.flyCoin(fx.x + 6, this.enemyY(fx.lane, 10), this.app.canvas);
           break;
         case 'wallHit':
           this.shake = Math.max(this.shake, 2);
+          // Steinstaub rieselt vorn von der Mauer.
+          if (!reduced) this.effects.dust(BATTLE.wallX + 2, GROUND_Y - 4 - Math.random() * 40, 3, '#aab1bd');
           break;
         case 'milestone':
           this.shake = Math.max(this.shake, 6);
@@ -774,11 +804,18 @@ export class BattleScene {
         case 'unitDown': {
           // Ein Nahkämpfer fällt: kleine Schneewolke an seinem Platz.
           const f = state.battle ? fieldOf(state.battle, fx.unitId) : null;
-          if (f) this.effects.burst(f.x, GROUND_Y - 4, '#dfe7f2', reduced ? 3 : 10);
+          if (f) this.effects.dust(f.x, GROUND_Y - 2, reduced ? 3 : 10, '#dfe7f2');
           break;
         }
         case 'crit':
-          this.effects.text(fx.x + 6, this.enemyY(fx.lane, 10) - 14, t('fx.crit'), 'click');
+          this.effects.text(fx.x + 19, this.enemyY(fx.lane, 10) - 18, t('fx.crit'), 'crit');
+          if (!reduced) {
+            const cy = this.enemyY(fx.lane, 10) - 4;
+            this.effects.ring(fx.x + 19, cy, '#ffd54a', 2, 16, 0.35);
+            this.effects.ring(fx.x + 19, cy, '#fff2b0', 1, 7, 0.18, true);
+            this.effects.spark(fx.x + 19, cy, '#ffd54a', 10);
+            this.fx?.play('crit', fx.x + 19, cy, { scale: 0.8, speed: 0.4 });
+          }
           // Kurzes Wackeln bei Krit (aus bei „Bewegung reduzieren“, siehe update).
           this.shake = Math.max(this.shake, 1.5);
           break;

@@ -65,6 +65,8 @@ export class Projectiles {
   constructor(
     layer: Container,
     private readonly effects: Effects,
+    /** Zusätzlicher gezeichneter Effekt beim Einschlag (Zauberexplosion), falls vorhanden. */
+    private readonly onImpact?: (kind: 'arrow' | 'bolt', x: number, y: number) => void,
   ) {
     for (let i = 0; i < POOL; i++) {
       const g = new Graphics();
@@ -112,13 +114,24 @@ export class Projectiles {
       if (s.t >= FLIGHT) {
         s.active = false;
         s.g.visible = false;
-        // Einschlag: ein paar Splitter bzw. Funken.
-        this.effects.burst(s.x1, s.y1, s.kind === 'arrow' ? '#d9c8a8' : s.color, reduced ? 2 : 5);
+        this.onImpact?.(s.kind, s.x1, s.y1);
+        // Einschlag: Pfeil sprüht Funken zurück, Zauber platzt mit Lichtblitz und Stoßwelle.
+        if (s.kind === 'arrow') this.effects.spark(s.x1, s.y1, '#ffe9b0', reduced ? 2 : 5, Math.PI, 1.6);
+        else {
+          this.effects.ring(s.x1, s.y1, s.color, 1, reduced ? 6 : 10, 0.25);
+          if (!reduced) {
+            this.effects.ring(s.x1, s.y1, '#ffffff', 1, 5, 0.15, true);
+            this.effects.spark(s.x1, s.y1, s.color, 9);
+          }
+        }
         continue;
       }
       this.place(s);
       // Zauber zieht eine kurze Funkenspur.
-      if (s.kind === 'bolt' && !reduced && Math.random() < 0.6) this.effects.burst(s.g.x, s.g.y, s.color, 1);
+      if (s.kind === 'bolt' && !reduced) this.effects.spark(s.g.x, s.g.y, s.color, 1, Math.PI, 1.2);
+      // Pfeil zieht eine feine helle Spur.
+      if (s.kind === 'arrow' && !reduced && Math.random() < 0.5)
+        this.effects.spark(s.g.x, s.g.y, '#f6e7c6', 1, Math.atan2(s.vy0, 1) + Math.PI, 0.4);
     }
   }
 

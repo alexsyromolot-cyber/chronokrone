@@ -112,6 +112,10 @@ fs.copyFileSync(A('village/back.png'), OUT('scenes/village.png'));
 fs.copyFileSync(A('ui/narrator.png'), OUT('ui-hd/narrator.png'));
 console.log('Schlachtfeld, Übergänge, Dorf');
 
+// Kampfeffekte (SpriteCook, Gruppen-Trick): je ein Bildstreifen aus quadratischen Einzelbildern.
+fs.mkdirSync(OUT('fx'), { recursive: true });
+for (const n of ['magic', 'slash', 'slime', 'crit']) fs.copyFileSync(A(`fx/${n}.png`), OUT(`fx/${n}.png`));
+
 // ---------- Figuren als Einzelbilder und Porträts ----------
 // Für die Oberfläche (Bestiarium, Zeitmaschine, Medaillons): jede abgenommene Figur einzeln, dazu ein
 // quadratischer Kopfausschnitt. Der Kopf wird gefunden als Mitte der Pixel im oberen Drittel der Figur.

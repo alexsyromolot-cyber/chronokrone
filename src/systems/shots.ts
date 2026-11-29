@@ -18,8 +18,9 @@ export function fireShot(
   dmg: number,
   splash: number,
   splashShare: number,
+  crit = false,
 ): void {
-  (b.shots ??= []).push({ targetId: target.id, dmg, splash, splashShare, t: B.shotFlight });
+  (b.shots ??= []).push({ targetId: target.id, dmg, splash, splashShare, t: B.shotFlight, crit });
 }
 
 /** Schaden, der gerade auf dieses Alien zufliegt. */
@@ -40,6 +41,7 @@ export function tickShots(state: GameState, b: BattleState, dt: number, damage: 
     // Nachbarn vor dem Haupttreffer auswählen, damit ein sterbendes Ziel die Liste nicht verändert.
     const splashed =
       s.splash > 0 ? b.enemies.filter((e) => e !== target && Math.abs(e.x - target.x) <= s.splash) : [];
+    if (s.crit) state.fx.push({ kind: 'crit', x: target.x, lane: target.lane });
     damage(state, target, s.dmg);
     for (const e of splashed) damage(state, e, s.dmg * s.splashShare);
     if (!state.battle) return;

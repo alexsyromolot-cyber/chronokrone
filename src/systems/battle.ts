@@ -436,7 +436,8 @@ export function tickBattle(state: GameState, dt: number): void {
       // Kritischer Treffer: doppelter Schaden.
       const crit = chance(state.rng, critChance(state, unit));
       const dmg = unitDamage(state, unit) * (crit ? 2 : 1);
-      if (crit) state.fx.push({ kind: 'crit', x: target.x, lane: target.lane });
+      // Krit-Effekt: im Nahkampf sofort, bei Pfeil und Zauber beim Einschlag (systems/shots.ts).
+      if (crit && !ranged) state.fx.push({ kind: 'crit', x: target.x, lane: target.lane });
       if (ranged) {
         state.fx.push({
           kind: 'shot',
@@ -451,7 +452,7 @@ export function tickBattle(state: GameState, dt: number): void {
       const splashShare = SPLASH_FACTOR * (1 + skillBonus(state, unit.classId, 'splashMult'));
       if (ranged) {
         // Pfeil bzw. Zauber fliegt los; Schaden und Flächenschaden zählen beim Einschlag.
-        fireShot(b, target, dmg, def.splash, splashShare);
+        fireShot(b, target, dmg, def.splash, splashShare, crit);
       } else {
         // Flächenschaden: Nachbarn des Ziels bekommen einen Teil ab (vor dem Haupttreffer
         // ausgewählt, damit ein sterbendes Ziel die Liste nicht verändert).

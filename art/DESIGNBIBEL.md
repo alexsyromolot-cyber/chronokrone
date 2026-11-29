@@ -238,3 +238,4 @@ Es sind dieselben Gebäude, die mit jeder Epoche „mitwachsen“. Die Grundform
   - Aliens laufen und greifen an der Mauer oder im Griff eines Nahkämpfers an. Treffer zeigt ein rötlicher Blitz.
   - Besiegte Aliens spielen ihre Fall-Animation, bleiben kurz liegen und blenden dann aus.
   - Gefallene Nahkämpfer bleiben bis zum Ende der Schlacht liegen.
+- **Kampfeffekte (30.11.2026, 22 Credits):** Ein 2×2-Bild mit Zauberexplosion, Schwerthieb, Alien-Schleim und Krit-Stern (Preset-Modell, 2 Credits) wurde gemeinsam animiert (20 Credits). Das letzte Bild mit grauen Resten ist entfernt, Quellen in `art/fx/`. Dazu kommen Code-Effekte (`render/effects.ts`): leuchtende Funken, Staub, Stoßwellen und Lichtblitze. Schadenszahlen springen in der Kopfschrift auf, Krits sind groß, golden und leicht schräg.

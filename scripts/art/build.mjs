@@ -175,6 +175,10 @@ console.log('Schlachtfeld, Übergänge, Dorf');
     'meter-fill': ['green_meter_fill_small', 0.5],
     hourglass: ['hourglass_icon', 0.5],
     lock: ['lock_icon', 0.4],
+    // Übergänge: Raumschild und Banner am Ergebnisfenster
+    'sign-room': ['large_hanging_dark_sign', 0.5],
+    'banner-blue': ['blue_long_banner', 0.5],
+    'banner-red': ['red_long_banner', 0.5],
   };
   for (const [name, [src, f]] of Object.entries(KIT)) {
     const img = read(A(`ui/kit/${src}.png`));

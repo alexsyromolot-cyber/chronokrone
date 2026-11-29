@@ -758,11 +758,16 @@ async function start(): Promise<void> {
     // Neues Ereignis? Kurzer Hinweiston.
     if (state.events.active && state.events.active !== lastEvent) sfx('event');
     lastEvent = state.events.active;
-    // Szene folgt der Logik: bei Phasenwechsel Tor zu, tauschen, Tor auf.
-    shell.sync(phase(state), reducedMotion(), () => {
-      holdRenderUntil = 0;
-      renderPanels();
-    });
+    // Szene folgt der Logik: bei Phasenwechsel Tor zu, tauschen, Tor auf (Epoche 1: mit Kamerafahrt).
+    shell.sync(
+      phase(state),
+      reducedMotion(),
+      () => {
+        holdRenderUntil = 0;
+        renderPanels();
+      },
+      state.epoch === 1,
+    );
     // Das Schlachtfeld nur zeichnen, wenn man es sieht (im Dorf läuft ohnehin keine Schlacht).
     if (shell.phase === 'battle') scene.update(state, loop.alpha, dt);
     if (state.settings.musicVolume > 0) updateMusic(state.epoch);

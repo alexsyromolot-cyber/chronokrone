@@ -502,3 +502,203 @@ body[data-epoch='1'] .topbar > .realm {
 body[data-epoch='1'] .topbar > .top-actions {
   margin-top: 4px;
 }
+
+/* ========== Übergänge Epoche 1 (ui/transitions.ts) ========== */
+/* Panorama für die Kamerafahrt: Bildhöhe = Bildschirmhöhe, Breite ergibt sich. */
+.pano {
+  position: fixed;
+  inset: 0;
+  z-index: 58;
+  display: none;
+  overflow: hidden;
+  background: #0a0d14;
+  pointer-events: auto;
+}
+
+.pano img {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: auto;
+  transform-origin: 0 50%;
+  image-rendering: pixelated;
+}
+
+/* Burgtor: das Torbild mittig geteilt, jede Hälfte ist ein Flügel. */
+.gate-hd {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: none;
+  pointer-events: auto;
+}
+
+.gate-hd .wing {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: var(--gate) no-repeat;
+  background-size: 200% 100%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 30px #000);
+}
+
+.gate-hd .wing.l {
+  left: 0;
+  background-position: 0 0;
+}
+
+.gate-hd .wing.r {
+  right: 0;
+  background-position: 100% 0;
+}
+
+.gate-hd .gate-label {
+  position: absolute;
+  left: 50%;
+  top: 78%;
+  transform: translate(-50%, -50%);
+  font: 400 48px var(--font-head, Georgia);
+  color: #ffcf6a;
+  text-shadow:
+    0 4px 0 #000,
+    0 0 18px #000;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.gate-hd .dust {
+  position: absolute;
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  background: #d8d2c4;
+  border-radius: 2px;
+  opacity: 0;
+}
+
+/* Ergebnisfenster: springt auf, zwei Banner rollen links und rechts ab. */
+.result-modal .res-banner {
+  display: none;
+}
+
+body[data-epoch='1'] .result-modal {
+  overflow: visible;
+}
+
+body[data-epoch='1'] .result-modal .res-banner {
+  display: block;
+  position: absolute;
+  top: -14px;
+  width: 52px;
+  height: 90px;
+  background: center top / contain no-repeat;
+  transform-origin: 50% 0;
+  pointer-events: none;
+  animation: banner-roll 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) 0.3s both;
+}
+
+body[data-epoch='1'] .result-modal .res-banner.l {
+  left: 22px;
+  background-image: url('./assets/ui-hd/banner-blue.png');
+}
+
+body[data-epoch='1'] .result-modal .res-banner.r {
+  right: 22px;
+  background-image: url('./assets/ui-hd/banner-red.png');
+}
+
+body[data-epoch='1'] .result-modal {
+  animation: result-pop 0.45s ease-out both;
+}
+
+@keyframes result-pop {
+  from {
+    transform: scale(0.6) rotate(-4deg);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.04) rotate(1deg);
+    opacity: 1;
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes banner-roll {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* Raumschild: schwingt beim Reiterwechsel an Ketten herein, pendelt aus und zieht wieder hoch. */
+.room-sign {
+  display: none;
+}
+
+body[data-epoch='1'] .room-sign {
+  position: absolute;
+  left: 50%;
+  top: 64px;
+  z-index: 15;
+  width: 280px;
+  aspect-ratio: 279 / 149;
+  margin-left: -140px;
+  padding-top: 62px;
+  display: block;
+  text-align: center;
+  background: url('./assets/ui-hd/sign-room.png') center / contain no-repeat;
+  image-rendering: pixelated;
+  font: 400 32px var(--font-head, Georgia);
+  color: #ffcf6a;
+  text-shadow: 0 3px 0 #000;
+  transform-origin: 50% 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+body[data-epoch='1'] .room-sign.swing {
+  animation: room-sign 2.2s ease-out both;
+}
+
+@keyframes room-sign {
+  0% {
+    transform: translateY(-160px);
+    opacity: 1;
+  }
+  20% {
+    transform: translateY(0) rotate(7deg);
+  }
+  29% {
+    transform: rotate(-4deg);
+  }
+  37% {
+    transform: rotate(2deg);
+  }
+  45%,
+  80% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-160px);
+    opacity: 0;
+  }
+}
+
+body.reduced-motion :is(.result-modal, .result-modal .res-banner) {
+  animation: none;
+}
+
+body.reduced-motion .room-sign.swing {
+  animation: room-sign-fade 1.6s ease both;
+}
+
+@keyframes room-sign-fade {
+  15%,
+  75% {
+    opacity: 1;
+  }
+}

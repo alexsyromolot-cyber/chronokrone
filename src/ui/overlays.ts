@@ -34,6 +34,7 @@ export function resultHtml(state: GameState): string {
       `<div class="result-note big">${esc(t('result.part', { name: tk(`enemy.${r.part}`) }))}</div>`,
     );
   return `<div class="modal result-modal ${won ? 'won' : 'lost'}" role="dialog" aria-modal="true">
+    <i class="res-banner l"></i><i class="res-banner r"></i>
     <div class="result-head">${esc(t(head, { siege: r.siege + 1 }))}</div>
     <h2>${esc(t(title))}</h2>
     <p class="hint">${esc(t('result.summary', { wave: r.wave, total: BATTLE.wavesPerBattle, time: mmss(r.seconds), kills: r.kills }))}</p>

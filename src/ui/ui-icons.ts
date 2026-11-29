@@ -1,14 +1,29 @@
 /**
- * Pixel-Icons der Oberfläche aus `npm run sprites` (src/assets/ui/*.png).
+ * Pixel-Icons der Oberfläche. Zuerst die neuen aus dem UI-Kit bzw. den Icon-Blättern (SpriteCook,
+ * `npm run art` → src/assets/ui-hd/), sonst die alten aus `npm run sprites` (src/assets/ui/).
  * Vite sammelt alle Dateien beim Build ein; im Code genügt der Name, z. B. 'res-gold'.
  */
-const files = import.meta.glob<string>('../assets/ui/*.png', { eager: true, import: 'default' });
+const oldFiles = import.meta.glob<string>('../assets/ui/*.png', { eager: true, import: 'default' });
+const newFiles = import.meta.glob<string>('../assets/ui-hd/*.png', { eager: true, import: 'default' });
 
-const byName = new Map(
-  Object.entries(files).map(([path, url]) => [path.replace(/^.*\/(.+)\.png$/, '$1'), url]),
-);
+const toMap = (files: Record<string, string>) =>
+  new Map(Object.entries(files).map(([path, url]) => [path.replace(/^.*\/(.+)\.png$/, '$1'), url]));
+const byOld = toMap(oldFiles);
+const byNew = toMap(newFiles);
+
+/** Alte Namen, deren neues Gegenstück anders heißt (Knöpfe der Kopfleiste). */
+const ALIAS: Record<string, string> = {
+  'btn-save': 'kit-save',
+  'btn-settings': 'kit-settings',
+  'btn-fullscreen': 'kit-fullscreen',
+};
 
 /** URL eines Icons oder null, wenn es (noch) keins gibt – dann zeigt der Aufrufer einen Ersatz. */
 export function uiIcon(name: string): string | null {
-  return byName.get(name) ?? null;
+  return byNew.get(ALIAS[name] ?? name) ?? byOld.get(name) ?? null;
+}
+
+/** Neues Reiter-Icon eines Raums (null = alte Code-Grafik verwenden). */
+export function roomTabIcon(room: string): string | null {
+  return byNew.get(`tab-${room}`) ?? null;
 }

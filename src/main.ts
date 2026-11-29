@@ -10,6 +10,7 @@ import './iso.css';
 import './drill.css';
 import './book.css';
 import './polish.css';
+import './ui-hd.css';
 import { FixedStepLoop } from './core/loop';
 import { installDebugPanel } from './dev/debug-panel';
 import { getLocale, setLocale, t, tk } from './i18n';

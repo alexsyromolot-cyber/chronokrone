@@ -135,3 +135,57 @@ console.log('Schlachtfeld und Übergänge');
   node('scripts/art/make-terrain.mjs', 'bach', path.join(dir, 'tile-3.png'), path.join(dir, 'terrain-bach.png'), '1');
   console.log('Bauplatz: Gebäude, Rauten, Gelände');
 }
+
+// ---------- Oberfläche ----------
+// Rahmen, Bänder und Knöpfe aus dem UI-Kit auf die Hälfte verkleinert (die Bögen sind 2K groß);
+// Icons auf 64 px. Der Code findet sie über den Namen (src/ui/ui-icons.ts, src/ui-hd.css).
+{
+  const dir = OUT('ui-hd');
+  fs.mkdirSync(dir, { recursive: true });
+  const KIT = {
+    // Name im Spiel: [Kit-Teil, Faktor]
+    'panel-wood': ['wooden_menu_panel', 0.5],
+    'panel-dark': ['snowy_dark_panel', 0.5],
+    'panel-parch': ['snowy_parchment_panel', 0.5],
+    'note-parch': ['small_parchment_frame', 0.5],
+    'header-wood': ['snowy_wood_header', 0.5],
+    'strip-dark': ['snowy_dark_strip', 0.5],
+    'frame-wide': ['wide_wood_frame', 0.5],
+    'chip-dark': ['dark_strip_panel', 0.5],
+    'btn-wood': ['wood_button_brown', 0.5],
+    'btn-gold': ['wood_button_gold', 0.5],
+    'btn-gray': ['wood_button_gray', 0.5],
+    'sign-wall': ['hanging_wood_sign', 0.5],
+    seal: ['red_seal_medallion', 0.4],
+    'kit-settings': ['settings_button', 0.5],
+    'kit-save': ['save_button', 0.5],
+    'kit-fullscreen': ['expand_button', 0.5],
+    'kit-menu': ['menu_button', 0.5],
+    'tab-bau': ['tools_icon', 0.5],
+    'tab-uebung': ['target_icon', 0.5],
+    'tab-bibliothek': ['book_icon', 0.5],
+    'tab-werkstatt': ['gear_icon', 0.5],
+    'tab-markt': ['balance_icon', 0.5],
+    'tab-schatzkammer': ['chest_icon', 0.5],
+    'tab-thronsaal': ['crown_icon', 0.5],
+    'meter-track': ['green_meter_track', 0.5],
+    'meter-fill': ['green_meter_fill_small', 0.5],
+    hourglass: ['hourglass_icon', 0.5],
+    lock: ['lock_icon', 0.4],
+  };
+  for (const [name, [src, f]] of Object.entries(KIT)) {
+    const img = read(A(`ui/kit/${src}.png`));
+    write(path.join(dir, `${name}.png`), boxScale(img, Math.round(img.width * f), Math.round(img.height * f)));
+  }
+  // Icons (gleiche Namen wie die alten in src/assets/ui) und Ressourcen aus dem Kit
+  const ICON = 64;
+  const icon = (srcFile, name) => {
+    const img = read(srcFile);
+    const s = ICON / Math.max(img.width, img.height);
+    write(path.join(dir, `${name}.png`), boxScale(img, Math.max(1, Math.round(img.width * s)), Math.max(1, Math.round(img.height * s))));
+  };
+  for (const f of fs.readdirSync(A('ui/icons')).filter((f) => f.endsWith('.png'))) icon(A(`ui/icons/${f}`), f.slice(0, -4));
+  const RES = { 'res-gold': 'gold_coin_icon', 'res-wood': 'wood_icon', 'res-stone': 'stone_icon', 'res-iron': 'iron_bar_icon', 'res-scrap': 'gear_scrap_icon' };
+  for (const [name, src] of Object.entries(RES)) icon(A(`ui/kit/${src}.png`), name);
+  console.log('Oberfläche: Kit-Teile und Icons');
+}

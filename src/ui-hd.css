@@ -192,18 +192,18 @@ body[data-epoch='1'] :is(.narrator .bubble, .toast-card, .room-intro-scroll, .bo
   text-shadow: none;
 }
 
-body[data-epoch='1'] .overlay .modal {
+body[data-epoch='1'] :is(.overlay, .modal-backdrop) .modal {
   border-image: url('./assets/ui-hd/panel-parch.png') 32 fill / 26px / 0 stretch;
   color: #2a1a0e;
   text-shadow: none;
 }
 
 /* Siegel als eigenes Bild in Originalform oben auf Fenstern */
-body[data-epoch='1'] .overlay .modal {
+body[data-epoch='1'] :is(.overlay, .modal-backdrop) .modal {
   position: relative;
 }
 
-body[data-epoch='1'] .overlay .modal::before {
+body[data-epoch='1'] :is(.overlay, .modal-backdrop) .modal::before {
   content: '';
   position: absolute;
   left: 50%;
@@ -215,7 +215,7 @@ body[data-epoch='1'] .overlay .modal::before {
   pointer-events: none;
 }
 
-body[data-epoch='1'] .overlay .modal :is(h2, .result-head) {
+body[data-epoch='1'] :is(.overlay, .modal-backdrop) .modal :is(h2, .result-head) {
   color: #7a2a1a;
 }
 
@@ -701,4 +701,70 @@ body.reduced-motion .room-sign.swing {
   75% {
     opacity: 1;
   }
+}
+
+/* ---------- Allgemeine Fenster (Rückblick, Zeitsprung, Bestätigungen) auf Pergament ---------- */
+body[data-epoch='1'] .modal-backdrop .modal {
+  background: none;
+  min-width: 380px;
+  padding: 44px 34px 22px;
+  font-size: 1.05em;
+}
+
+body[data-epoch='1'] .modal-backdrop .modal h2 {
+  font-family: var(--font-head);
+  font-weight: 400;
+  font-size: 1.7em;
+  text-align: center;
+  margin: 0 0 10px;
+}
+
+body[data-epoch='1'] .modal-backdrop .modal p {
+  margin: 0 0 8px;
+}
+
+/* Tabellen und Nebentexte: dunkle Tinte statt heller Schrift auf dem Pergament. */
+body[data-epoch='1'] :is(.overlay, .modal-backdrop) .modal :is(.hint, .stats-table th) {
+  color: #5a4128;
+}
+
+body[data-epoch='1'] :is(.overlay, .modal-backdrop) .modal .stats-table td {
+  color: #7a2a1a;
+}
+
+body[data-epoch='1'] .modal-backdrop .recap-table {
+  width: 100%;
+  margin: 10px 0 4px;
+  border-top: 1px solid rgba(90, 65, 40, 0.35);
+}
+
+body[data-epoch='1'] .modal-backdrop .recap-table :is(th, td) {
+  padding: 3px 0;
+  border-bottom: 1px dashed rgba(90, 65, 40, 0.3);
+}
+
+body[data-epoch='1'] .modal-backdrop .modal-buttons {
+  justify-content: center;
+}
+
+/* Einstellungen: dunkles Holzbrett wie die Raum-Panels, Überschriften in der Kopfschrift. */
+body[data-epoch='1'] .settings {
+  top: 66px;
+  background: none;
+  border: 18px solid transparent;
+  border-image: url('./assets/ui-hd/panel-dark.png') 32 fill / 18px / 0 stretch;
+  padding: 6px 10px;
+}
+
+body[data-epoch='1'] .settings :is(h2, h3) {
+  font-family: var(--font-head);
+  font-weight: 400;
+  font-size: 1.35em;
+  color: #ffdc8a;
+}
+
+body[data-epoch='1'] .settings select {
+  background: #2a1a0e;
+  color: #f1dfb8;
+  border: 1px solid #a4793e;
 }

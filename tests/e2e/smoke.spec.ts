@@ -24,7 +24,8 @@ async function toVillage(page: Page): Promise<void> {
   await game(page, '(g.state.events.timer = 1e9)');
   await game(page, 'g.loop.fastForward(120)');
   await game(page, `g.run({ type: 'dismissResult' })`);
-  await expect(page.locator('#village')).toBeVisible();
+  // Mit Burgtor und Kamerafahrt dauert der Wechsel ins Dorf einige Sekunden.
+  await expect(page.locator('#village')).toBeVisible({ timeout: 10_000 });
 }
 
 async function openRoom(page: Page, room: string): Promise<void> {
@@ -65,7 +66,8 @@ test('Erste Schlacht, Ergebnis, Dorf, Bauen, Speichern und Laden', async ({ page
         const e = g.state.battle?.enemies.find((x) => x.x > 80 && x.x < 300);
         if (!e) { g.loop.fastForward(1); return false; }
         const c = document.querySelector('#stage canvas').getBoundingClientRect();
-        const x = c.left + (e.x + 7) / 320 * c.width, y = c.top + (141 - e.lane * 7) / 180 * c.height;
+        // Mitte der neuen 32-px-Figuren (Epoche 1): Fuß bei 146 - Spur·7, halbe Höhe 16.
+        const x = c.left + (e.x + 16) / 320 * c.width, y = c.top + (130 - e.lane * 7) / 180 * c.height;
         document.querySelector('#stage canvas').dispatchEvent(new PointerEvent('pointerdown', { clientX: x, clientY: y, bubbles: true }));
         return g.state.stats.clicks > before;
       })()`,
@@ -79,7 +81,8 @@ test('Erste Schlacht, Ergebnis, Dorf, Bauen, Speichern und Laden', async ({ page
   await expect(page.locator('.result-modal')).toContainText('Die Mauer ist gefallen');
   await page.screenshot({ path: 'test-results/02-ergebnis.png' });
   await page.getByRole('button', { name: 'Ins Dorf zurückkehren' }).click();
-  await expect(page.locator('#castle')).toBeVisible();
+  // Tor und Fahrt zurück dauern rund 3,5 s.
+  await expect(page.locator('#castle')).toBeVisible({ timeout: 10_000 });
   await expect(page.locator('#arena')).toBeHidden();
 
   // Holzfällerhütte auf das freie Waldfeld bauen – über die echte Oberfläche.
@@ -114,11 +117,13 @@ test('Erste Schlacht, Ergebnis, Dorf, Bauen, Speichern und Laden', async ({ page
   expect(errors).toEqual([]);
 });
 
-test('Zur Mauer: Tor-Übergang in die Arena und zurück', async ({ page }) => {
+test('Zur Mauer: Kamerafahrt und Burgtor in die Arena und zurück', async ({ page }) => {
   await toVillage(page);
   await page.locator('#start-battle').click();
-  await expect(page.locator('#gate')).toHaveClass(/closing|opening/);
-  await expect(page.locator('#arena')).toBeVisible();
+  // Epoche 1: erst die Fahrt übers Panorama, dann schlägt das Burgtor zu (ui/transitions.ts).
+  await expect(page.locator('#pano')).toBeVisible();
+  await expect(page.locator('#gate-hd')).toBeVisible({ timeout: 5_000 });
+  await expect(page.locator('#arena')).toBeVisible({ timeout: 10_000 });
   await expect(page.locator('#battle-hud')).toContainText('Beute');
   await game(page, `g.run({ type: 'retreat' })`);
   await expect(page.locator('.result-modal')).toContainText('Rückzug');

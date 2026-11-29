@@ -52,6 +52,20 @@ export interface Enemy {
   lane: number;
   hp: number;
   maxHp: number;
+  /** id des Nahkämpfers, der dieses Alien gerade festhält (systems/melee.ts). */
+  heldBy?: number;
+}
+
+/** Ein Nahkämpfer auf dem Feld vor der Mauer – nur für die Dauer einer Schlacht. */
+export interface FieldUnit {
+  x: number;
+  prevX: number;
+  hp: number;
+  maxHp: number;
+  /** Gefallen: kämpft in dieser Schlacht nicht mehr mit. */
+  down: boolean;
+  /** id des Aliens, auf das er zuläuft. */
+  target: number | null;
 }
 
 export interface BattleState {
@@ -91,6 +105,8 @@ export interface BattleState {
   xpEarned?: number;
   newEnemies?: EnemyId[];
   part?: EnemyId | null;
+  /** Nahkämpfer vor der Mauer (unit.id → Zustand), angelegt im ersten Tick. */
+  field?: Record<number, FieldUnit>;
 }
 
 export interface BattleSummary {
@@ -133,6 +149,7 @@ export type FxEvent =
   | { kind: 'drone'; gold: number }
   | { kind: 'achievement'; id: string }
   | { kind: 'crit'; x: number; lane: number }
+  | { kind: 'unitDown'; unitId: number }
   | { kind: 'finale' };
 
 export interface Stats {

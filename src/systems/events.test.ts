@@ -88,10 +88,14 @@ describe('Ereignisse', () => {
 
   it('kommen von selbst, sobald die Burg steht', () => {
     const s = castle();
-    s.events.timer = 1;
-    tickEvents(s, 2);
+    // Manche Ereignisse wirken sofort ohne Fenster oder passen gerade nicht – dann kommt das nächste
+    // beim folgenden Termin. Darum mehrere Termine abwarten statt an einer Zufallsfolge zu hängen.
+    for (let i = 0; i < 20 && !s.events.active; i++) {
+      s.events.timer = 1;
+      tickEvents(s, 2);
+    }
     expect(s.events.active).not.toBeNull();
-    expect(s.stats.eventsSeen).toBe(1);
+    expect(s.stats.eventsSeen).toBeGreaterThanOrEqual(1);
   });
 });
 

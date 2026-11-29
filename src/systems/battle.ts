@@ -35,6 +35,7 @@ import {
 import { FINALE } from '../data/enemies';
 import { addLog, type BattleState, type Enemy, type GameState } from './state';
 import { addXp, attackInterval, attributesOf, critChance, troops, unitDamage } from './units';
+import { alienHitsHolder, fieldOf, isMelee, tickMelee } from './melee';
 
 /** Wie weit vor der Mauer Nahkämpfer zuschlagen können (Pixel). */
 const MELEE_REACH = 26;
@@ -377,8 +378,12 @@ export function tickBattle(state: GameState, dt: number): void {
     ? (squad.reduce((sum, u) => sum + unitDamage(state, u), 0) / squad.length) * RELIC_NUMBERS.mirrorShare
     : 0;
   const reflected: [Enemy, number][] = [];
+  // Nahkämpfer laufen los und halten Aliens fest (systems/melee.ts).
+  tickMelee(state, b, dt);
   for (const e of b.enemies) {
     e.prevX = e.x;
+    // Festgehalten? Dann trifft es den Nahkämpfer statt weiterzulaufen oder die Mauer anzugreifen.
+    if (alienHitsHolder(state, b, e, enrage, dt)) continue;
     if (e.x > B.wallX) {
       e.x = Math.max(B.wallX, e.x - ENEMIES[e.type].speed * slow * dt);
     } else {
@@ -408,9 +413,16 @@ export function tickBattle(state: GameState, dt: number): void {
     }
     const def = CLASSES[unit.classId];
     const range = def.range + skillBonus(state, unit.classId, 'rangeAdd');
+    // Fernkämpfer schießen von der Mauerkante; Nahkämpfer schlagen dort zu, wo sie gerade stehen.
+    const field = isMelee(unit) ? fieldOf(b, unit.id) : null;
+    if (field?.down) {
+      b.cooldowns[unit.id] = 0;
+      continue;
+    }
     let target: Enemy | undefined;
     for (const e of b.enemies) {
-      if (e.x <= B.wallX + range && (!target || e.x < target.x)) target = e;
+      const inReach = field ? Math.abs(e.x - field.x) <= range : e.x <= B.wallX + range;
+      if (inReach && (!target || e.x < target.x)) target = e;
     }
     if (target) {
       // Kritischer Treffer: doppelter Schaden.

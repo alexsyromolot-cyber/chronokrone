@@ -3,6 +3,9 @@
  * `npm run art` → src/assets/ui-hd/), sonst die alten aus `npm run sprites` (src/assets/ui/).
  * Vite sammelt alle Dateien beim Build ein; im Code genügt der Name, z. B. 'res-gold'.
  */
+import { NARRATOR_SPRITE } from '../render/icons';
+import { spriteUrl } from '../render/pixel';
+
 const oldFiles = import.meta.glob<string>('../assets/ui/*.png', { eager: true, import: 'default' });
 const newFiles = import.meta.glob<string>('../assets/ui-hd/*.png', { eager: true, import: 'default' });
 
@@ -26,4 +29,9 @@ export function uiIcon(name: string): string | null {
 /** Neues Reiter-Icon eines Raums (null = alte Code-Grafik verwenden). */
 export function roomTabIcon(room: string): string | null {
   return byNew.get(`tab-${room}`) ?? null;
+}
+
+/** Bild des Erzählers: der neue Geist (SpriteCook), sonst der alte Code-Geist. */
+export function narratorUrl(): string {
+  return byNew.get('narrator') ?? spriteUrl(NARRATOR_SPRITE);
 }

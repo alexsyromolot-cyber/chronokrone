@@ -77,7 +77,10 @@ fs.copyFileSync(A('battle/wall.png'), OUT('battle/wall.png'));
 // Übergänge
 write(OUT('scenes/gate.png'), boxScale(read(A('battle/gate.png')), 960, 540));
 write(OUT('scenes/panorama.png'), boxScale(read(A('battle/panorama.png')), 960, 540));
-console.log('Schlachtfeld und Übergänge');
+// Dorf-Hintergrund und Erzähler: klein und grob gepixelt, das Spiel skaliert sie mit image-rendering: pixelated.
+fs.copyFileSync(A('village/back.png'), OUT('scenes/village.png'));
+fs.copyFileSync(A('ui/narrator.png'), OUT('ui-hd/narrator.png'));
+console.log('Schlachtfeld, Übergänge, Dorf');
 
 // ---------- Bauplatz ----------
 {

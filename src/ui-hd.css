@@ -417,3 +417,61 @@ body[data-epoch='1'] #rooms:has(> .room[data-room='bau']:not([hidden])) {
   padding-top: 4px;
   padding-bottom: 132px;
 }
+
+/* ---------- Rohstoffleiste endet mit der letzten Ressource ---------- */
+body[data-epoch='1'] .resources {
+  flex: 0 1 auto;
+}
+
+body[data-epoch='1'] .top-actions {
+  margin-left: auto;
+}
+
+/* ---------- „Zur Mauer“ hängt an Ketten unter dem Epochenband ---------- */
+@supports (anchor-name: --a) {
+  body[data-epoch='1'] .realm {
+    anchor-name: --realm;
+  }
+
+  body[data-epoch='1'] .prep .to-wall {
+    position: fixed;
+    position-anchor: --realm;
+    top: calc(anchor(bottom) - 2px);
+    left: anchor(center);
+    translate: -50% 0;
+    z-index: 21;
+  }
+}
+
+/* ---------- Dorf-Hintergrund: verschneite Lichtung im Tal (SpriteCook, 256×144, grob gepixelt) ----------
+   Liegt im Himmel-Layer hinter allem; Sterne, Schnee und Tageslicht-Tönung laufen weiter darüber. */
+body[data-epoch='1']:has(#app[data-phase='village']) #sky {
+  background: #0d1424 url('./assets/scenes/village.png') center / cover no-repeat;
+  image-rendering: pixelated;
+}
+
+/* Das grüne Meteorleuchten hinter dem Wald pulsiert langsam (nur opacity – günstig). */
+body[data-epoch='1']:has(#app[data-phase='village']) #sky::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(18% 14% at 72% 30%, rgba(120, 230, 120, 0.35), transparent 70%);
+  mix-blend-mode: screen;
+  animation: meteor-pulse 6s ease-in-out infinite;
+}
+
+@keyframes meteor-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+body.reduced-motion #sky::before {
+  animation: none;
+}
+
+/* Erzähler: neuer Geist (64 px), scharf vergrößert. */
+body[data-epoch='1'] .narrator-figure img,
+body[data-epoch='1'] .room-intro-figure img {
+  image-rendering: pixelated;
+}

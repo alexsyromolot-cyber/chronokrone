@@ -205,3 +205,9 @@ Es sind dieselben Gebäude, die mit jeder Epoche „mitwachsen“. Die Grundform
 2. **Dann alle anderen**, jeweils mit der Familien-Vorlage als Stilreferenz, wenn das Modell Referenzen kann (siehe Modellfrage).
 3. **Übersichtsbild** aller Figuren nebeneinander, damit du sie als Gruppe beurteilen kannst. Erst danach einzeln nachbessern.
 4. **Animationen erst ganz zum Schluss**, wenn alle Standbilder abgenommen sind.
+
+### Dorf-Hintergrund und Erzähler (29.11.2026)
+
+- **Dorf-Hintergrund** `art/village/back.png` (256×144, Preset-Modell, 2 Credits): verschneite Lichtung im Bergtal bei Nacht, Tannen am Rand, Mond und grüner Meteor am Horizont. Die Mitte bleibt ruhig, dort liegt der Bauplatz. Das Spiel skaliert grob gepixelt auf Bildschirmgröße; Sterne, Schnee, Tageslicht und ein pulsierendes Meteorleuchten laufen per Code darüber.
+- **Erzähler** `art/ui/narrator.png` (70×70, Preset-Modell mit Ritter und Bauer als Stilvorlage, 2 Credits): gelangweilter Geist mit schiefer Krone, Monokel und verschränkten Armen.
+- Asset-IDs in `art/village/abgenommen.json`.

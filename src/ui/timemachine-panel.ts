@@ -17,6 +17,7 @@ import {
 import { spriteUrl } from '../render/pixel';
 import { ENEMY_SPRITES } from '../render/sprites';
 import { costHtml, esc, reasonText, tip } from './dom';
+import { figureUrl } from './ui-icons';
 import { action } from './panels-top';
 import { finaleBlocker, isLastEpoch } from '../systems/finale';
 
@@ -52,7 +53,7 @@ export function timeMachineHtml(state: GameState): string {
     const have = !!state.timeParts[e.enemy];
     const name = state.bestiary[e.enemy] ? tk(`enemy.${e.enemy}`) : '???';
     return `<li class="part ${have ? 'have' : ''} ${state.bestiary[e.enemy] ? 'seen' : ''}" ${tip(t('tm.partHint', { siege: e.siege + 1, name }))}>
-      <img src="${spriteUrl(ENEMY_SPRITES[e.enemy])}" alt=""> ${check(have)}
+      <img src="${figureUrl(e.enemy) ?? spriteUrl(ENEMY_SPRITES[e.enemy])}" alt=""> ${check(have)}
     </li>`;
   }).join('');
 

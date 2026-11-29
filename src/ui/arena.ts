@@ -31,6 +31,7 @@ import type { GameState } from '../systems/state';
 import { attributesOf, troops, xpForNext } from '../systems/units';
 import { esc, num, pct, tip } from './dom';
 import { action } from './panels-top';
+import { portraitUrl, uiIcon } from './ui-icons';
 
 const HOURGLASS = [hg0, hg1, hg2, hg3, hg4];
 const frames = (figuresAtlas as { frames: Record<string, { frame: { x: number; y: number } }> }).frames;
@@ -70,6 +71,9 @@ export function classMedal(classId: ClassId): string {
 }
 
 function portrait(classId: ClassId): string {
+  // Neue Grafik: Kopfausschnitt der abgenommenen Figur (scripts/art/build.mjs).
+  const hd = portraitUrl(classId);
+  if (hd) return `<img class="portrait hd" src="${hd}" alt="">`;
   const f = frames[`${classId}_idle_0`]?.frame;
   if (!f) return `<img class="portrait" src="${spriteUrl(UNIT_SPRITES[classId])}" alt="">`;
   // Ausschnitt 12×12 um den Kopf (ab 10, 2 im 32er-Bild), dreifach vergrößert.
@@ -100,7 +104,8 @@ export function arenaHudHtml(state: GameState): string {
   const wave = Math.max(1, b.wave);
   const gears = Array.from(
     { length: BATTLE.wavesPerBattle },
-    (_, i) => `<img src="${i < wave ? gearOn : gearOff}" alt="">`,
+    (_, i) =>
+      `<img src="${i < wave ? (uiIcon('gear-on') ?? gearOn) : (uiIcon('gear-off') ?? gearOff)}" alt="">`,
   ).join('');
 
   const wallPct = Math.max(0, b.wallHp / b.wallMaxHp);
@@ -117,7 +122,9 @@ export function arenaHudHtml(state: GameState): string {
   const rage = enrageFactor(b.elapsed);
   const left = BATTLE.enrageAfter - b.elapsed;
   const glass =
-    rage > 1 ? hgAngry : HOURGLASS[Math.min(4, Math.floor((b.elapsed / BATTLE.enrageAfter) * 5))]!;
+    rage > 1
+      ? (uiIcon('hourglass-angry') ?? hgAngry)
+      : (uiIcon('hourglass') ?? HOURGLASS[Math.min(4, Math.floor((b.elapsed / BATTLE.enrageAfter) * 5))]!);
   const rageText =
     rage > 1 ? t('battle.enrage', { x: num(rage, 1) }) : t('hud.rageIn', { s: Math.ceil(left) });
   const rageTip = t('battle.enrageTip', { after: BATTLE.enrageAfter, doubling: BATTLE.enrageDoubling });
@@ -131,7 +138,7 @@ export function arenaHudHtml(state: GameState): string {
       <span>${esc(t('battle.wall', { hp: Math.ceil(b.wallHp), max: b.wallMaxHp }))}</span>
     </div>
     <div class="hud-line ${rage > 1 ? 'angry' : ''}" ${tip(rageTip)}><img class="hg" src="${glass}" alt=""><span>${esc(rageText)}</span></div>
-    <div class="hud-line loot" ${tip(t('hud.lootTip'))}><img class="pouch" src="${pouchUrl}" alt=""><span>${esc(t('hud.loot', { gold: num(b.goldEarned) }))}</span></div>
+    <div class="hud-line loot" ${tip(t('hud.lootTip'))}><img class="pouch" src="${uiIcon('res-gold') ?? pouchUrl}" alt=""><span>${esc(t('hud.loot', { gold: num(b.goldEarned) }))}</span></div>
     ${extras.join('')}
     <div class="hud-foot">
       <span class="hud-note" ${tip(t('battle.clickTip', { base: BATTLE.clickDamage, keep: keepLevel(state) }))}>${esc(

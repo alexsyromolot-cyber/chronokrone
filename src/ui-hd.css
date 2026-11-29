@@ -864,3 +864,40 @@ body[data-epoch='1'] .modal.room-intro .room-intro-scroll {
   box-shadow: none;
   padding: 10px 6px 0 0;
 }
+
+/* ---------- Porträts: Kopf der neuen Figur im verschneiten Holzrahmen ---------- */
+body[data-epoch='1'] .medal {
+  width: 46px;
+  height: 46px;
+  background: url('./assets/ui-hd/frame-medal.png') center / 100% 100% no-repeat;
+}
+
+body[data-epoch='1'] :is(.drill-class.active, .medal.active) .medal,
+body[data-epoch='1'] .drill-class.active > .medal {
+  background-image: url('./assets/ui-hd/frame-medal-gold.png');
+}
+
+.medal img.portrait.hd {
+  left: 6px;
+  top: 6px;
+  width: 34px;
+  height: 34px;
+  border-radius: 0;
+  background: #20150d;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+/* Bestiarium: ganze Figur doppelt so groß, scharf. */
+.book-pic > img.book-fig {
+  width: 128px;
+  height: 128px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* Zeitmaschinen-Teile: Elite-Aliens als neue Figuren. */
+.part img {
+  image-rendering: pixelated;
+  object-fit: contain;
+}

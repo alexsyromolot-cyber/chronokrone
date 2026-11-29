@@ -769,3 +769,8 @@
 body.reduced-motion .iso-worker.hd {
   animation: none;
 }
+
+/* Name unter dem Katalogbild – nur in der neuen Grafik sichtbar (dort sind die Karten groß). */
+.iso-cat-name {
+  display: none;
+}

@@ -203,7 +203,34 @@ export function isoGridHtmlHd(state: GameState, ui: IsoUi): string {
     ? state.tiles.find((t) => t.x === ui.selected!.x && t.y === ui.selected!.y)
     : undefined;
   const lines = sel && sel.x >= lo && sel.y >= lo ? bonusLines(state, sel, rows, lo) : '';
-  return `<div class="iso-grid hd ${ui.build ? 'building' : ''}" style="width:${width}px;height:${height}px">${parts.join('')}${lines}</div>`;
+  return `<div class="iso-grid hd ${ui.build ? 'building' : ''}" style="width:${width}px;height:${height}px;zoom:${fit}">${parts.join('')}${lines}</div>`;
+}
+
+/**
+ * Kein Scrollen (Alex' Wunsch): Das Raster wird so verkleinert, dass es ganz in den freien Platz
+ * passt (nie vergrößert – Pixelart bleibt sonst nicht scharf). Der zuletzt berechnete Faktor geht
+ * direkt ins HTML, damit ein neu gezeichnetes Raster nicht kurz in voller Größe aufblitzt.
+ */
+let fit = 1;
+let fitInstalled = false;
+function installFit(): void {
+  if (fitInstalled) return;
+  fitInstalled = true;
+  const step = () => {
+    const grid = document.querySelector<HTMLElement>('.iso-grid.hd');
+    const wrap = grid?.parentElement;
+    if (grid && wrap && wrap.clientWidth > 0 && wrap.clientHeight > 0) {
+      const w = parseFloat(grid.style.width),
+        h = parseFloat(grid.style.height);
+      const next = Math.min(1, wrap.clientWidth / w, wrap.clientHeight / h);
+      if (Math.abs(next - fit) > 0.005 || grid.style.zoom !== String(fit)) {
+        fit = Math.round(next * 1000) / 1000;
+        grid.style.zoom = String(fit);
+      }
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
 /**
@@ -213,6 +240,7 @@ export function isoGridHtmlHd(state: GameState, ui: IsoUi): string {
  */
 let hoverInstalled = false;
 export function installSeeThrough(): void {
+  installFit();
   if (hoverInstalled) return;
   hoverInstalled = true;
   document.addEventListener('pointerover', (e) => {

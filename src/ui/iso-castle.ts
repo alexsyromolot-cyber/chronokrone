@@ -233,7 +233,7 @@ export function catalogHtml(state: GameState, ui: IsoUi, thumb?: (id: BuildingId
         ? thumb(id)
         : `<span class="iso-cat-img" style="${bg(isoBuildingsUrl, BLD, f)}"></span>`;
       return `<button class="iso-cat ${ui.build === id ? 'active' : ''}" data-build-pick="${id}" ${tip(`${tk(`building.${id}`)}\n${tk(`building.${id}.desc`)}`)} aria-label="${esc(tk(`building.${id}`))}">
-        ${img}</button>`;
+        ${img}<span class="iso-cat-name">${esc(tk(`building.${id}`))}</span></button>`;
     })
     .join('');
   const numbers = `<button class="sign iso-numbers ${ui.numbers ? 'on' : ''}" data-iso-numbers ${tip(t('iso.numbersTip'))}>${esc(t('iso.numbers'))}</button>`;

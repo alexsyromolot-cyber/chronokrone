@@ -73,7 +73,8 @@ const ANIMS = ['idle', 'walk', 'attack', 'hit'];
 // ---------- Schlachtfeld ----------
 write(OUT('battle/back.png'), boxScale(read(A('battle/back.png')), 640, 360));
 write(OUT('battle/ground.png'), boxScale(read(A('battle/ground.png')), 640, 360));
-fs.copyFileSync(A('battle/wall.png'), OUT('battle/wall.png'));
+// Mauer: 202×244 aus SpriteCook, auf 200 px Höhe (im Spiel ½ = 100 Logik-Pixel).
+write(OUT('battle/wall.png'), boxScale(read(A('battle/wall.png')), 166, 200));
 // Übergänge
 write(OUT('scenes/gate.png'), boxScale(read(A('battle/gate.png')), 960, 540));
 write(OUT('scenes/panorama.png'), boxScale(read(A('battle/panorama.png')), 960, 540));

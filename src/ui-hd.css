@@ -39,8 +39,10 @@ body[data-epoch='1']
 }
 
 /* ---------- Tafeln: dunkles Holz mit Schnee ---------- */
+/* Schlichtes Brett ohne Innenfächer: Das Regal-Bild (panel-wood) wird auf den Inhalt gestreckt,
+   seine Fächer passen dann nie zu den Zeilen (Kampf-Infotafel, Kaserne, Übungsplatz …). */
 body[data-epoch='1'] .board {
-  border-image: url('./assets/ui-hd/panel-wood.png') 32 fill / 22px / 0 stretch;
+  border-image: url('./assets/ui-hd/panel-dark.png') 32 fill / 22px / 0 stretch;
   image-rendering: auto;
 }
 
@@ -589,8 +591,9 @@ body[data-epoch='1'] .result-modal {
 
 body[data-epoch='1'] .result-modal .res-banner {
   display: block;
+  /* Außen an den Seiten aufgehängt, damit sie keinen Text verdecken. */
   position: absolute;
-  top: -14px;
+  top: 16px;
   width: 52px;
   height: 90px;
   background: center top / contain no-repeat;
@@ -600,12 +603,12 @@ body[data-epoch='1'] .result-modal .res-banner {
 }
 
 body[data-epoch='1'] .result-modal .res-banner.l {
-  left: 22px;
+  left: -46px;
   background-image: url('./assets/ui-hd/banner-blue.png');
 }
 
 body[data-epoch='1'] .result-modal .res-banner.r {
-  right: 22px;
+  right: -46px;
   background-image: url('./assets/ui-hd/banner-red.png');
 }
 
@@ -767,4 +770,97 @@ body[data-epoch='1'] .settings select {
   background: #2a1a0e;
   color: #f1dfb8;
   border: 1px solid #a4793e;
+}
+
+/* ---------- Erfolgs-Siegel in Meldungen: Originalform, nie gestreckt ---------- */
+body[data-epoch='1'] .toast-card .seal {
+  width: auto;
+  height: 38px;
+  object-fit: contain;
+  margin: -12px 0 -10px;
+  image-rendering: pixelated;
+}
+
+/* ---------- Kampf: kompakte Tafeln auf schlichtem dunklem Brett ----------
+   Das Holzbrett mit drei Fächern (panel-wood) wird auf den Inhalt gestreckt; seine Fächer passen
+   dann nie zu den Zeilen. Das dunkle Brett hat keine Innenteilung. */
+body[data-epoch='1'] :is(#battle-hud, #troop-list) {
+  border-image: url('./assets/ui-hd/panel-dark.png') 32 fill / 18px / 0 stretch;
+  padding: 8px 12px 10px;
+}
+
+body[data-epoch='1'] #battle-hud {
+  width: 280px;
+  gap: 2px;
+  font-size: 0.85em;
+}
+
+body[data-epoch='1'] #battle-hud .ribbon,
+body[data-epoch='1'] #troop-list .ribbon {
+  font-size: 1.15em;
+  padding: 2px 10px;
+  margin: 0 -4px 4px;
+}
+
+body[data-epoch='1'] #battle-hud .hud-line {
+  gap: 6px;
+  min-height: 22px;
+}
+
+body[data-epoch='1'] #battle-hud .gears img {
+  width: 14px;
+  height: 14px;
+}
+
+body[data-epoch='1'] #battle-hud .stonebar {
+  height: 10px;
+}
+
+body[data-epoch='1'] #battle-hud :is(.hg, .pouch) {
+  width: 18px;
+  height: 22px;
+  object-fit: contain;
+}
+
+body[data-epoch='1'] #battle-hud .hud-foot {
+  margin-top: 4px;
+  gap: 8px;
+  font-size: 0.9em;
+}
+
+/* Schließen-Knopf (×) oben rechts in Fenstern, z. B. bei der Raum-Vorstellung. */
+.modal .modal-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  color: inherit;
+  opacity: 0.75;
+}
+
+.modal .modal-close:hover {
+  opacity: 1;
+}
+
+body[data-epoch='1'] .modal .modal-close {
+  top: 14px;
+  right: 18px;
+  color: #5a2a14;
+}
+
+/* Raum-Vorstellung: kein zweites, gestrecktes Pergament im Pergament. */
+body[data-epoch='1'] .modal.room-intro .room-intro-scroll {
+  border: 0;
+  border-image: none;
+  background: none;
+  box-shadow: none;
+  padding: 10px 6px 0 0;
 }

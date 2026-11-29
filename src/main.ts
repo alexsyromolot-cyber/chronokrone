@@ -504,6 +504,15 @@ function installInput(debug: { toggle(): void }): void {
       renderPanels();
       return;
     }
+    // Vorstellung aus dem Archiv: „Betreten“ wechselt direkt in den Raum.
+    const enterRoom = target.closest<HTMLElement>('[data-intro-enter]');
+    if (enterRoom) {
+      introReplay = null;
+      villageUi.room = enterRoom.dataset.introEnter as RoomId;
+      holdRenderUntil = 0;
+      renderPanels();
+      return;
+    }
     if (target.closest('[data-intro-close]')) {
       introReplay = null;
       renderPanels();

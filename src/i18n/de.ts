@@ -1301,7 +1301,7 @@ export const de = {
   'countdown.cancel': 'Abbrechen',
   'narrator.open': 'Chronik des Erzählers öffnen',
   'narrator.close': 'Schließen',
-  'troops.title': 'Truppen auf der Mauer',
+  'troops.title': 'Verteidiger',
   'troops.none': 'Keine Truppen auf der Mauer.',
   'hud.loot': 'Beute: {gold} Gold',
   'hud.lootTip': 'Gold, das diese Schlacht bisher eingebracht hat (Abschüsse und Wellenbonus).',

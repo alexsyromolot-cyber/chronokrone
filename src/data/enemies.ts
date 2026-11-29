@@ -198,9 +198,10 @@ export const BESTIARY_BONUS_PER_TIER = 0.05;
 
 export const BATTLE = {
   fieldWidth: 320,
-  /** x-Position der Mauerkante. */
-  wallX: 72,
-  spawnX: 330,
+  /** x-Position der Mauerkante (90, seit die Mauer größer gezeichnet wird). */
+  wallX: 90,
+  /** Startpunkt der Aliens: 258 Pixel vor der Mauer – so weit wie vorher (72 → 330). */
+  spawnX: 348,
   wavesPerBattle: 8,
   countBase: 2,
   countPerWave: 1,

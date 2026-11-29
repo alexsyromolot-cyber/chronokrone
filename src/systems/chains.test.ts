@@ -1,5 +1,6 @@
 import Decimal from 'break_eternity.js';
 import { describe, expect, it } from 'vitest';
+import { BATTLE } from '../data/enemies';
 import { RESOURCE_IDS } from '../data/resources';
 import { dispatch } from './actions';
 import { achievementMultiplier } from './achievements';
@@ -121,8 +122,11 @@ describe('Neue Klassen', () => {
     b.waveTimer = 999;
     b.enemies.push({ id: 99, type: 'saugling', x: 200, prevX: 200, lane: 0, hp: 50, maxHp: 50 });
     tickBattle(s, 0.05);
-    expect(b.enemies[0]!.hp).toBeLessThan(50);
     expect(s.fx.some((f) => f.kind === 'shot')).toBe(true);
+    // Der Pfeil fliegt noch: Schaden erst beim Einschlag (BATTLE.shotFlight).
+    expect(b.enemies[0]!.hp).toBe(50);
+    tickBattle(s, BATTLE.shotFlight);
+    expect(b.enemies[0]!.hp).toBeLessThan(50);
   });
 
   it('Schaden nutzt das Hauptattribut der Klasse', () => {

@@ -110,3 +110,20 @@ describe('Nahkampf vor der Mauer', () => {
     expect(ENEMIES.saugling.wallDps).toBeGreaterThan(0);
   });
 });
+
+describe('Fernschüsse', () => {
+  it('Schaden zählt erst beim Einschlag, und tote Ziele werden nicht doppelt beschossen', async () => {
+    const { fireShot, pendingDamage, tickShots } = await import('./shots');
+    const s = arena();
+    const e = alien(s, BATTLE.wallX + 100, 10);
+    const b = s.battle!;
+    const hits: number[] = [];
+    fireShot(b, e, 10, 0, 0);
+    expect(pendingDamage(b, e.id)).toBe(10);
+    tickShots(s, b, BATTLE.shotFlight / 2, (_s, _e, a) => hits.push(a));
+    expect(hits).toEqual([]);
+    tickShots(s, b, BATTLE.shotFlight, (_s, _e, a) => hits.push(a));
+    expect(hits).toEqual([10]);
+    expect(pendingDamage(b, e.id)).toBe(0);
+  });
+});

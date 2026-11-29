@@ -7,11 +7,12 @@
  * Beim Ankommen gibt es einen kleinen Einschlag. Feste Anzahl Objekte im Pool – kein Müll im Kampf.
  */
 import { Graphics, type Container } from 'pixi.js';
+import { BATTLE } from '../data/enemies';
 import type { Effects } from './effects';
 
 const POOL = 24;
-/** Flugzeit in Sekunden. Kurz, damit Treffer-Zahl und Einschlag zusammenpassen. */
-const FLIGHT = 0.22;
+/** Flugzeit in Sekunden – dieselbe wie in der Logik, dort zählt der Schaden beim Einschlag. */
+const FLIGHT = BATTLE.shotFlight;
 /** Schwerkraft für den Pfeilbogen (Logik-Pixel / s²). */
 const ARC = 260;
 

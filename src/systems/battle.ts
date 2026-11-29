@@ -36,6 +36,7 @@ import { FINALE } from '../data/enemies';
 import { addLog, type BattleState, type Enemy, type GameState } from './state';
 import { addXp, attackInterval, attributesOf, critChance, troops, unitDamage } from './units';
 import { alienHitsHolder, fieldOf, isMelee, tickMelee } from './melee';
+import { fireShot, pendingDamage, tickShots } from './shots';
 
 /** Wie weit vor der Mauer Nahkämpfer zuschlagen können (Pixel). */
 const MELEE_REACH = 26;
@@ -402,6 +403,10 @@ export function tickBattle(state: GameState, dt: number): void {
     state.fx.push({ kind: 'wallHit' });
   }
 
+  // Angekommene Pfeile und Zauber treffen jetzt (abgeschossen in einem früheren Tick).
+  tickShots(state, b, dt, (s, e, amount) => damageEnemy(s, e, amount, false));
+  if (!state.battle) return;
+
   // Verteidiger schlagen automatisch den vordersten Alien in ihrer Reichweite.
   const team = troops(state);
   for (let slot = 0; slot < team.length; slot++) {
@@ -419,9 +424,12 @@ export function tickBattle(state: GameState, dt: number): void {
       b.cooldowns[unit.id] = 0;
       continue;
     }
+    const ranged = def.range > MELEE_REACH;
     let target: Enemy | undefined;
     for (const e of b.enemies) {
       const inReach = field ? Math.abs(e.x - field.x) <= range : e.x <= B.wallX + range;
+      // Fernkämpfer lassen Aliens aus, die der Schaden in der Luft schon erledigt.
+      if (ranged && e.hp <= pendingDamage(b, e.id)) continue;
       if (inReach && (!target || e.x < target.x)) target = e;
     }
     if (target) {
@@ -429,7 +437,7 @@ export function tickBattle(state: GameState, dt: number): void {
       const crit = chance(state.rng, critChance(state, unit));
       const dmg = unitDamage(state, unit) * (crit ? 2 : 1);
       if (crit) state.fx.push({ kind: 'crit', x: target.x, lane: target.lane });
-      if (def.range > MELEE_REACH) {
+      if (ranged) {
         state.fx.push({
           kind: 'shot',
           toX: target.x,
@@ -440,14 +448,21 @@ export function tickBattle(state: GameState, dt: number): void {
           cls: unit.classId,
         });
       }
-      // Flächenschaden: Nachbarn des Ziels bekommen einen Teil ab (vor dem Haupttreffer
-      // ausgewählt, damit ein sterbendes Ziel die Liste nicht verändert).
-      const splashed =
-        def.splash > 0 ? b.enemies.filter((e) => e !== target && Math.abs(e.x - target.x) <= def.splash) : [];
-      const melee = range <= MELEE_REACH;
-      damageEnemy(state, target, dmg, false, melee);
       const splashShare = SPLASH_FACTOR * (1 + skillBonus(state, unit.classId, 'splashMult'));
-      for (const e of splashed) damageEnemy(state, e, dmg * splashShare, false, melee);
+      if (ranged) {
+        // Pfeil bzw. Zauber fliegt los; Schaden und Flächenschaden zählen beim Einschlag.
+        fireShot(b, target, dmg, def.splash, splashShare);
+      } else {
+        // Flächenschaden: Nachbarn des Ziels bekommen einen Teil ab (vor dem Haupttreffer
+        // ausgewählt, damit ein sterbendes Ziel die Liste nicht verändert).
+        const splashed =
+          def.splash > 0
+            ? b.enemies.filter((e) => e !== target && Math.abs(e.x - target.x) <= def.splash)
+            : [];
+        const melee = range <= MELEE_REACH;
+        damageEnemy(state, target, dmg, false, melee);
+        for (const e of splashed) damageEnemy(state, e, dmg * splashShare, false, melee);
+      }
       b.cooldowns[unit.id] = attackInterval(state, unit);
     } else {
       b.cooldowns[unit.id] = 0;

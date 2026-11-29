@@ -105,6 +105,8 @@ export interface BattleState {
   xpEarned?: number;
   newEnemies?: EnemyId[];
   part?: EnemyId | null;
+  /** Fliegende Schüsse der Fernkämpfer (systems/shots.ts): Schaden erst beim Einschlag. */
+  shots?: { targetId: number; dmg: number; splash: number; splashShare: number; t: number }[];
   /** Nahkämpfer vor der Mauer (unit.id → Zustand), angelegt im ersten Tick. */
   field?: Record<number, FieldUnit>;
 }

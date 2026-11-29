@@ -207,7 +207,7 @@ export function damageEnemy(
   const armor = melee ? Math.min(0.9, (def0.meleeArmor ?? 0) + extraMeleeArmor(state)) : 0;
   const amount = raw * (1 - armor) * (1 + bestiaryBonus(state, enemy.type));
   enemy.hp -= amount;
-  state.fx.push({ kind: 'hit', x: enemy.x, lane: enemy.lane, amount, byClick });
+  state.fx.push({ kind: 'hit', x: enemy.x, lane: enemy.lane, amount, byClick, id: enemy.id });
   // Endgegner unter einer Phasen-Schwelle? Dann kommen Begleiter.
   const escorts = def0.boss ? bossPhase(state, enemy) : 0;
   for (let i = 0; i < escorts; i++) spawnEscort(state, b);
@@ -430,7 +430,15 @@ export function tickBattle(state: GameState, dt: number): void {
       const dmg = unitDamage(state, unit) * (crit ? 2 : 1);
       if (crit) state.fx.push({ kind: 'crit', x: target.x, lane: target.lane });
       if (def.range > MELEE_REACH) {
-        state.fx.push({ kind: 'shot', toX: target.x, lane: target.lane, color: def.color, slot });
+        state.fx.push({
+          kind: 'shot',
+          toX: target.x,
+          lane: target.lane,
+          color: def.color,
+          slot,
+          targetId: target.id,
+          cls: unit.classId,
+        });
       }
       // Flächenschaden: Nachbarn des Ziels bekommen einen Teil ab (vor dem Haupttreffer
       // ausgewählt, damit ein sterbendes Ziel die Liste nicht verändert).

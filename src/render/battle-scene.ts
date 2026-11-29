@@ -21,6 +21,7 @@ import { DRONE } from '../data/events';
 import type { FxEvent, GameState } from '../systems/state';
 import { attackInterval, troops } from '../systems/units';
 import { Effects } from './effects';
+import { Projectiles } from './projectiles';
 import { spriteTexture } from './pixel';
 import { ENEMY_SPRITES, UNIT_SPRITES } from './sprites';
 import { RENDER_H, RENDER_SCALE, RENDER_W, VIEW_H, VIEW_W } from './view';
@@ -82,6 +83,7 @@ export class BattleScene {
   private readonly enemyLayer = new Container();
   private readonly torches: Graphics[] = [];
   private readonly effects: Effects;
+  private readonly projectiles: Projectiles;
   /** Die Alien-Drohne (Minispiel): fliegt oben über den Himmel. */
   private drone: Sprite | null = null;
   private time = 0;
@@ -127,6 +129,7 @@ export class BattleScene {
     );
     if (this.ambience) this.overlay.addChild(this.ambience.overlay);
     this.effects = new Effects(particleLayer, fxLayer);
+    this.projectiles = new Projectiles(particleLayer, this.effects);
     app.canvas.addEventListener('pointerdown', (e) => this.handlePointer(e));
     new ResizeObserver(() => this.resize()).observe(this.sizer);
     this.resize();
@@ -375,11 +378,14 @@ export class BattleScene {
     let best: { id: number; d: number } | null = null;
     for (const [id, view] of this.enemies) {
       const s = view.sprite;
-      // Aliens sind unten mittig verankert: x ist die Mitte, y der Fußpunkt.
+      // Aliens sind unten mittig verankert: x ist die Mitte, y der Fußpunkt. Getroffen ist, was im
+      // Körper der Figur liegt (die Einzelbilder haben Rand, deshalb 70 % der Breite, 85 % der Höhe)
+      // oder höchstens clickRadius von der Körpermitte entfernt – kleine Aliens bleiben gut klickbar.
       const cx = s.x;
       const cy = s.y - s.height / 2;
       const d = Math.hypot(cx - fx, cy - fy);
-      if (d <= BATTLE.clickRadius && (!best || d < best.d)) best = { id, d };
+      const inBody = Math.abs(fx - cx) <= s.width * 0.35 && fy <= s.y && fy >= s.y - s.height * 0.85;
+      if ((inBody || d <= BATTLE.clickRadius) && (!best || d < best.d)) best = { id, d };
     }
     if (best) this.options.onEnemyClick(best.id);
   }
@@ -685,18 +691,42 @@ export class BattleScene {
       this.options.onFx?.(fx);
       switch (fx.kind) {
         case 'shot': {
-          const from = this.defenderPos(fx.slot, 12);
-          this.effects.projectile(from.x + 8, from.y + 4, fx.toX + 6, this.enemyY(fx.lane, 8), fx.color);
+          const shooter = troops(state)[fx.slot];
+          const fromView = shooter ? this.defenders.get(shooter.id) : undefined;
+          const target = fx.targetId !== undefined ? this.enemies.get(fx.targetId) : undefined;
+          if (!fromView?.anim) {
+            // Alte Grafik: kleiner Punkt wie bisher.
+            const from = this.defenderPos(fx.slot, 12);
+            this.effects.projectile(from.x + 8, from.y + 4, fx.toX + 6, this.enemyY(fx.lane, 8), fx.color);
+            break;
+          }
+          const fs = fromView.sprite;
+          // Ziel: Körpermitte des Aliens. Hat der Schuss es schon im selben Tick besiegt, gibt es seine
+          // Figur nicht mehr – dann dorthin, wo es stand (kleine Aliens sind etwa 38 Pixel breit).
+          const ts = target?.sprite;
+          const tx = ts ? ts.x : fx.toX + 19;
+          const ty = ts ? ts.y - ts.height * 0.45 : GROUND_Y - fx.lane * LANE_STEP - 14;
+          // Bogen bzw. Stab sitzen etwa auf Brusthöhe, ein Stück vor der Figur.
+          this.projectiles.fire(
+            fx.cls === 'archer' ? 'arrow' : 'bolt',
+            fs.x + fs.width * 0.25,
+            fs.y - fs.height * 0.55,
+            tx,
+            ty,
+            fx.color,
+          );
           break;
         }
-        case 'hit':
+        case 'hit': {
+          const v = fx.id !== undefined ? this.enemies.get(fx.id) : undefined;
           this.effects.number(
-            fx.x + 6,
-            this.enemyY(fx.lane, 10) - 4,
+            v ? v.sprite.x : fx.x + 6,
+            v ? v.sprite.y - v.sprite.height * 0.8 : this.enemyY(fx.lane, 10) - 4,
             fx.amount,
             fx.byClick ? 'click' : 'hit',
           );
           break;
+        }
         case 'kill':
           this.effects.burst(
             fx.x + 6,
@@ -778,6 +808,7 @@ export class BattleScene {
     this.syncDrone(state);
     this.consumeFx(state);
     this.updateCorpses(dtSeconds);
+    this.projectiles.update(dtSeconds, this.options.reducedMotion());
     this.effects.update(dtSeconds);
 
     const reduced = this.options.reducedMotion();

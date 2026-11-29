@@ -68,10 +68,11 @@ export function tickMelee(state: GameState, b: BattleState, dt: number): void {
     f.target = target?.id ?? null;
     if (target) taken.add(target.id);
 
-    // Laufen: kurz vor das Ziel (je nach Platz in der Reihe etwas versetzt, damit niemand genau
+    // Laufen: eine Kontaktlänge vor das Ziel – die Figuren berühren sich, statt ineinander zu stehen –
+    // je nach Platz in der Reihe etwas versetzt, damit niemand genau
     // übereinander steht), nie weiter als die Leine und nie hinter die Mauerkante.
     const goal = target
-      ? Math.max(B.wallX + 2, Math.min(B.wallX + M.leash, target.x - M.contact * 0.4) - (k % 3) * 6)
+      ? Math.max(B.wallX + 2, Math.min(B.wallX + M.leash, target.x - M.contact) - (k % 3) * 6)
       : post;
     const step = M.speed * dt;
     f.x = Math.abs(goal - f.x) <= step ? goal : f.x + Math.sign(goal - f.x) * step;

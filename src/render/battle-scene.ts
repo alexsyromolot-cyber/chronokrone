@@ -21,6 +21,8 @@ import { DRONE } from '../data/events';
 import type { FxEvent, GameState } from '../systems/state';
 import { attackInterval, troops } from '../systems/units';
 import { Effects } from './effects';
+import { Projectiles } from './projectiles';
+import { FxSprites } from './fx-sprites';
 import { spriteTexture } from './pixel';
 import { ENEMY_SPRITES, UNIT_SPRITES } from './sprites';
 import { RENDER_H, RENDER_SCALE, RENDER_W, VIEW_H, VIEW_W } from './view';
@@ -61,6 +63,8 @@ export class BattleScene {
     number,
     { sprite: Sprite; anim: Animated | null; lastCd: number; hpBar?: Graphics }
   >();
+  /** Besiegte Aliens mit echter Tod-Animation: Sprite, Schatten und Zeit seit dem Tod. */
+  private readonly corpses: { sprite: Sprite; shadow: Graphics; t: number }[] = [];
   private readonly enemies = new Map<
     number,
     {
@@ -80,6 +84,9 @@ export class BattleScene {
   private readonly enemyLayer = new Container();
   private readonly torches: Graphics[] = [];
   private readonly effects: Effects;
+  private readonly projectiles: Projectiles;
+  /** Gezeichnete Effekte (lädt im Hintergrund nach; bis dahin nur Code-Effekte). */
+  private fx: FxSprites | null = null;
   /** Die Alien-Drohne (Minispiel): fliegt oben über den Himmel. */
   private drone: Sprite | null = null;
   private time = 0;
@@ -125,6 +132,10 @@ export class BattleScene {
     );
     if (this.ambience) this.overlay.addChild(this.ambience.overlay);
     this.effects = new Effects(particleLayer, fxLayer);
+    this.projectiles = new Projectiles(particleLayer, this.effects, (kind, x, y) => {
+      if (kind === 'bolt' && !this.options.reducedMotion()) this.fx?.play('magic', x, y, { scale: 0.8 });
+    });
+    void FxSprites.create(particleLayer).then((fx) => (this.fx = fx));
     app.canvas.addEventListener('pointerdown', (e) => this.handlePointer(e));
     new ResizeObserver(() => this.resize()).observe(this.sizer);
     this.resize();
@@ -373,11 +384,14 @@ export class BattleScene {
     let best: { id: number; d: number } | null = null;
     for (const [id, view] of this.enemies) {
       const s = view.sprite;
-      // Aliens sind unten mittig verankert: x ist die Mitte, y der Fußpunkt.
+      // Aliens sind unten mittig verankert: x ist die Mitte, y der Fußpunkt. Getroffen ist, was im
+      // Körper der Figur liegt (die Einzelbilder haben Rand, deshalb 70 % der Breite, 85 % der Höhe)
+      // oder höchstens clickRadius von der Körpermitte entfernt – kleine Aliens bleiben gut klickbar.
       const cx = s.x;
       const cy = s.y - s.height / 2;
       const d = Math.hypot(cx - fx, cy - fy);
-      if (d <= BATTLE.clickRadius && (!best || d < best.d)) best = { id, d };
+      const inBody = Math.abs(fx - cx) <= s.width * 0.35 && fy <= s.y && fy >= s.y - s.height * 0.85;
+      if ((inBody || d <= BATTLE.clickRadius) && (!best || d < best.d)) best = { id, d };
     }
     if (best) this.options.onEnemyClick(best.id);
   }
@@ -410,8 +424,21 @@ export class BattleScene {
     a.anim = anim;
     a.sprite.textures = frames;
     a.sprite.loop = !once;
-    a.sprite.animationSpeed = anim === 'attack' ? 0.25 : anim === 'walk' ? 0.15 : 0.08;
-    if (once) a.sprite.onComplete = () => this.setAnim(a, back);
+    a.sprite.animationSpeed =
+      anim === 'attack'
+        ? 0.25
+        : anim === 'walk'
+          ? 0.15
+          : anim === 'death'
+            ? 0.14
+            : anim === 'hit'
+              ? 0.2
+              : 0.08;
+    // Fallen spielt einmal und bleibt auf dem letzten Bild liegen.
+    if (anim === 'death') {
+      a.sprite.loop = false;
+      delete a.sprite.onComplete;
+    } else if (once) a.sprite.onComplete = () => this.setAnim(a, back);
     else delete a.sprite.onComplete;
     if (this.options.reducedMotion()) a.sprite.gotoAndStop(0);
     else a.sprite.gotoAndPlay(0);
@@ -443,7 +470,17 @@ export class BattleScene {
       const cd = state.battle?.cooldowns[unit.id] ?? 0;
       if (view.anim) {
         // Neue Grafik: Angriff abspielen, sobald die Abklingzeit neu startet (= gerade geschlagen).
-        if (cd > view.lastCd + 0.05) this.setAnim(view.anim, 'attack', true);
+        if (cd > view.lastCd + 0.05 && view.anim.anim !== 'death') {
+          this.setAnim(view.anim, 'attack', true);
+          // Nahkämpfer: Hieb-Sichel vor der Waffe (Ritter größer als der Bauer mit der Gabel).
+          if (CLASSES[unit.classId].range <= MELEE_RANGE && !reduced) {
+            const sp = view.sprite;
+            this.fx?.play('slash', sp.x + 12, sp.y - sp.height * 0.45, {
+              scale: unit.classId === 'knight' ? 0.8 : 0.55,
+              speed: 0.45,
+            });
+          }
+        }
         view.lastCd = cd;
         const melee = CLASSES[unit.classId].range <= MELEE_RANGE;
         const pos = melee ? this.meleePosHd(meleeI++) : this.rangedPosHd(rangedI++);
@@ -452,17 +489,23 @@ export class BattleScene {
         const x = field ? field.prevX + (field.x - field.prevX) * alpha : pos.x;
         const down = !!field?.down;
         const moving = !!field && !down && Math.abs(field.x - field.prevX) > 1e-3;
-        if (moving && view.anim.anim !== 'attack') this.setAnim(view.anim, 'walk');
+        // Echte Fallen-Animation vorhanden? Sonst wird die Figur unten einfach umgekippt.
+        const realDeath = (this.atlas?.anim(unit.classId, 'death')?.length ?? 0) > 1;
+        if (down) {
+          if (realDeath && view.anim.anim !== 'death') this.setAnim(view.anim, 'death');
+        } else if (view.anim.anim === 'death') this.setAnim(view.anim, 'idle');
+        else if (moving && view.anim.anim !== 'attack') this.setAnim(view.anim, 'walk');
         else if (!moving && view.anim.anim === 'walk') this.setAnim(view.anim, 'idle');
         // Bis echte Animationen da sind: Atmen und ein kleiner Ausfallschritt nach jedem Schlag.
         const hit = !reduced && !down && cd > attackInterval(state, unit) * 0.7;
         const lungeHd = hit ? (melee ? 3 : 2) : 0;
         const breatheHd = reduced || down ? 0 : Math.round(Math.sin(this.time * 2.2 + unit.id)) / 2;
         // Gefallen: liegt auf dem Rücken im Schnee, blass – steht in der nächsten Schlacht wieder.
-        view.sprite.rotation = down ? -Math.PI / 2 : 0;
-        view.sprite.alpha = down ? 0.7 : 1;
-        view.sprite.tint = down ? 0x8a94a8 : 0xffffff;
-        view.sprite.position.set(Math.round((x + lungeHd) * 2) / 2, pos.y + breatheHd - (down ? 6 : 0));
+        const tipOver = down && !realDeath;
+        view.sprite.rotation = tipOver ? -Math.PI / 2 : 0;
+        view.sprite.alpha = down ? 0.8 : 1;
+        view.sprite.tint = down ? 0x9aa4b8 : 0xffffff;
+        view.sprite.position.set(Math.round((x + lungeHd) * 2) / 2, pos.y + breatheHd - (tipOver ? 6 : 0));
         this.drawHpBar(view, field, x, pos.y - view.sprite.height - 2);
         return;
       }
@@ -499,6 +542,22 @@ export class BattleScene {
       .fill('#1a0f08')
       .rect(Math.round(x - w / 2), Math.round(y), w * share, 1.5)
       .fill(share > 0.35 ? '#7bd15a' : '#e0563a');
+  }
+
+  /** Gefallene Aliens: Tod-Animation läuft einmal, dann 0,6 s liegen und 0,6 s ausblenden. */
+  private updateCorpses(dt: number): void {
+    for (let i = this.corpses.length - 1; i >= 0; i--) {
+      const c = this.corpses[i]!;
+      c.t += dt;
+      const fade = Math.max(0, c.t - 1.6) / 0.6;
+      c.sprite.alpha = 1 - fade;
+      c.shadow.alpha = 1 - fade;
+      if (fade >= 1) {
+        c.sprite.destroy();
+        c.shadow.destroy();
+        this.corpses.splice(i, 1);
+      }
+    }
   }
 
   private syncDrone(state: GameState): void {
@@ -548,10 +607,19 @@ export class BattleScene {
     const alive = new Set(list.map((e) => e.id));
     for (const [id, view] of this.enemies) {
       if (!alive.has(id)) {
-        view.sprite.destroy();
         view.hpBar.destroy();
         view.glow.destroy();
-        view.shadow.destroy();
+        // Hat die Figur eine echte Tod-Animation, bleibt sie als „Leiche“ liegen und blendet aus.
+        const dies = view.anim && (this.atlas?.anim(view.anim.id, 'death')?.length ?? 0) > 1;
+        if (dies && view.anim && !this.options.reducedMotion()) {
+          view.sprite.tint = 0xffffff;
+          view.sprite.scale.set(view.base);
+          this.setAnim(view.anim, 'death');
+          this.corpses.push({ sprite: view.sprite, shadow: view.shadow, t: 0 });
+        } else {
+          view.sprite.destroy();
+          view.shadow.destroy();
+        }
         this.enemies.delete(id);
       }
     }
@@ -584,8 +652,10 @@ export class BattleScene {
       const moving = e.x > BATTLE.wallX;
       const flying = e.type === 'brummdrohne' || e.type === 'brummkoenigin';
       if (view.anim) {
-        // Treffer-Blitz als eigenes Bild, sonst Laufen bzw. an der Mauer Hämmern (Idle-Wackeln).
-        this.setAnim(view.anim, view.flash > 0 ? 'hit' : moving ? 'walk' : 'idle');
+        // Laufen, solange es läuft; an der Mauer oder von einem Nahkämpfer festgehalten: angreifen.
+        // Treffer zeigt der rötliche Blitz unten (ein Wechsel aufs Treffer-Bild würde die Bewegung unterbrechen).
+        const walking = moving && e.heldBy === undefined;
+        this.setAnim(view.anim, walking ? 'walk' : 'attack');
       }
       const h = view.sprite.height;
       // Gehen: kleines Wippen im Schritt; Fliegen: sanftes Schweben; an der Mauer: Hämmern.
@@ -595,9 +665,11 @@ export class BattleScene {
         ? 0
         : flying
           ? half(Math.sin(this.time * 6 + e.id) * 2) - 8
-          : moving
-            ? -half(Math.abs(Math.sin(this.time * 8 + e.id)) * 1.5)
-            : -half(Math.max(0, Math.sin(this.time * 14 + e.id)) * 2);
+          : view.anim && (this.atlas?.anim(view.anim.id, 'walk')?.length ?? 0) > 1
+            ? 0 // echte Animation: die Bewegung steckt in den Bildern
+            : moving
+              ? -half(Math.abs(Math.sin(this.time * 8 + e.id)) * 1.5)
+              : -half(Math.max(0, Math.sin(this.time * 14 + e.id)) * 2);
       const x = e.prevX + (e.x - e.prevX) * alpha;
       const w = view.sprite.width;
       const footY = this.enemyY(e.lane, h) + h + bob;
@@ -635,31 +707,69 @@ export class BattleScene {
       this.options.onFx?.(fx);
       switch (fx.kind) {
         case 'shot': {
-          const from = this.defenderPos(fx.slot, 12);
-          this.effects.projectile(from.x + 8, from.y + 4, fx.toX + 6, this.enemyY(fx.lane, 8), fx.color);
+          const shooter = troops(state)[fx.slot];
+          const fromView = shooter ? this.defenders.get(shooter.id) : undefined;
+          const target = fx.targetId !== undefined ? this.enemies.get(fx.targetId) : undefined;
+          if (!fromView?.anim) {
+            // Alte Grafik: kleiner Punkt wie bisher.
+            const from = this.defenderPos(fx.slot, 12);
+            this.effects.projectile(from.x + 8, from.y + 4, fx.toX + 6, this.enemyY(fx.lane, 8), fx.color);
+            break;
+          }
+          const fs = fromView.sprite;
+          // Ziel: Körpermitte des Aliens. Hat der Schuss es schon im selben Tick besiegt, gibt es seine
+          // Figur nicht mehr – dann dorthin, wo es stand (kleine Aliens sind etwa 38 Pixel breit).
+          const ts = target?.sprite;
+          const tx = ts ? ts.x : fx.toX + 19;
+          const ty = ts ? ts.y - ts.height * 0.45 : GROUND_Y - fx.lane * LANE_STEP - 14;
+          // Bogen bzw. Stab sitzen etwa auf Brusthöhe, ein Stück vor der Figur.
+          this.projectiles.fire(
+            fx.cls === 'archer' ? 'arrow' : 'bolt',
+            fs.x + fs.width * 0.25,
+            fs.y - fs.height * 0.55,
+            tx,
+            ty,
+            fx.color,
+          );
           break;
         }
-        case 'hit':
+        case 'hit': {
+          const v = fx.id !== undefined ? this.enemies.get(fx.id) : undefined;
+          if (v && !reduced) {
+            const hx = v.sprite.x - v.sprite.width * 0.15;
+            const hy = v.sprite.y - v.sprite.height * 0.45;
+            this.effects.ring(hx, hy, '#ffffff', 0.5, 3, 0.12, true);
+            this.effects.spark(hx, hy, fx.byClick ? '#fff3a8' : '#ffe2b8', fx.byClick ? 6 : 3);
+          }
           this.effects.number(
-            fx.x + 6,
-            this.enemyY(fx.lane, 10) - 4,
+            v ? v.sprite.x : fx.x + 6,
+            v ? v.sprite.y - v.sprite.height * 0.8 : this.enemyY(fx.lane, 10) - 4,
             fx.amount,
             fx.byClick ? 'click' : 'hit',
           );
           break;
+        }
         case 'kill':
           this.effects.burst(
-            fx.x + 6,
+            fx.x + 19,
             this.enemyY(fx.lane, 10) + 4,
             ENEMIES[fx.enemy].color,
-            reduced ? 4 : 12,
+            reduced ? 4 : 16,
           );
+          // Stoßwelle in der Farbe des Aliens und ein Schleimspritzer (große Aliens größer).
+          if (!reduced) {
+            this.effects.ring(fx.x + 19, this.enemyY(fx.lane, 10) + 2, ENEMIES[fx.enemy].color, 2, 12, 0.3);
+            const big = ENEMIES[fx.enemy].elite ? 1.3 : 0.8;
+            this.fx?.play('slime', fx.x + 19, this.enemyY(fx.lane, 10) - 2, { scale: big, speed: 0.3 });
+          }
           this.effects.loot(fx.x + 6, this.enemyY(fx.lane, 10) - 12, fx.gold, fx.scrap);
           // Münzen fliegen in die Währungsleiste: Beute sieht man ankommen.
           if (!reduced) this.effects.flyCoin(fx.x + 6, this.enemyY(fx.lane, 10), this.app.canvas);
           break;
         case 'wallHit':
           this.shake = Math.max(this.shake, 2);
+          // Steinstaub rieselt vorn von der Mauer.
+          if (!reduced) this.effects.dust(BATTLE.wallX + 2, GROUND_Y - 4 - Math.random() * 40, 3, '#aab1bd');
           break;
         case 'milestone':
           this.shake = Math.max(this.shake, 6);
@@ -694,11 +804,18 @@ export class BattleScene {
         case 'unitDown': {
           // Ein Nahkämpfer fällt: kleine Schneewolke an seinem Platz.
           const f = state.battle ? fieldOf(state.battle, fx.unitId) : null;
-          if (f) this.effects.burst(f.x, GROUND_Y - 4, '#dfe7f2', reduced ? 3 : 10);
+          if (f) this.effects.dust(f.x, GROUND_Y - 2, reduced ? 3 : 10, '#dfe7f2');
           break;
         }
         case 'crit':
-          this.effects.text(fx.x + 6, this.enemyY(fx.lane, 10) - 14, t('fx.crit'), 'click');
+          this.effects.text(fx.x + 19, this.enemyY(fx.lane, 10) - 18, t('fx.crit'), 'crit');
+          if (!reduced) {
+            const cy = this.enemyY(fx.lane, 10) - 4;
+            this.effects.ring(fx.x + 19, cy, '#ffd54a', 2, 16, 0.35);
+            this.effects.ring(fx.x + 19, cy, '#fff2b0', 1, 7, 0.18, true);
+            this.effects.spark(fx.x + 19, cy, '#ffd54a', 10);
+            this.fx?.play('crit', fx.x + 19, cy, { scale: 0.8, speed: 0.4 });
+          }
           // Kurzes Wackeln bei Krit (aus bei „Bewegung reduzieren“, siehe update).
           this.shake = Math.max(this.shake, 1.5);
           break;
@@ -727,6 +844,8 @@ export class BattleScene {
     this.syncEnemies(state, alpha);
     this.syncDrone(state);
     this.consumeFx(state);
+    this.updateCorpses(dtSeconds);
+    this.projectiles.update(dtSeconds, this.options.reducedMotion());
     this.effects.update(dtSeconds);
 
     const reduced = this.options.reducedMotion();

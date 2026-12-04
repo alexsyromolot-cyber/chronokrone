@@ -15,14 +15,14 @@ import backUrl from '../assets/battle/back.png';
 import groundUrl from '../assets/battle/ground.png';
 import wallUrl from '../assets/battle/wall.png';
 
-export type AnimName = 'idle' | 'walk' | 'attack' | 'hit';
+export type AnimName = 'idle' | 'walk' | 'attack' | 'hit' | 'death';
 
 interface AtlasJson {
   frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
   animations: Record<string, string[]>;
 }
 
-async function loadTexture(url: string): Promise<Texture> {
+export async function loadTexture(url: string): Promise<Texture> {
   const img = new Image();
   img.src = url;
   await img.decode();

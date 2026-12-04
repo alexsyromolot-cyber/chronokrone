@@ -39,7 +39,14 @@ interface Anchor {
 const ANCHORS = anchorsJson as Record<string, Anchor>;
 const FIG = figuresAtlas as {
   frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
+  animations: Record<string, string[]>;
   meta: { size: { w: number; h: number } };
+};
+
+/** Erstes Bild der Ruhe-Bewegung einer Figur (Standbild, solange es keine echte Animation gibt). */
+const idleFrame = (id: string) => {
+  const name = FIG.animations[`${id}_idle`]?.[0];
+  return name ? FIG.frames[name]?.frame : undefined;
 };
 
 const TW = 224;
@@ -93,7 +100,7 @@ function workersHtml(state: GameState, tile: Tile, x: number, y: number): string
   const { w, h } = FIG.meta.size;
   return workersAt(state, tile)
     .map((u, i) => {
-      const f = FIG.frames[`${u.classId}_idle_0`]?.frame ?? FIG.frames['peasant_idle_0']!.frame;
+      const f = idleFrame(u.classId) ?? idleFrame('peasant')!;
       // Zwei Sammler je Feld nebeneinander vor dem Gebäude; laufen ein Stück hin und her (CSS).
       const left = x - 50 + i * 34 - f.w / 2;
       const top = y + 14 + i * 8 - f.h;

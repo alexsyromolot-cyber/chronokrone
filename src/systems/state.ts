@@ -105,6 +105,8 @@ export interface BattleState {
   xpEarned?: number;
   newEnemies?: EnemyId[];
   part?: EnemyId | null;
+  /** Fliegende Schüsse der Fernkämpfer (systems/shots.ts): Schaden erst beim Einschlag. */
+  shots?: { targetId: number; dmg: number; splash: number; splashShare: number; t: number; crit?: boolean }[];
   /** Nahkämpfer vor der Mauer (unit.id → Zustand), angelegt im ersten Tick. */
   field?: Record<number, FieldUnit>;
 }
@@ -137,8 +139,10 @@ export interface LogEntry {
 
 /** Kurzlebige Ereignisse für Effekte (Zahlen, Partikel, Shake). Werden nicht gespeichert. */
 export type FxEvent =
-  | { kind: 'hit'; x: number; lane: number; amount: number; byClick: boolean }
-  | { kind: 'shot'; toX: number; lane: number; color: string; slot: number }
+  /** id = getroffenes Alien (für die Darstellung: Zahl über genau dieser Figur). */
+  | { kind: 'hit'; x: number; lane: number; amount: number; byClick: boolean; id?: number }
+  /** Fernschuss: slot = Platz in troops(), targetId = Ziel, cls = Klasse des Schützen (Pfeil oder Zauber). */
+  | { kind: 'shot'; toX: number; lane: number; color: string; slot: number; targetId?: number; cls?: ClassId }
   | { kind: 'kill'; x: number; lane: number; enemy: EnemyId; gold: number; scrap: boolean }
   | { kind: 'wallHit' }
   | { kind: 'levelUp'; unitId: number }

@@ -202,6 +202,8 @@ export const BATTLE = {
   wallX: 90,
   /** Startpunkt der Aliens: 258 Pixel vor der Mauer – so weit wie vorher (72 → 330). */
   spawnX: 348,
+  /** Flugzeit von Pfeilen und Zaubern in Sekunden; der Schaden zählt erst beim Einschlag. */
+  shotFlight: 0.22,
   wavesPerBattle: 8,
   countBase: 2,
   countPerWave: 1,

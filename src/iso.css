@@ -736,17 +736,27 @@
   stroke-dasharray: 8 5;
 }
 
-/* Sammler: Kampf-Figuren in Originalgröße, laufen ein Stück hin und her und wippen dabei. */
+/* Sammler: Kampf-Figuren in Originalgröße neben ihrem Gebäude. Sie treten ein kleines Stück vor
+   und zurück und wippen dabei; der rechte ist gespiegelt und schaut so ebenfalls zum Gebäude.
+   z-index kommt aus iso-hd.ts (knapp über dem eigenen Gebäude). */
 .iso-worker.hd {
-  z-index: 4000;
+  --dir: 1;
   animation:
-    iso-walk-hd 4s ease-in-out infinite alternate,
+    iso-walk-hd 2.6s ease-in-out infinite alternate,
     iso-bob-hd 0.5s steps(2) infinite;
 }
 
+.iso-worker.hd.flip {
+  --dir: -1;
+  scale: -1 1;
+}
+
 @keyframes iso-walk-hd {
+  from {
+    translate: calc(var(--dir) * -6px) 0;
+  }
   to {
-    translate: 30px 15px;
+    translate: calc(var(--dir) * 4px) 0;
   }
 }
 

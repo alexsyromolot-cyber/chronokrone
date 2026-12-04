@@ -55,6 +55,12 @@ const TH = 112;
 const TOP = 112;
 /** Fußpunkt eines Gebäudes liegt etwas vor der Rautenmitte (Designbibel „optisch mittig“). */
 const FOOT = Math.round(TH * 0.27);
+/** Sammler: höchstens so weit seitlich vom Fußpunkt, dass sie noch auf der eigenen Raute stehen. */
+const WORKER_MAX_DX = 80;
+/** Die Figuren haben durchsichtigen Rand – so weit dürfen Bild und Gebäude sich überlappen. */
+const WORKER_OVERLAP = 14;
+/** Sammler stehen etwas hinter dem Gebäude-Fußpunkt, wo die Raute breiter ist. */
+const WORKER_LIFT = 16;
 
 const sx = (x: number, y: number, rows: number) => (x - y + rows - 1) * (TW / 2);
 const sy = (x: number, y: number) => (x + y) * (TH / 2) + TOP;
@@ -96,15 +102,33 @@ function terrainName(tile: Tile): { tile: string; deco: string | null } {
   return { tile: `tile-${variant}`, deco };
 }
 
-function workersHtml(state: GameState, tile: Tile, x: number, y: number): string {
+/**
+ * Sammler stehen links und rechts neben ihrem Gebäude und schauen zu ihm hin – nie darauf.
+ * Der Abstand richtet sich nach der Gebäudebreite (Stufe 0 ist schmal, Stufe 2 breit), bleibt
+ * aber innerhalb der eigenen Raute. z-index knapp über dem Gebäude, damit Felder davor die
+ * Figuren weiter richtig verdecken.
+ */
+function workersHtml(
+  state: GameState,
+  tile: Tile,
+  ax: number,
+  ay: number,
+  a: Anchor | undefined,
+  z: number,
+): string {
   const { w, h } = FIG.meta.size;
+  // Ohne neue Grafik (spätere Epochen) gilt das alte, 128 px breite Bild mit Fußpunkt in der Mitte.
+  const left = a ? a.ax : 64;
+  const right = a ? a.w - a.ax : 64;
   return workersAt(state, tile)
     .map((u, i) => {
       const f = idleFrame(u.classId) ?? idleFrame('peasant')!;
-      // Zwei Sammler je Feld nebeneinander vor dem Gebäude; laufen ein Stück hin und her (CSS).
-      const left = x - 50 + i * 34 - f.w / 2;
-      const top = y + 14 + i * 8 - f.h;
-      return `<span class="iso-worker hd" style="left:${left}px;top:${top}px;width:${f.w}px;height:${f.h}px;background-image:url(${figuresUrl});background-size:${w}px ${h}px;background-position:-${f.x}px -${f.y}px;animation-delay:${-i * 1.3}s"></span>`;
+      const side = i % 2 === 0 ? -1 : 1;
+      const gap = Math.min(WORKER_MAX_DX, (side < 0 ? left : right) + f.w / 2 - WORKER_OVERLAP);
+      const cx = ax + side * gap;
+      const foot = ay - WORKER_LIFT;
+      const flip = side > 0 ? ' flip' : '';
+      return `<span class="iso-worker hd${flip}" style="left:${cx - f.w / 2}px;top:${foot - f.h}px;z-index:${z + 3};width:${f.w}px;height:${f.h}px;background-image:url(${figuresUrl});background-size:${w}px ${h}px;background-position:-${f.x}px -${f.y}px;animation-delay:${-i * 1.3}s"></span>`;
     })
     .join('');
 }
@@ -203,7 +227,7 @@ export function isoGridHtmlHd(state: GameState, ui: IsoUi): string {
           `<span class="${bcls.join(' ')}" data-at="${tile.x},${tile.y}" style="left:${ax - 64}px;top:${ay - 176}px;z-index:${z + 2};${isoBuildingStyle(tile.building, tile.level)}">${extra}</span>`,
         );
       }
-      parts.push(workersHtml(state, tile, ax, ay));
+      parts.push(workersHtml(state, tile, ax, ay, name ? ANCHORS[name] : undefined, z));
     }
   }
   const sel = ui.selected

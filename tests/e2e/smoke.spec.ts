@@ -51,7 +51,7 @@ test('Erste Schlacht, Ergebnis, Dorf, Bauen, Speichern und Laden', async ({ page
 
   // Kein Intro: Die erste Schlacht läuft sofort, nur die Arena ist sichtbar.
   await expect(page.locator('#stage canvas')).toBeVisible();
-  await expect(page.locator('#battle-hud')).toContainText('Welle');
+  await expect(page.locator('#battle-hud')).toContainText('Stunde');
   await expect(page.locator('#village')).toBeHidden();
   await page.screenshot({ path: 'test-results/01-arena.png' });
 
@@ -63,11 +63,12 @@ test('Erste Schlacht, Ergebnis, Dorf, Bauen, Speichern und Laden', async ({ page
       page,
       `(() => {
         const before = g.state.stats.clicks;
-        const e = g.state.battle?.enemies.find((x) => x.x > 80 && x.x < 300);
+        const e = g.state.battle?.enemies.find((x) => Math.hypot(x.x, x.y) < 130);
         if (!e) { g.loop.fastForward(1); return false; }
         const c = document.querySelector('#stage canvas').getBoundingClientRect();
-        // Mitte der neuen 32-px-Figuren (Epoche 1): Fuß bei 146 - Spur·7, halbe Höhe 16.
-        const x = c.left + (e.x + 16) / 320 * c.width, y = c.top + (130 - e.lane * 7) / 180 * c.height;
+        // Die Szene legt offen, wo ein Punkt des Felds auf dem Bildschirm liegt.
+        const p = window.__chronokrone.fieldToScreen(e.x, e.y);
+        const x = c.left + p.x * c.width, y = c.top + p.y * c.height;
         document.querySelector('#stage canvas').dispatchEvent(new PointerEvent('pointerdown', { clientX: x, clientY: y, bubbles: true }));
         return g.state.stats.clicks > before;
       })()`,
@@ -78,7 +79,7 @@ test('Erste Schlacht, Ergebnis, Dorf, Bauen, Speichern und Laden', async ({ page
   // Bis zum Ende der (absichtlich verlorenen) ersten Schlacht: Ergebnisfenster, das man wegklicken muss.
   await game(page, 'g.loop.fastForward(120)');
   expect(await game(page, 'g.state.lastBattle.result')).toBe('lost');
-  await expect(page.locator('.result-modal')).toContainText('Die Mauer ist gefallen');
+  await expect(page.locator('.result-modal')).toContainText('Der Bergfried ist gefallen');
   await page.screenshot({ path: 'test-results/02-ergebnis.png' });
   await page.getByRole('button', { name: 'Ins Dorf zurückkehren' }).click();
   // Tor und Fahrt zurück dauern rund 3,5 s.
@@ -267,7 +268,7 @@ test('Sprache lässt sich umschalten', async ({ page }) => {
   await page.getByRole('button', { name: 'English' }).click();
   await expect(page.locator('h1')).toHaveText('Chronocrown');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('#battle-hud')).toContainText('Wave');
+  await expect(page.locator('#battle-hud')).toContainText('Hour');
 });
 
 test('Nach 15 Minuten Spielzeit: Räume sehen ordentlich aus', async ({ page }) => {

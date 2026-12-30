@@ -32,6 +32,8 @@ import {
   workersAt,
 } from '../systems/castle';
 import { keepLevel } from '../systems/resources';
+import { condition, damagedTiles, repairBlocker, repairCost } from '../systems/structures';
+import { DAMAGE } from '../data/siege';
 import type { GameState, Tile } from '../systems/state';
 import { troopCapacity } from '../systems/units';
 import { isConnected, rosetteBonus, shipActive } from '../systems/starship';
@@ -192,6 +194,30 @@ function bonusChips(state: GameState, tile: Tile): string {
   return chips.length ? `<div class="bchips">${chips.join('')}</div>` : '';
 }
 
+/** Kriegsschaden am gewählten Gebäude: wie stark er bremst und was die Reparatur kostet. */
+function repairHtml(state: GameState, tile: Tile): string {
+  if (!tile.damage) return '';
+  const blocker = repairBlocker(state, tile);
+  return `<p class="bad">${esc(t('repair.state', { pct: Math.round(condition(tile) * 100) }))}</p>
+    <div class="bcard-buy repair">
+      <button class="sign" ${blocker ? 'disabled' : ''} ${action({ type: 'repair', x: tile.x, y: tile.y })} ${tip(
+        `${t('repair.tip', { share: Math.round(DAMAGE.repairShare * 100) })}${blocker ? `\n${reasonText(blocker)}` : ''}`,
+      )}>${esc(t('repair.one'))}</button>
+      ${costHtml(state, repairCost(tile))}
+    </div>`;
+}
+
+/** Alle Schäden auf einmal – steht ganz oben, solange etwas kaputt ist. */
+function repairAllCard(state: GameState): string {
+  const damaged = damagedTiles(state);
+  if (!damaged.length) return '';
+  const blocked = damaged.every((tile) => repairBlocker(state, tile) !== null);
+  return `<div class="wall-card repair-card"><h4>${esc(t('repair.count', { n: damaged.length }))}</h4>
+    <button class="sign" ${blocked ? 'disabled' : ''} ${action({ type: 'repairAll' })} ${tip(
+      t('repair.tip', { share: Math.round(DAMAGE.repairShare * 100) }),
+    )}>${esc(t('repair.all'))}</button></div>`;
+}
+
 function buildingDetail(state: GameState, tile: Tile): string {
   const id = tile.building!;
   const def = BUILDINGS[id];
@@ -202,6 +228,7 @@ function buildingDetail(state: GameState, tile: Tile): string {
       <span class="bcard-img"><span style="${hd(state) ? isoBuildingStyleHd(id, tile.level) : isoBuildingStyle(id, tile.level)}"></span></span>
       <div class="bcard-title"><h3>${esc(t(`building.${id}`))}</h3><span class="plaque">${tile.level}</span></div>
     </div>
+    ${repairHtml(state, tile)}
     ${shipHtml(state, tile)}
     ${productionBig(state, tile)}
     ${recipeHtml(state, tile)}
@@ -276,6 +303,6 @@ export function castleHtml(state: GameState, ui: CastleUi): string {
   installSeeThrough();
   return `<div class="castle-layout iso">
     <div class="iso-wrap">${hd(state) ? isoGridHtmlHd(state, ui) : isoGridHtml(state, ui)}</div>
-    <aside class="detail">${detailHtml(state, ui)}${wallCard(state)}</aside>
+    <aside class="detail">${repairAllCard(state)}${detailHtml(state, ui)}${wallCard(state)}</aside>
   </div>${catalogHtml(state, ui, hd(state) ? isoThumbHd : undefined)}`;
 }

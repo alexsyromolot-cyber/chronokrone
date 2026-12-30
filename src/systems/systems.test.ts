@@ -2,6 +2,7 @@ import Decimal from 'break_eternity.js';
 import { describe, expect, it } from 'vitest';
 import { BUILDINGS } from '../data/buildings';
 import { BATTLE } from '../data/enemies';
+import { SIEGE } from '../data/siege';
 import { dispatch } from './actions';
 import { tickBattle, wallMaxHp } from './battle';
 import {
@@ -73,7 +74,8 @@ describe('Erste Schlacht', () => {
       tick(s, 0.05);
       kills += s.stats.kills - before;
     }
-    expect(kills).toBeLessThanOrEqual(BATTLE.scrapPity);
+    // Kleine Aliens zählen nur 1/H – die Grenze gilt für die gleiche Menge wie früher.
+    expect(kills).toBeLessThanOrEqual(BATTLE.scrapPity * SIEGE.hordeBase + 1);
   });
 });
 

@@ -19,12 +19,12 @@ export const de = {
   'battle.again': 'Nächste Schlacht',
   'battle.retreat': 'Rückzug',
   'battle.siege': 'Belagerungsstufe {siege}',
-  'battle.wave': 'Welle {wave}/{total}',
+  'battle.wave': 'Stunde {wave}/{total}',
   'battle.wall': 'Mauer {hp}/{max}',
-  'battle.won': 'Sieg! Alle {total} Wellen abgewehrt.',
-  'battle.lost': 'Die Mauer ist in Welle {wave} gefallen.',
+  'battle.won': 'Sonnenaufgang! Alle {total} Stunden überstanden.',
+  'battle.lost': 'Der Bergfried ist in Stunde {wave} gefallen.',
   'battle.summary': '{kills} Aliens besiegt · {gold} Gold · {seconds} s',
-  'battle.clickHint': 'Klick auf Aliens: {dmg} Schaden pro Klick',
+  'battle.clickHint': 'Maus gedrückt halten: {dmg} Schaden pro Schlag',
   'battle.idle': 'Die Aliens sammeln sich hinter dem Wald.',
   'battle.wallTip':
     'Mauer-LP = (Basis {base} + {per} × Verstärkungen {upgrades} + 2 × Ausdauer der Truppen {end}) × (1 + Mauerwächter {skill} %)',
@@ -137,7 +137,8 @@ export const de = {
   'narrator.unlockSiege': 'Ein Sieg! Die Aliens schicken jetzt ihre größeren Cousins.',
   'narrator.firstScrap': 'Alien-Schrott! Glänzt, summt, riecht nach Zukunft. Bewahrt ihn gut auf.',
   'narrator.siegeUp': 'Belagerungsstufe {siege} ist offen. Mehr Aliens, mehr Beute, mehr Geschrei.',
-  'narrator.defeat': 'Die Mauer fiel in Welle {wave}. Die Bauern nennen es „taktischen Rückzug nach innen“.',
+  'narrator.defeat':
+    'Der Bergfried fiel in Stunde {wave}. Die Bauern nennen es „taktischen Rückzug nach innen“.',
   'narrator.buildingMilestone': 'Level {level}! Die Produktion verdoppelt sich. Ich bin fast beeindruckt.',
   'narrator.enemy.saugling': 'Neuer Eintrag: Saugling. Saugt. Mehr steht nicht in meinen Notizen.',
   'narrator.enemy.blechkriecher': 'Neuer Eintrag: Blechkriecher. Schnell. Lasst ihn nicht unter die Tür.',
@@ -509,8 +510,8 @@ export const de = {
   'bestiary.elite': 'Elite',
   'battle.enrage': 'Wut ×{x}',
   'battle.enrageTip':
-    'Nach {after} s werden die Aliens wütend: Ihr Mauerschaden verdoppelt sich alle {doubling} s.',
-  'battle.eliteHint': 'In der letzten Welle: {name}',
+    'Halte bis Sonnenaufgang durch. Die Horde verglüht dann in der Sonne. Ein Elitegegner kämpft weiter und wird wütend: Sein Schaden verdoppelt sich alle {doubling} s.',
+  'battle.eliteHint': 'Kommt vor Sonnenaufgang: {name}',
 
   // --- Meilenstein 4 ---
   'epoch.1': 'Finsteres Mittelalter',
@@ -1145,7 +1146,7 @@ export const de = {
   'finale.ready': 'Die Zeitmaschine steht. Aber es gibt kein Später mehr – nur noch das Mutterschiff.',
   'finale.won': 'Das Mutterschiff ist besiegt. Du kannst es jederzeit erneut herausfordern.',
   'finale.tip':
-    'Finalschlacht auf Belagerungsstufe {siege}: 8 Wellen, am Ende das Mutterschiff. Es ruft zweimal Begleiter.',
+    'Finalschlacht auf Belagerungsstufe {siege}: acht Stunden, in der letzten das Mutterschiff. Es ruft zweimal Begleiter.',
   'finale.button': 'Zum Mutterschiff!',
   'finale.again': 'Mutterschiff erneut angreifen',
   'finale.credits': 'Abspann ansehen',
@@ -1284,11 +1285,11 @@ export const de = {
   'result.won': 'Sieg · Belagerungsstufe {siege}',
   'result.lost': 'Niederlage · Belagerungsstufe {siege}',
   'result.retreatHead': 'Rückzug · Belagerungsstufe {siege}',
-  'result.wonTitle': 'Die Mauer hält.',
-  'result.lostTitle': 'Die Mauer ist gefallen.',
+  'result.wonTitle': 'Die Sonne geht auf.',
+  'result.lostTitle': 'Der Bergfried ist gefallen.',
   'result.retreatTitle': 'Geordneter Rückzug. Mehr oder weniger.',
   'result.finalTitle': 'Das Mutterschiff ist gefallen!',
-  'result.summary': 'Welle {wave} von {total} in {time} · {kills} Aliens besiegt',
+  'result.summary': 'Stunde {wave} von {total} nach {time} · {kills} Aliens besiegt',
   'result.gold': 'Beute',
   'result.xp': 'Erfahrung',
   'result.newEnemy': 'Neu im Bestiarium: {name} · ab jetzt Bonusschaden gegen diesen Typ',
@@ -1304,8 +1305,7 @@ export const de = {
   'troops.title': 'Verteidiger',
   'troops.none': 'Keine Truppen auf der Mauer.',
   'hud.loot': 'Beute: {gold} Gold',
-  'hud.lootTip': 'Gold, das diese Schlacht bisher eingebracht hat (Abschüsse und Wellenbonus).',
-  'hud.enrageIn': 'Wut in {s} s – danach wächst der Mauerschaden',
+  'hud.lootTip': 'Gold, das diese Schlacht bisher eingebracht hat (Abschüsse und Stundenbonus).',
   'ui.fullscreen': 'Vollbild',
   'ui.menu': 'Menü',
 
@@ -1313,7 +1313,7 @@ export const de = {
   'save.title': 'Spielstand',
 
   // --- Kampf-Overlay ---
-  'hud.rageIn': 'Wut in {s} s',
+  'hud.sunrise': 'Sonnenaufgang in {time}',
 
   // --- Isometrischer Bauplatz ---
   'castle.milestoneBar': 'Level {level} – nächster Meilenstein bei {next} (Produktion ×2)',
@@ -1404,7 +1404,7 @@ export const de = {
   'book.speed': 'Tempo',
   'book.wallDps': 'Mauerschaden/s',
   'book.gold': 'Gold',
-  'book.fromWave': 'Ab Welle',
+  'book.fromWave': 'Ab Stunde',
   'book.armor': 'Nahkampf-Panzer',
   'book.kills': 'Besiegt',
   'book.nextTier': 'Nächstes Siegel bei {n} Abschüssen',
@@ -1457,6 +1457,19 @@ export const de = {
   // --- UI-Umbau Etappe 6: Bauliste ---
   'castle.terrainChip': 'Gelände-Bonus auf {terrain}',
   'castle.emptyHint': 'Hier bauen – oder unten im Katalog wählen und aufs Feld klicken.',
+
+  // --- Belagerung von allen Seiten ---
+  'battle.keep': 'Bergfried {hp}/{max}',
+  'hud.horde': '{kills} besiegt, {left} auf dem Feld',
+  'hud.hordeTip': 'Besiegte Aliens in dieser Nacht und wie viele gerade angreifen.',
+  'fx.wallDown': 'Die Mauer bricht!',
+  'repair.one': 'Reparieren',
+  'repair.all': 'Alles reparieren',
+  'repair.state': 'Beschädigt: arbeitet mit {pct} %',
+  'repair.tip': 'Schäden bleiben nach der Nacht. Reparatur = {share} % der Ausbaukosten × Schaden.',
+  'repair.count': '{n} Gebäude beschädigt',
+  'result.damaged': '{n} Gebäude beschädigt – im Dorf reparieren',
+  'units.gate': 'Kommt nachts aus: {building}',
 } as const;
 
 export type MessageKey = keyof typeof de;

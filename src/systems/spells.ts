@@ -4,7 +4,7 @@
 import { ELITE_SPELL_FACTOR, MILITIA_DURATION, SPELLS, type SpellId } from '../data/spells';
 import { ENEMIES } from '../data/enemies';
 import type { MessageKey } from '../i18n/de';
-import { damageEnemy } from './battle';
+import { damageEnemy, sweepEnemy } from './battle';
 import { attackInterval, troops, unitDamage } from './units';
 import { hasResearch } from './research';
 import { canAfford, exceedsCap, pay, scaledCost, type Cost } from './resources';
@@ -32,7 +32,9 @@ export function troopDps(state: GameState): number {
 /** Schaden eines Angriffszaubers an einem Alien (Elitegegner nehmen weniger). */
 export function spellDamage(state: GameState, id: SpellId, enemy?: Enemy): number {
   const elite = enemy && ENEMIES[enemy.type].elite ? ELITE_SPELL_FACTOR : 1;
-  return spellPower(state, id) * troopDps(state) * elite;
+  // Kleine Aliens haben 1/H der LP (data/siege.ts) – ein Flächenzauber wirkt entsprechend geteilt.
+  const thin = enemy && id === 'stoneRain' && !ENEMIES[enemy.type].elite ? (state.battle?.thin ?? 1) : 1;
+  return spellPower(state, id) * troopDps(state) * elite * thin;
 }
 
 export function castBlocker(state: GameState, id: SpellId): MessageKey | null {
@@ -53,7 +55,7 @@ export function castSpell(state: GameState, id: SpellId): MessageKey | null {
   state.fx.push({ kind: 'spell', spell: id });
   if (id === 'stoneRain') {
     // Kopie der Liste, weil getroffene Aliens beim Sterben entfernt werden.
-    for (const e of [...b.enemies]) damageEnemy(state, e, spellDamage(state, id, e), false);
+    for (const e of [...b.enemies]) damageEnemy(state, e, spellDamage(state, id, e), false, false, true);
   } else if (id === 'blessing') {
     b.wallHp = Math.min(b.wallMaxHp, b.wallHp + b.wallMaxHp * power);
   } else {
@@ -75,8 +77,11 @@ export function tickSpells(state: GameState, dt: number): void {
   b.militiaTimer -= dt;
   if (b.militiaTimer > 0) return;
   b.militiaTimer = 1;
-  const front = b.enemies.reduce<Enemy | undefined>((a, e) => (!a || e.x < a.x ? e : a), undefined);
-  if (front) damageEnemy(state, front, spellDamage(state, 'militia', front), false);
+  const front = b.enemies.reduce<Enemy | undefined>(
+    (a, e) => (!a || Math.hypot(e.x, e.y) < Math.hypot(a.x, a.y) ? e : a),
+    undefined,
+  );
+  if (front) sweepEnemy(state, front, spellDamage(state, 'militia', front), false);
 }
 
 /** Aufwerten: Kosten = Grundkosten × 1,8^(Stufe − 1) */

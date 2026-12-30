@@ -110,7 +110,7 @@ describe('Produktionsketten', () => {
 });
 
 describe('Neue Klassen', () => {
-  it('Bogenschützen treffen Aliens weit vor der Mauer, Bauern nicht', () => {
+  it('Bogenschützen schießen auf entfernte Aliens; der Schaden zählt beim Einschlag', () => {
     const s = rich();
     s.research.sawing = true;
     s.research.archery = true;
@@ -119,8 +119,10 @@ describe('Neue Klassen', () => {
     expect(dispatch(s, { type: 'recruit', classId: 'archer' })).toBeNull();
     dispatch(s, { type: 'startBattle' });
     const b = s.battle!;
-    b.waveTimer = 999;
-    b.enemies.push({ id: 99, type: 'saugling', x: 200, prevX: 200, lane: 0, hp: 50, maxHp: 50 });
+    b.toSpawn = -1e9;
+    b.enemies.push({ id: 99, type: 'saugling', x: 130, y: 0, prevX: 130, prevY: 0, hp: 50, maxHp: 50 });
+    // Die Truppen treten nacheinander aus ihren Gebäuden, dann fliegt der erste Pfeil.
+    s.units = s.units.filter((u) => u.classId === 'archer');
     tickBattle(s, 0.05);
     expect(s.fx.some((f) => f.kind === 'shot')).toBe(true);
     // Der Pfeil fliegt noch: Schaden erst beim Einschlag (BATTLE.shotFlight).

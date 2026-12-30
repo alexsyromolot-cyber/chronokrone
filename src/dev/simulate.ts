@@ -70,7 +70,7 @@ for (let second = 1; second <= minutes * 60; second++) {
     battlesSeen = state.stats.battles;
     const l = state.lastBattle;
     timeline.push(
-      `${mmss(state.time)}  Schlacht ${battlesSeen}: ${l.result === 'won' ? 'SIEG' : 'verloren'} · Stufe ${l.siege + 1} · Welle ${l.wave} · ${l.kills} Kills · ${Math.round(l.goldEarned)} Gold · ${Math.round(l.seconds)} s`,
+      `${mmss(state.time)}  Schlacht ${battlesSeen}: ${l.result === 'won' ? 'SIEG' : 'verloren'} · Stufe ${l.siege + 1} · Welle ${l.wave} · ${l.kills} Kills · ${l.damaged ?? 0} kaputt · ${Math.round(l.goldEarned)} Gold · ${Math.round(l.seconds)} s`,
     );
   }
   if (second % 60 === 0) {

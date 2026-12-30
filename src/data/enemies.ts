@@ -175,7 +175,7 @@ export const ENEMIES: Record<EnemyId, EnemyDef> = {
  */
 export const FINALE = {
   phases: [0.66, 0.33],
-  escortsPerPhase: 4,
+  escortsPerPhase: 24,
   /** Belagerungsstufe (ab 0) der Finalschlacht = die des letzten Elitegegners. */
   siege: 11,
   escort: 'brummdrohne' as EnemyId,
@@ -193,15 +193,10 @@ export const ELITES: { enemy: EnemyId; siege: number }[] = [
  * Bestiarium: Je erreichter Stufe an Abschüssen eines Typs +5 % Schaden gegen diesen Typ.
  * Elitegegner zählen ab dem ersten Abschuss voll (sie sind selten).
  */
-export const BESTIARY_TIERS = [10, 50, 200, 1000] as const;
+export const BESTIARY_TIERS = [50, 300, 2000, 15000] as const;
 export const BESTIARY_BONUS_PER_TIER = 0.05;
 
 export const BATTLE = {
-  fieldWidth: 320,
-  /** x-Position der Mauerkante (90, seit die Mauer größer gezeichnet wird). */
-  wallX: 90,
-  /** Startpunkt der Aliens: 258 Pixel vor der Mauer – so weit wie vorher (72 → 330). */
-  spawnX: 348,
   /** Flugzeit von Pfeilen und Zaubern in Sekunden; der Schaden zählt erst beim Einschlag. */
   shotFlight: 0.22,
   wavesPerBattle: 8,
@@ -211,12 +206,6 @@ export const BATTLE = {
   hpGrowthPerSiege: 1.85,
   goldGrowthPerSiege: 1.6,
   goldPerWaveStep: 0.15,
-  /** Sekunden zwischen zwei Spawns innerhalb einer Welle. */
-  spawnInterval: 0.9,
-  /** Nächste Welle kommt nach dieser Zeit – oder früher, wenn alle tot sind. */
-  waveInterval: 10,
-  /** Pause vor der ersten Welle. */
-  firstWaveDelay: 1.5,
   /** Gold-Bonus für jede überstandene Welle = waveClearGold × Welle. */
   waveClearGold: 3,
   wallBaseHp: 20,
@@ -226,12 +215,7 @@ export const BATTLE = {
   wallUpgradeGrowth: 1.25,
   /** Klickschaden des Königs (vor Boni). */
   clickDamage: 1,
-  /** Radius in Pixeln, in dem ein Klick ein Alien trifft. */
-  clickRadius: 14,
   /** Alien-Schrott: Drop-Chance pro Abschuss und garantierter Drop nach so vielen Fehlversuchen. */
   scrapChance: 0.1,
   scrapPity: 12,
-  /** Wut: ab dieser Schlachtdauer (s) verdoppelt sich der Mauerschaden alle enrageDoubling s. */
-  enrageAfter: 150,
-  enrageDoubling: 20,
 } as const;

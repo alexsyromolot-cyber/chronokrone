@@ -33,6 +33,7 @@ export function resultHtml(state: GameState): string {
     extras.push(
       `<div class="result-note big">${esc(t('result.part', { name: tk(`enemy.${r.part}`) }))}</div>`,
     );
+  if (r.damaged) extras.push(`<div class="result-note">${esc(t('result.damaged', { n: r.damaged }))}</div>`);
   return `<div class="modal result-modal ${won ? 'won' : 'lost'}" role="dialog" aria-modal="true">
     <i class="res-banner l"></i><i class="res-banner r"></i>
     <div class="result-head">${esc(t(head, { siege: r.siege + 1 }))}</div>

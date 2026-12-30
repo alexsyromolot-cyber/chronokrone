@@ -378,3 +378,17 @@ Auftrag: `docs/masterprompt-ui-umbau.md` (Mockup in `docs/ui-mockup/`). Ziel: Da
 - **Bauliste** eines freien Feldes kompakt: Bild, Name, Gelände-Bonus als Chip, Kosten, Knopf; Beschreibung im Tooltip.
 - **Nach Alex' Test (28.11.):** Das Schlachtfeld füllt den Bildschirm (ab Faktor 3 auch krumme Skalierung, Rest der Breite zeigt die verlängerte Kulisse), die Kampf-Tafeln liegen wieder über der Bühne. Die Oberfläche skaliert ab 1600×900 (Full HD ≈ 1,2, WQHD ≈ 1,6). Der Bauplatz nutzt die ganze Breite, die Mauer steht in der Seitenleiste, Meldungen erscheinen unten rechts. Auf sehr niedrigen Fenstern zoomt das Raster in Viertelschritten unter 2. Zwei e2e-Tests (Alien- und Drohnen-Klick) warten jetzt auf das gezeichnete Bild statt auf feste Zeiten.
 - **Nahkampf vor der Mauer** (Alex, 29.11.; `data/units.ts` → `MELEE_FIELD`, `systems/melee.ts`, getestet): Fernkämpfer stehen auf dem Wehrgang, Nahkämpfer vor dem Tor. Nahkämpfer haben eigene LP (12 + 3 × Ausdauer, × Mauer-LP-Boni), laufen höchstens 60 px hinaus, verteilen sich auf verschiedene Aliens und halten je bis zu 2 fest. Festgehaltene Aliens laufen nicht weiter und schlagen den Nahkämpfer statt der Mauer. Bei 0 LP fällt er nur für diese Verteidigung. Nahkämpfer treffen dort, wo sie stehen. Die neue Mauer ist größer: Mauerkante 72 → 90, Startpunkt der Aliens 330 → 348, der Laufweg bleibt gleich. Folge laut Bot: etwa 6–18 % langsamerer Fortschritt in den ersten 30 Minuten, die Einführungsschlacht dauert rund 10 s länger. Alex: unkritisch.
+
+### Umbau „Belagerung“ – Etappe 1: Kampf rund um die Stadt (Alex, 30.12.2026)
+
+Ersetzt die Schlacht von der Seite samt „Nahkampf vor der Mauer“ (oben nur noch als Verlauf). Kein Leveln im Kampf, Oberfläche wie bisher.
+
+- **Feld** (`systems/field.ts`): Gekämpft wird um die gebaute Stadt, der Bergfried steht in der Mitte, Aliens kommen aus allen Richtungen (45 % aus einer je Stunde wechselnden Hauptrichtung).
+- **Nacht statt Wellen** (`data/siege.ts`): acht Stunden bis Sonnenaufgang, 75 s auf Stufe 1, +20,5 s je Stufe, höchstens 300 s (mit Elitegegner 230 s). Wer dann noch steht, hat gewonnen. Der Elitegegner kommt zur Halbzeit; lebt er bei Sonnenaufgang noch, verglüht die übrige Horde und er kämpft wütend allein weiter.
+- **Horde:** Jedes frühere Alien zerfällt in H = min(40, 3 × 1,26^Stufe) kleine mit je 1/H LP, Schaden und Beute: rund 125 Aliens auf Stufe 1, rund 5.000 auf Stufe 12. Höchstens 900 leben gleichzeitig. Überschüssiger Schaden springt auf Nachbarn. Härte je Stufe: LP und Schaden × (1 + 0,5 × Stufe).
+- **Truppen** (`systems/hunt.ts`) werden nicht platziert: Sie treten aus ihrem Ausbildungsgebäude und jagen selbst. Gefallene kommen nach 15 s wieder, solange ihr Gebäude steht.
+- **Hand des Königs:** Maus gedrückt halten schlägt alle 0,2 s im Umkreis. Zauber wie gehabt.
+- **Schäden** (`systems/structures.ts`): Erst fällt die Mauer, dann Gebäude; fällt der Bergfried, ist die Nacht verloren. Schäden bleiben: Leistung = 1 − 0,6 × Schaden. Reparatur = 25 % der Ausbaukosten × Schaden, einzeln oder „Alles reparieren“. Der Bergfried wird umsonst geflickt.
+- **Bild** (`render/siege-scene.ts`, `render/town-art.ts`): dieselben Gebäude und Figuren wie bisher, Kamera zoomt auf die Stadt.
+- **Spielstand** Version 3: laufende Schlacht wird abgebrochen, Abschüsse zählen × 5 (es gibt jetzt viel mehr kleine Aliens).
+- **Bot:** erster Zeitsprung nach etwa 44–48 Minuten (vorher 56–65), alle Nächte unter 5 Minuten. Finale und Epochen 2–5 sind noch nicht neu ausbalanciert.

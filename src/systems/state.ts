@@ -12,6 +12,7 @@ import type { BuildingId } from '../data/buildings';
 import type { EnemyId } from '../data/enemies';
 import type { RoomId } from '../data/rooms';
 import type { Hint } from './hints';
+import type { Town } from './field';
 import type { ChronicleId } from '../data/chronicle';
 import { epochDef } from '../data/epochs';
 import { TERRAIN_CODES, type MapDef, type TerrainId } from '../data/map';
@@ -40,46 +41,67 @@ export interface Tile {
   unlocked: boolean;
   building: BuildingId | null;
   level: number;
+  /** Schaden aus der letzten Nacht (0–1); fehlt = heil. Siehe systems/structures.ts. */
+  damage?: number;
 }
 
 export interface Enemy {
   id: number;
   type: EnemyId;
+  /** Position rund um den Bergfried (0, 0); ein Kartenfeld = SIEGE.tile (systems/field.ts). */
   x: number;
-  /** Position im vorigen Tick – der Renderer interpoliert zwischen prevX und x. */
+  y: number;
+  /** Position im vorigen Tick – der Renderer interpoliert dazwischen. */
   prevX: number;
-  /** Spur 0–2, damit Aliens nicht exakt übereinander laufen. */
-  lane: number;
+  prevY: number;
   hp: number;
   maxHp: number;
-  /** id des Nahkämpfers, der dieses Alien gerade festhält (systems/melee.ts). */
+  /** id der Truppe, die dieses Alien gerade festhält (systems/hunt.ts). */
   heldBy?: number;
 }
 
-/** Ein Nahkämpfer auf dem Feld vor der Mauer – nur für die Dauer einer Schlacht. */
+/** Eine Truppe auf der Jagd – nur für die Dauer einer Schlacht. */
 export interface FieldUnit {
   x: number;
+  y: number;
   prevX: number;
+  prevY: number;
   hp: number;
   maxHp: number;
-  /** Gefallen: kämpft in dieser Schlacht nicht mehr mit. */
+  /** Gefallen; kommt nach `wait` Sekunden wieder aus dem Ausbildungsgebäude. */
   down: boolean;
-  /** id des Aliens, auf das er zuläuft. */
+  /** Sekunden bis zum (Wieder-)Auftauchen; ≤ 0 = kämpft. */
+  wait: number;
+  /** id des Aliens, das sie jagt, und Zeit bis zur nächsten Zielwahl. */
   target: number | null;
+  think: number;
+}
+
+/** Ein Gebäude im Kampf. */
+export interface Structure {
+  x: number;
+  y: number;
+  hp: number;
+  max: number;
+  keep: boolean;
 }
 
 export interface BattleState {
   siege: number;
+  /** Stunde der Nacht (1–8), früher die Welle. */
   wave: number;
-  /** Höchste Welle, die komplett besiegt wurde (für den Wellen-Bonus). */
-  clearedWaves: number;
   /** Seit dem letzten Shake angesammelter Mauerschaden. */
   wallDamageAcc: number;
-  /** Sekunden bis zur nächsten Welle. */
-  waveTimer: number;
-  /** Noch zu spawnende Gegner der aktuellen Welle. */
+  /** Dauer bis Sonnenaufgang in Sekunden. */
+  night: number;
+  /** 1/H: Anteil an LP, Schaden und Beute, den ein einzelnes kleines Alien hat (data/siege.ts). */
+  thin: number;
+  town: Town;
+  structures: Record<string, Structure>;
+  /** Aliens, die als Nächstes erscheinen (Bruchteile sammeln sich an). */
   toSpawn: number;
-  spawnTimer: number;
+  /** Hauptrichtung dieser Stunde (rad). */
+  heading: number;
   enemies: Enemy[];
   nextEnemyId: number;
   wallHp: number;
@@ -107,7 +129,7 @@ export interface BattleState {
   part?: EnemyId | null;
   /** Fliegende Schüsse der Fernkämpfer (systems/shots.ts): Schaden erst beim Einschlag. */
   shots?: { targetId: number; dmg: number; splash: number; splashShare: number; t: number; crit?: boolean }[];
-  /** Nahkämpfer vor der Mauer (unit.id → Zustand), angelegt im ersten Tick. */
+  /** Truppen auf der Jagd (unit.id → Zustand), angelegt im ersten Tick. */
   field?: Record<number, FieldUnit>;
 }
 
@@ -118,6 +140,8 @@ export interface BattleSummary {
   kills: number;
   goldEarned: number;
   seconds: number;
+  /** Gebäude, die Schaden davongetragen haben. */
+  damaged?: number;
 }
 
 /** Alles, was das Ergebnisfenster nach einer Schlacht zeigt. */
@@ -140,11 +164,14 @@ export interface LogEntry {
 /** Kurzlebige Ereignisse für Effekte (Zahlen, Partikel, Shake). Werden nicht gespeichert. */
 export type FxEvent =
   /** id = getroffenes Alien (für die Darstellung: Zahl über genau dieser Figur). */
-  | { kind: 'hit'; x: number; lane: number; amount: number; byClick: boolean; id?: number }
-  /** Fernschuss: slot = Platz in troops(), targetId = Ziel, cls = Klasse des Schützen (Pfeil oder Zauber). */
-  | { kind: 'shot'; toX: number; lane: number; color: string; slot: number; targetId?: number; cls?: ClassId }
-  | { kind: 'kill'; x: number; lane: number; enemy: EnemyId; gold: number; scrap: boolean }
+  | { kind: 'hit'; x: number; y: number; amount: number; byClick: boolean; id?: number }
+  /** Fernschuss auf (x, y): unitId = Schütze, targetId = Ziel, cls = Klasse (Pfeil oder Zauber). */
+  | { kind: 'shot'; x: number; y: number; color: string; unitId: number; targetId: number; cls: ClassId }
+  | { kind: 'kill'; x: number; y: number; enemy: EnemyId; gold: number; scrap: boolean }
   | { kind: 'wallHit' }
+  | { kind: 'wallDown' }
+  | { kind: 'structureDown'; x: number; y: number }
+  | { kind: 'strike'; x: number; y: number }
   | { kind: 'levelUp'; unitId: number }
   | { kind: 'milestone' }
   | { kind: 'battleEnd'; result: 'won' | 'lost' }
@@ -152,7 +179,7 @@ export type FxEvent =
   | { kind: 'jump'; epoch: number; shards: number; tokens: number }
   | { kind: 'drone'; gold: number }
   | { kind: 'achievement'; id: string }
-  | { kind: 'crit'; x: number; lane: number }
+  | { kind: 'crit'; x: number; y: number }
   | { kind: 'unitDown'; unitId: number }
   | { kind: 'finale' };
 

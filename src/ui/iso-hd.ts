@@ -7,6 +7,7 @@
  * Fährt die Maus über ein Feld, werden Gebäude davor leicht durchsichtig.
  */
 import { BUILDINGS, type BuildingId } from '../data/buildings';
+import { DAMAGE } from '../data/siege';
 import { t, tk } from '../i18n';
 import figuresUrl from '../assets/sprites/figures-hd.png';
 import figuresAtlas from '../assets/sprites/figures-hd.json';
@@ -213,7 +214,7 @@ export function isoGridHtmlHd(state: GameState, ui: IsoUi): string {
       if (!isConnected(state, tile)) bcls.push('adrift');
       else if (rosetteBonus(state, tile) > 0) bcls.push('lit');
       if (powerBonus(state, tile) > 0) bcls.push('powered');
-      const extra = `<span class="iso-lvl">${tile.level}</span>${ui.numbers || selected ? prodLabel(state, tile) : ''}${bad ? `<span class="iso-alert" ${tip(t('iso.bottleneck'))}>!</span>` : ''}`;
+      const extra = `<span class="iso-lvl">${tile.level}</span>${ui.numbers || selected ? prodLabel(state, tile) : ''}${bad ? `<span class="iso-alert" ${tip(t('iso.bottleneck'))}>!</span>` : ''}${tile.damage ? `<span class="iso-damage" ${tip(t('repair.state', { pct: Math.round((1 - DAMAGE.damageSlowdown * tile.damage) * 100) }))}><i style="width:${Math.round((1 - tile.damage) * 100)}%"></i></span>` : ''}`;
       if (name) {
         const a = ANCHORS[name]!;
         parts.push(

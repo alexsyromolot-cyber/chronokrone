@@ -9,6 +9,7 @@
  * Im Bau-Modus zeigt jedes freie Feld, welchen Bonus das gewählte Gebäude dort bekäme.
  */
 import { BUILDINGS, BUILDING_MILESTONES, type BuildingId } from '../data/buildings';
+import { DAMAGE } from '../data/siege';
 import { t, tk } from '../i18n';
 import isoBuildingsUrl from '../assets/sprites/iso-buildings.png';
 import isoBuildingsAtlas from '../assets/sprites/iso-buildings.json';
@@ -203,7 +204,7 @@ export function isoGridHtml(state: GameState, ui: IsoUi): string {
         : `<img class="iso-sign" src="${spriteUrl(BUILDING_SPRITES[tile.building])}" alt="">`;
       parts.push(
         `<span class="${bcls.join(' ')}" style="left:${x}px;top:${y - 64}px;z-index:${z + 2};${buildingSprite(tile.building, tile.level)}">${sign}
-          <span class="iso-lvl">${tile.level}</span>${ui.numbers || selected ? prodLabel(state, tile) : ''}${bad ? `<span class="iso-alert" ${tip(t('iso.bottleneck'))}>!</span>` : ''}</span>`,
+          <span class="iso-lvl">${tile.level}</span>${ui.numbers || selected ? prodLabel(state, tile) : ''}${bad ? `<span class="iso-alert" ${tip(t('iso.bottleneck'))}>!</span>` : ''}${tile.damage ? `<span class="iso-damage" ${tip(t('repair.state', { pct: Math.round((1 - DAMAGE.damageSlowdown * tile.damage) * 100) }))}><i style="width:${Math.round((1 - tile.damage) * 100)}%"></i></span>` : ''}</span>`,
       );
       parts.push(workersHtml(state, tile, x, y));
     }

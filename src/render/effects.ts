@@ -11,7 +11,6 @@ import type { Container } from 'pixi.js';
 import { Graphics } from 'pixi.js';
 import { formatNumber } from '../core/format';
 import { decimalSeparator } from '../i18n';
-import { VIEW_H, VIEW_W } from './view';
 import { uiIcon } from '../ui/ui-icons';
 
 interface Particle {
@@ -40,8 +39,8 @@ interface Ring {
   filled: boolean;
 }
 
-const PARTICLES = 220;
-const RINGS = 24;
+const PARTICLES = 420;
+const RINGS = 40;
 const FLOATERS = 40;
 /** Münzen, die von einem Abschuss in die Währungsleiste fliegen (Pool). */
 const COINS = 16;
@@ -57,7 +56,12 @@ export class Effects {
   private readonly coins: HTMLImageElement[] = [];
   private nextCoin = 0;
 
-  constructor(layer: Container, domLayer: HTMLElement) {
+  constructor(
+    layer: Container,
+    domLayer: HTMLElement,
+    /** Wo ein Punkt der Effekt-Ebene auf dem Bildschirm liegt (Anteil 0–1). */
+    private readonly project: (x: number, y: number) => { left: number; top: number },
+  ) {
     for (let i = 0; i < PARTICLES; i++) {
       const g = new Graphics().rect(-0.5, -0.5, 1, 1).fill('#ffffff');
       g.visible = false;
@@ -102,8 +106,9 @@ export class Effects {
     this.nextCoin = (this.nextCoin + 1) % this.coins.length;
     const from = canvas.getBoundingClientRect();
     const to = target.getBoundingClientRect();
-    const sx = from.left + (x / VIEW_W) * from.width;
-    const sy = from.top + (y / VIEW_H) * from.height;
+    const p = this.project(x, y);
+    const sx = from.left + p.left * from.width;
+    const sy = from.top + p.top * from.height;
     const tx = to.left + to.width / 2 - sx;
     const ty = to.top + to.height / 2 - sy;
     coin.hidden = false;
@@ -279,8 +284,9 @@ export class Effects {
     this.nextFloater = (this.nextFloater + 1) % FLOATERS;
     span.textContent = text;
     span.className = `floater ${variant}`;
-    span.style.left = `${(x / VIEW_W) * 100}%`;
-    span.style.top = `${(y / VIEW_H) * 100}%`;
+    const p = this.project(x, y);
+    span.style.left = `${p.left * 100}%`;
+    span.style.top = `${p.top * 100}%`;
     // Reflow erzwingen, damit die CSS-Animation auch bei Wiederverwendung neu startet.
     void span.offsetWidth;
     span.classList.add('show');

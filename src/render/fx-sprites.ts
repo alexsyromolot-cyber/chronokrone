@@ -15,7 +15,7 @@ import { loadTexture } from './atlas';
 export type FxName = 'magic' | 'slash' | 'slime' | 'crit';
 
 const URLS: Record<FxName, string> = { magic: magicUrl, slash: slashUrl, slime: slimeUrl, crit: critUrl };
-const POOL = 16;
+const POOL = 28;
 /** Die Effekte sind 71 px groß gezeichnet; ½ wie die Figuren → etwa 35 Logik-Pixel. */
 const BASE_SCALE = 0.5;
 

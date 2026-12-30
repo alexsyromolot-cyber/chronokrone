@@ -126,9 +126,17 @@ describe('Finale', () => {
     const b = s.battle!;
     // Direkt in die letzte Welle springen: nur noch das Mutterschiff.
     b.wave = BATTLE.wavesPerBattle;
-    b.clearedWaves = BATTLE.wavesPerBattle - 1;
-    b.waveTimer = 999;
-    b.enemies.push({ id: 99, type: 'mutterschiff', x: 200, prevX: 200, lane: 1, hp: 1000, maxHp: 1000 });
+    b.toSpawn = -1e9;
+    b.enemies.push({
+      id: 99,
+      type: 'mutterschiff',
+      x: 200,
+      y: 0,
+      prevX: 200,
+      prevY: 0,
+      hp: 1000,
+      maxHp: 1000,
+    });
     expect(ENEMIES.mutterschiff.boss).toBe(true);
 
     const boss = b.enemies[0]!;

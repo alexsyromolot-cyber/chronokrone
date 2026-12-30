@@ -18,6 +18,7 @@ import { hasResearch, surveyBounds } from './research';
 import { canAfford, exceedsCap, gain, pay, resourceCap, scaledCost, type Cost } from './resources';
 import { achievementMultiplier } from './achievements';
 import { chronicleBonus } from './chronicle';
+import { condition } from './structures';
 import { companionBonus, companionSetMultiplier } from './trade';
 import { powerBonus } from './power';
 import { reactorBonus } from './reactor';
@@ -176,6 +177,7 @@ export function tileProduction(state: GameState, tile: Tile): ProductionBreakdow
   const reactor = (1 + reactorBonus(state)) * (1 + relicSetBonus(state));
   const ship = shipFactor(state, tile) * (1 + completionBonus(state));
   const total =
+    condition(tile) *
     ship *
     reactor *
     power *
@@ -213,6 +215,7 @@ export function recipeRate(state: GameState, tile: Tile): number {
   const recipe = BUILDINGS[tile.building].recipe;
   if (!recipe) return 0;
   return (
+    condition(tile) *
     recipe.cyclesPerLevel *
     tile.level *
     milestoneMultiplier(tile.level) *

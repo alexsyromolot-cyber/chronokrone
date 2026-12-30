@@ -110,6 +110,9 @@ write(OUT('scenes/panorama.png'), boxScale(read(A('battle/panorama.png')), 960, 
 // Dorf-Hintergrund und Erzähler: klein und grob gepixelt, das Spiel skaliert sie mit image-rendering: pixelated.
 fs.copyFileSync(A('village/back.png'), OUT('scenes/village.png'));
 fs.copyFileSync(A('ui/narrator.png'), OUT('ui-hd/narrator.png'));
+// Bäume und Felsen im Vorfeld der Belagerung (render/town-art.ts).
+for (const n of ['pine-a', 'pine-b', 'rock-a', 'rock-b'])
+  fs.copyFileSync(A(`deko/preset-${n}.png`), OUT(`battle/deko-${n}.png`));
 console.log('Schlachtfeld, Übergänge, Dorf');
 
 // Kampfeffekte (SpriteCook, Gruppen-Trick): je ein Bildstreifen aus quadratischen Einzelbildern.

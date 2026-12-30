@@ -379,12 +379,5 @@ export const START_UNITS: ClassId[] = ['peasant', 'peasant', 'peasant'];
 export const MELEE_FIELD = {
   hpBase: 12,
   hpPerEnd: 3,
-  /** Laufgeschwindigkeit in Pixeln pro Sekunde. */
-  speed: 45,
-  /** So weit (Pixel vor der Mauerkante) laufen Nahkämpfer höchstens hinaus. */
-  leash: 60,
-  /** Ab diesem Abstand (Pixel) zum Alien wird gekämpft und das Alien festgehalten. */
-  contact: 10,
-  holdPerUnit: 2,
   alienDpsFactor: 1,
 } as const;

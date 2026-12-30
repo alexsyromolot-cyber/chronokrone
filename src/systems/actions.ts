@@ -18,7 +18,8 @@ import type { SpellId } from '../data/spells';
 import type { ClassId } from '../data/units';
 import type { RoomId } from '../data/rooms';
 import type { MessageKey } from '../i18n/de';
-import { clickEnemy, endBattle, startBattle } from './battle';
+import { clickEnemy, endBattle, startBattle, strike } from './battle';
+import { repair, repairAll } from './structures';
 import { build, clearTile, tileAt, upgrade } from './castle';
 import { canAfford, exceedsCap, pay, scaledCost, type Cost } from './resources';
 import { checkUnlocks } from './progression';
@@ -46,6 +47,9 @@ export type Action =
   | { type: 'startBattle'; siege?: number }
   | { type: 'retreat' }
   | { type: 'clickEnemy'; enemyId: number }
+  | { type: 'strike'; x: number; y: number }
+  | { type: 'repair'; x: number; y: number }
+  | { type: 'repairAll' }
   | { type: 'build'; x: number; y: number; building: BuildingId }
   | { type: 'upgrade'; x: number; y: number }
   | { type: 'clearTile'; x: number; y: number }
@@ -201,6 +205,14 @@ function execute(state: GameState, action: Action): MessageKey | null {
       return startFinale(state);
     case 'dismissResult':
       return dismissResult(state);
+    case 'strike':
+      return strike(state, action.x, action.y);
+    case 'repair': {
+      const tile = tileAt(state, action.x, action.y);
+      return tile ? repair(state, tile) : 'reason.unknown';
+    }
+    case 'repairAll':
+      return repairAll(state);
     case 'seeRoom':
       return seeRoom(state, action.room);
     case 'requestBattle':

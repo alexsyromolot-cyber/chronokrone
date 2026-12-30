@@ -12,10 +12,12 @@
  *
  * Version 1: Vertical Slice (Meilenstein 2), Karte 4×4.
  * Version 2: Meilenstein 3, Karte 8×8 – das alte 4×4 liegt jetzt in der Mitte (Versatz 2/2).
+ * Version 3: Belagerung von allen Seiten – laufende Schlacht verfällt (andere Koordinaten), Abschuss-
+ *            Zähler ×5, weil jetzt viele kleine statt weniger großer Aliens kommen.
  */
 import type { SaveEnvelope } from './serialize';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export type Migration = (state: Record<string, unknown>) => Record<string, unknown>;
 
@@ -67,6 +69,19 @@ export const MIGRATIONS: Record<number, Migration> = {
       }
     }
     return { ...state, tiles };
+  },
+
+  2: (state) => {
+    const FACTOR = 5;
+    const stats = { ...((state.stats as Record<string, number> | undefined) ?? {}) };
+    if (typeof stats.kills === 'number') stats.kills *= FACTOR;
+    const bestiary = Object.fromEntries(
+      Object.entries((state.bestiary as Record<string, number> | undefined) ?? {}).map(([id, n]) => [
+        id,
+        n * FACTOR,
+      ]),
+    );
+    return { ...state, stats, bestiary, battle: null };
   },
 };
 

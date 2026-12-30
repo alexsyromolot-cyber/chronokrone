@@ -277,3 +277,46 @@ body:has(#app[data-phase='battle']) .toasts {
   margin: 0 0 6px;
   color: #ffe6a0;
 }
+
+/* ---------- Belagerung von allen Seiten (render/siege-scene.ts) ---------- */
+/* Das Bild füllt die ganze Arena; die alte verlängerte Kulisse wird nicht mehr gebraucht. */
+#stage.siege canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: auto;
+  touch-action: none;
+}
+
+.stage-wrap:has(#stage.siege) .stage-ext {
+  display: none !important;
+}
+
+.horde-count {
+  font-weight: 700;
+}
+
+/* Kriegsschaden im Bauplatz: kleiner Balken unter dem Gebäude. */
+.iso-damage {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 52px;
+  height: 7px;
+  transform: translateX(-50%);
+  background: #1a0f08;
+  border: 1px solid #1a0f08;
+}
+
+.iso-damage i {
+  display: block;
+  height: 100%;
+  background: #e2574c;
+}
+
+#castle .repair-card {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+  margin-bottom: 10px;
+}

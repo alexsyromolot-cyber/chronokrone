@@ -19,6 +19,7 @@ export const HINT_NEUTRAL_ACTIONS = [
   'dismissResult',
   'cancelCountdown',
   'clickEnemy',
+  'strike',
   'catchDrone',
   'rollDice',
   'setThrottle',

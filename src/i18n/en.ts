@@ -16,12 +16,12 @@ export const en: Messages = {
   'battle.again': 'Next battle',
   'battle.retreat': 'Retreat',
   'battle.siege': 'Siege level {siege}',
-  'battle.wave': 'Wave {wave}/{total}',
+  'battle.wave': 'Hour {wave}/{total}',
   'battle.wall': 'Wall {hp}/{max}',
-  'battle.won': 'Victory! All {total} waves repelled.',
-  'battle.lost': 'The wall fell in wave {wave}.',
+  'battle.won': 'Sunrise! You held out for all {total} hours.',
+  'battle.lost': 'The keep fell in hour {wave}.',
   'battle.summary': '{kills} aliens defeated · {gold} gold · {seconds} s',
-  'battle.clickHint': 'Click aliens: {dmg} damage per click',
+  'battle.clickHint': 'Hold the mouse button: {dmg} damage per strike',
   'battle.idle': 'The aliens are gathering behind the forest.',
   'battle.wallTip':
     'Wall HP = (base {base} + {per} × reinforcements {upgrades} + 2 × troop endurance {end}) × (1 + wall warden {skill} %)',
@@ -133,7 +133,7 @@ export const en: Messages = {
   'narrator.unlockSiege': 'A victory! The aliens are now sending their bigger cousins.',
   'narrator.firstScrap': 'Alien scrap! Shiny, humming, smells like the future. Keep it safe.',
   'narrator.siegeUp': 'Siege level {siege} is open. More aliens, more loot, more screaming.',
-  'narrator.defeat': 'The wall fell in wave {wave}. The peasants call it a "tactical retreat inwards".',
+  'narrator.defeat': 'The keep fell in hour {wave}. The peasants call it a "tactical retreat inwards".',
   'narrator.buildingMilestone': "Level {level}! Production doubles. I'm almost impressed.",
   'narrator.enemy.saugling': 'New entry: Suckling. Sucks. That is all my notes say.',
   'narrator.enemy.blechkriecher': "New entry: Tin crawler. Fast. Don't let it under the door.",
@@ -502,8 +502,9 @@ export const en: Messages = {
     'Each kill tier ({tiers}) gives +5 % damage against this type. Elite enemies: full at once.',
   'bestiary.elite': 'Elite',
   'battle.enrage': 'Rage ×{x}',
-  'battle.enrageTip': 'After {after} s the aliens get angry: their wall damage doubles every {doubling} s.',
-  'battle.eliteHint': 'In the last wave: {name}',
+  'battle.enrageTip':
+    'Hold out until sunrise. The horde then burns up in the sunlight. An elite enemy fights on and gets angry: its damage doubles every {doubling} s.',
+  'battle.eliteHint': 'Coming before sunrise: {name}',
 
   // --- Meilenstein 4 ---
   'epoch.1': 'Dark Middle Ages',
@@ -1125,7 +1126,7 @@ export const en: Messages = {
   'finale.ready': 'The time machine stands. But there is no later any more – only the mothership.',
   'finale.won': 'The mothership is defeated. You can challenge it again at any time.',
   'finale.tip':
-    'Final battle at siege level {siege}: 8 waves, the mothership at the end. It calls escorts twice.',
+    'Final battle at siege level {siege}: eight hours, the mothership in the last one. It calls escorts twice.',
   'finale.button': 'To the mothership!',
   'finale.again': 'Attack the mothership again',
   'finale.credits': 'Watch the credits',
@@ -1263,11 +1264,11 @@ export const en: Messages = {
   'result.won': 'Victory · siege level {siege}',
   'result.lost': 'Defeat · siege level {siege}',
   'result.retreatHead': 'Retreat · siege level {siege}',
-  'result.wonTitle': 'The wall holds.',
-  'result.lostTitle': 'The wall has fallen.',
+  'result.wonTitle': 'The sun is rising.',
+  'result.lostTitle': 'The keep has fallen.',
   'result.retreatTitle': 'An orderly retreat. More or less.',
   'result.finalTitle': 'The mothership has fallen!',
-  'result.summary': 'Wave {wave} of {total} in {time} · {kills} aliens defeated',
+  'result.summary': 'Hour {wave} of {total} after {time} · {kills} aliens defeated',
   'result.gold': 'Loot',
   'result.xp': 'Experience',
   'result.newEnemy': 'New in the bestiary: {name} · bonus damage against this type from now on',
@@ -1283,8 +1284,7 @@ export const en: Messages = {
   'troops.title': 'Defenders',
   'troops.none': 'No troops on the wall.',
   'hud.loot': 'Loot: {gold} gold',
-  'hud.lootTip': 'Gold this battle has brought in so far (kills and wave bonus).',
-  'hud.enrageIn': 'Rage in {s} s – then wall damage grows',
+  'hud.lootTip': 'Gold this battle has brought in so far (kills and hourly bonus).',
   'ui.fullscreen': 'Fullscreen',
   'ui.menu': 'Menu',
 
@@ -1292,7 +1292,7 @@ export const en: Messages = {
   'save.title': 'Save game',
 
   // --- Kampf-Overlay ---
-  'hud.rageIn': 'Rage in {s} s',
+  'hud.sunrise': 'Sunrise in {time}',
 
   // --- Isometrischer Bauplatz ---
   'castle.milestoneBar': 'Level {level} – next milestone at {next} (production ×2)',
@@ -1379,7 +1379,7 @@ export const en: Messages = {
   'book.speed': 'Speed',
   'book.wallDps': 'Wall damage/s',
   'book.gold': 'Gold',
-  'book.fromWave': 'From wave',
+  'book.fromWave': 'From hour',
   'book.armor': 'Melee armour',
   'book.kills': 'Defeated',
   'book.nextTier': 'Next seal at {n} kills',
@@ -1431,4 +1431,17 @@ export const en: Messages = {
   // --- UI-Umbau Etappe 6: Bauliste ---
   'castle.terrainChip': 'Terrain bonus on {terrain}',
   'castle.emptyHint': 'Build here – or pick from the catalogue below and click the tile.',
+
+  // --- Belagerung von allen Seiten ---
+  'battle.keep': 'Keep {hp}/{max}',
+  'hud.horde': '{kills} defeated, {left} on the field',
+  'hud.hordeTip': 'Aliens defeated tonight and how many are attacking right now.',
+  'fx.wallDown': 'The wall is breached!',
+  'repair.one': 'Repair',
+  'repair.all': 'Repair everything',
+  'repair.state': 'Damaged: working at {pct} %',
+  'repair.tip': 'Damage stays after the night. Repair = {share} % of the upgrade cost × damage.',
+  'repair.count': '{n} buildings damaged',
+  'result.damaged': '{n} buildings damaged – repair them in the village',
+  'units.gate': 'Comes out at night from: {building}',
 };

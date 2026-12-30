@@ -7,6 +7,7 @@
  * Klick), geht der Schuss ins Leere.
  */
 import { BATTLE as B } from '../data/enemies';
+import { gridOf } from './field';
 import type { BattleState, Enemy, GameState } from './state';
 
 /** Schaden auf ein Alien anwenden (aus battle.ts übergeben – vermeidet einen Import-Kreis). */
@@ -23,7 +24,14 @@ export function fireShot(
   (b.shots ??= []).push({ targetId: target.id, dmg, splash, splashShare, t: B.shotFlight, crit });
 }
 
-/** Schaden, der gerade auf dieses Alien zufliegt. */
+/** Schaden, der gerade auf jedes Alien zufliegt (id → Summe). */
+export function incoming(b: BattleState): Map<number, number> {
+  const sum = new Map<number, number>();
+  for (const s of b.shots ?? []) sum.set(s.targetId, (sum.get(s.targetId) ?? 0) + s.dmg);
+  return sum;
+}
+
+/** Schaden, der gerade auf dieses eine Alien zufliegt. */
 export function pendingDamage(b: BattleState, enemyId: number): number {
   let sum = 0;
   for (const s of b.shots ?? []) if (s.targetId === enemyId) sum += s.dmg;
@@ -35,15 +43,19 @@ export function tickShots(state: GameState, b: BattleState, dt: number, damage: 
   if (!b.shots?.length) return;
   const landed = b.shots.filter((s) => (s.t -= dt) <= 0);
   b.shots = b.shots.filter((s) => s.t > 0);
+  const grid = gridOf(b);
   for (const s of landed) {
-    const target = b.enemies.find((e) => e.id === s.targetId);
-    if (!target) continue;
-    // Nachbarn vor dem Haupttreffer auswählen, damit ein sterbendes Ziel die Liste nicht verändert.
-    const splashed =
-      s.splash > 0 ? b.enemies.filter((e) => e !== target && Math.abs(e.x - target.x) <= s.splash) : [];
-    if (s.crit) state.fx.push({ kind: 'crit', x: target.x, lane: target.lane });
+    const target = grid.byId.get(s.targetId);
+    if (!target || target.hp <= 0) continue;
+    // Nachbarn vor dem Haupttreffer auswählen, damit ein sterbendes Ziel die Auswahl nicht verändert.
+    const splashed: Enemy[] = [];
+    if (s.splash > 0)
+      grid.near(target.x, target.y, s.splash, (e) => {
+        if (e !== target) splashed.push(e);
+      });
+    if (s.crit) state.fx.push({ kind: 'crit', x: target.x, y: target.y });
     damage(state, target, s.dmg);
-    for (const e of splashed) damage(state, e, s.dmg * s.splashShare);
+    for (const e of splashed) if (e.hp > 0) damage(state, e, s.dmg * s.splashShare);
     if (!state.battle) return;
   }
 }

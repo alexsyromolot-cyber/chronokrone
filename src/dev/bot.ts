@@ -4,7 +4,6 @@
  * nicht perfekt – so bilden die Zahlen einen normalen Spieler ab.
  */
 import { BUILDINGS, type BuildingId } from '../data/buildings';
-import { BATTLE } from '../data/enemies';
 import { GEAR_SLOTS } from '../data/gear';
 import { CHRONICLE } from '../data/chronicle';
 import { RESEARCH } from '../data/research';
@@ -126,8 +125,8 @@ const RECRUIT_ORDER: ClassId[] = [
 
 /** Kaufwünsche in Prioritätsreihenfolge; der erste, der klappt, wird gekauft. */
 function wishes(state: GameState): Action[] {
-  // Das große Ziel zuerst: Rechenorakel und Zeitmaschine, sobald möglich.
-  const list: Action[] = [{ type: 'buildTimeMachine' }, { type: 'buildOracle' }];
+  // Das große Ziel zuerst: Rechenorakel und Zeitmaschine; davor nur Schäden der letzten Nacht.
+  const list: Action[] = [{ type: 'repairAll' }, { type: 'buildTimeMachine' }, { type: 'buildOracle' }];
   for (const s of SKILLS) list.push({ type: 'buySkill', skillId: s.id });
 
   // Forschung: die günstigste verfügbare zuerst.
@@ -198,8 +197,9 @@ export class Bot {
       if (this.clickTimer <= 0 && b.enemies.length > 0) {
         this.clickTimer = 1 / this.options.clicksPerSecond;
         // Der vorderste Alien ist der gefährlichste.
-        const target = b.enemies.reduce((a, e) => (e.x < a.x ? e : a));
-        if (target.x < BATTLE.spawnX - 10) dispatch(state, { type: 'clickEnemy', enemyId: target.id });
+        const near = (e: { x: number; y: number }) => Math.hypot(e.x, e.y);
+        const target = b.enemies.reduce((a, e) => (near(e) < near(a) ? e : a));
+        dispatch(state, { type: 'clickEnemy', enemyId: target.id });
       }
       // Zauber: Steinregen und Miliz sofort, Segen erst bei angeschlagener Mauer.
       if (b.enemies.length >= 3) dispatch(state, { type: 'castSpell', spell: 'stoneRain' });

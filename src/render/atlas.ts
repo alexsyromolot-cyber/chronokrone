@@ -1,8 +1,7 @@
 /**
  * Lädt die Grafik des Schlachtfelds:
- *  - Figuren aus `figures-hd` (SpriteCook-Grafik, gebaut mit `npm run art` aus art/figures),
- *  - die neue Kulisse (Hinter- und Vordergrund-Ebene) und die Mauer aus src/assets/battle/,
- *  - den Taghimmel der alten Kulisse (`npm run sprites`) nur noch als Tag-Tönung.
+ *  - Figuren aus `figures-hd` (SpriteCook-Grafik, gebaut mit `npm run art` aus art/figures).
+ *  Boden, Gebäude und Mauer lädt town-art.ts.
  *
  * Bilder werden über ein <img> geladen statt über fetch – das funktioniert im Browser,
  * auf GitHub Pages und in der Desktop-App (file://) gleichermaßen. Das Atlas-JSON ist
@@ -11,9 +10,6 @@
 import { Rectangle, Texture } from 'pixi.js';
 import figuresUrl from '../assets/sprites/figures-hd.png';
 import figuresAtlas from '../assets/sprites/figures-hd.json';
-import backUrl from '../assets/battle/back.png';
-import groundUrl from '../assets/battle/ground.png';
-import wallUrl from '../assets/battle/wall.png';
 
 export type AnimName = 'idle' | 'walk' | 'attack' | 'hit' | 'death';
 
@@ -35,11 +31,7 @@ export async function loadTexture(url: string): Promise<Texture> {
 export class Atlas {
   private readonly anims = new Map<string, Texture[]>();
 
-  private constructor(
-    base: Texture,
-    atlas: AtlasJson,
-    readonly backdrop: Record<'back' | 'ground' | 'wall', Texture>,
-  ) {
+  private constructor(base: Texture, atlas: AtlasJson) {
     const frame = new Map<string, Texture>();
     for (const [name, f] of Object.entries(atlas.frames)) {
       frame.set(
@@ -59,10 +51,10 @@ export class Atlas {
   }
 
   static async load(): Promise<Atlas> {
-    const [base, back, ground, wall] = await Promise.all(
-      [figuresUrl, backUrl, groundUrl, wallUrl].map(loadTexture),
-    );
-    return new Atlas(base!, figuresAtlas as AtlasJson, { back: back!, ground: ground!, wall: wall! });
+    const base = await loadTexture(figuresUrl);
+    // Die Kamera der Belagerung zoomt stufenlos: weich verkleinern.
+    base.source.scaleMode = 'linear';
+    return new Atlas(base, figuresAtlas as AtlasJson);
   }
 
   /** Bilder einer Animation, z. B. ('knight', 'attack'); null, wenn es (noch) keine neue Grafik gibt. */

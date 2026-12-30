@@ -2,6 +2,7 @@
  * Ressourcenleiste, Schlacht-HUD und Erzähler-Log.
  */
 import { BATTLE } from '../data/enemies';
+import { SIEGE } from '../data/siege';
 import { RESOURCES, RESOURCE_IDS, type ResourceId } from '../data/resources';
 import { UNIT_FORMULAS } from '../data/units';
 import { t, tk } from '../i18n';
@@ -93,9 +94,9 @@ export function battleHudHtml(state: GameState): string {
       <div class="bar wall-bar" ${tip(wallTip)}><div class="fill" style="width:${(wallPct * 100).toFixed(1)}%"></div>
         <span>${esc(t('battle.wall', { hp: Math.ceil(b.wallHp), max: b.wallMaxHp }))}</span></div>
       ${
-        enrageFactor(b.elapsed) > 1
-          ? `<span class="tag bad" ${tip(t('battle.enrageTip', { after: BATTLE.enrageAfter, doubling: BATTLE.enrageDoubling }))}>${esc(
-              t('battle.enrage', { x: num(enrageFactor(b.elapsed), 1) }),
+        enrageFactor(b.elapsed - b.night) > 1
+          ? `<span class="tag bad" ${tip(t('battle.enrageTip', { doubling: SIEGE.enrageDoubling }))}>${esc(
+              t('battle.enrage', { x: num(enrageFactor(b.elapsed - b.night), 1) }),
             )}</span>`
           : ''
       }

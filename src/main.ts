@@ -15,7 +15,7 @@ import { FixedStepLoop } from './core/loop';
 import { installDebugPanel } from './dev/debug-panel';
 import { getLocale, setLocale, t, tk } from './i18n';
 import type { MessageKey } from './i18n/de';
-import { BattleScene } from './render/battle-scene';
+import { SiegeScene } from './render/siege-scene';
 import { fromExportString, toExportString } from './save/serialize';
 import { SaveManager } from './save/save-manager';
 import { defaultStorage } from './save/storage';
@@ -745,8 +745,9 @@ async function start(): Promise<void> {
   }
   installInput(debug);
 
-  const scene = await BattleScene.create(el('#stage'), el('#fx-layer'), {
-    onEnemyClick: (enemyId) => run({ type: 'clickEnemy', enemyId }),
+  const scene = await SiegeScene.create(el('#stage'), el('#fx-layer'), {
+    // Ohne run(): Schläge kommen mehrmals pro Sekunde, dafür muss nicht jedes Mal alles neu zeichnen.
+    onStrike: (x, y) => dispatch(state, { type: 'strike', x, y }),
     onDroneClick: () => run({ type: 'catchDrone' }),
     onFx: soundFor,
     onAchievement: (id) => {
@@ -802,6 +803,7 @@ async function start(): Promise<void> {
     save,
     run,
     reset: resetGame,
+    fieldToScreen: (x: number, y: number) => scene.fieldToScreen(x, y),
   };
   document.body.dataset.ready = 'true';
   if (pendingRecap) showRecap(pendingRecap, reducedMotion());

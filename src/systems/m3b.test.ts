@@ -121,12 +121,12 @@ describe('Zauber', () => {
     expect(dispatch(s, { type: 'castSpell', spell: 'stoneRain' })).toBe('reason.noBattle');
     dispatch(s, { type: 'startBattle' });
     const b = s.battle!;
-    b.waveTimer = 999;
-    b.enemies.push({ id: 1, type: 'saugling', x: 300, prevX: 300, lane: 0, hp: 100, maxHp: 100 });
-    b.enemies.push({ id: 2, type: 'saugling', x: 310, prevX: 310, lane: 1, hp: 1000, maxHp: 1000 });
+    b.toSpawn = -1e9;
+    b.enemies.push({ id: 1, type: 'saugling', x: 300, y: 0, prevX: 300, prevY: 0, hp: 100, maxHp: 100 });
+    b.enemies.push({ id: 2, type: 'saugling', x: 310, y: 0, prevX: 310, prevY: 0, hp: 1000, maxHp: 1000 });
     expect(dispatch(s, { type: 'castSpell', spell: 'stoneRain' })).toBeNull();
     // Bestiarium-Bonus gegen Sauglinge (nach der ersten Schlacht schon ≥ 10 Abschüsse) zählt mit.
-    const hit = 3 * troopDps(s) * (1 + bestiaryBonus(s, 'saugling'));
+    const hit = b.thin * 3 * troopDps(s) * (1 + bestiaryBonus(s, 'saugling'));
     expect(b.enemies.find((e) => e.id === 1)!.hp).toBeCloseTo(100 - hit);
     expect(b.enemies.find((e) => e.id === 2)!.hp).toBeCloseTo(1000 - hit);
     expect(dispatch(s, { type: 'castSpell', spell: 'stoneRain' })).toBe('reason.cooldown');

@@ -1,8 +1,9 @@
 import Decimal from 'break_eternity.js';
 import { describe, expect, it } from 'vitest';
-import { BATTLE, ELITES } from '../data/enemies';
+import { ELITES } from '../data/enemies';
 import { RESOURCE_IDS } from '../data/resources';
 import { dispatch } from './actions';
+import { SIEGE } from '../data/siege';
 import { bestiaryBonus, damageEnemy, enrageFactor, tickBattle } from './battle';
 import { newGame, tick } from './game';
 import type { GameState } from './state';
@@ -18,7 +19,7 @@ function rich(): GameState {
 }
 
 describe('Elitegegner', () => {
-  it('erscheint als letzter Gegner der letzten Welle und lässt ein Zeitmaschinenteil fallen', () => {
+  it('erscheint zur Halbzeit der Nacht und lässt ein Zeitmaschinenteil fallen', () => {
     const s = rich();
     const first = ELITES[0]!;
     s.siegeLevel = first.siege;
@@ -45,7 +46,7 @@ describe('Kampfregeln', () => {
   it('Schildlinge nehmen weniger Nahkampfschaden', () => {
     const s = rich();
     dispatch(s, { type: 'startBattle' });
-    const e = { id: 9, type: 'schildling' as const, x: 80, prevX: 80, lane: 0, hp: 100, maxHp: 100 };
+    const e = { id: 9, type: 'schildling' as const, x: 80, y: 0, prevX: 80, prevY: 0, hp: 100, maxHp: 100 };
     s.battle!.enemies.push(e);
     damageEnemy(s, e, 10, false, true);
     expect(e.hp).toBeCloseTo(96);
@@ -55,18 +56,18 @@ describe('Kampfregeln', () => {
 
   it('Bestiarium gibt +5 % je Abschuss-Stufe', () => {
     const s = rich();
-    s.bestiary.saugling = 9;
+    s.bestiary.saugling = 49;
     expect(bestiaryBonus(s, 'saugling')).toBe(0);
-    s.bestiary.saugling = 50;
+    s.bestiary.saugling = 300;
     expect(bestiaryBonus(s, 'saugling')).toBeCloseTo(0.1);
     s.bestiary.muttersauger = 1;
     expect(bestiaryBonus(s, 'muttersauger')).toBeCloseTo(0.2);
   });
 
-  it('Wut verdoppelt den Mauerschaden nach der Schonfrist', () => {
-    expect(enrageFactor(BATTLE.enrageAfter)).toBe(1);
-    expect(enrageFactor(BATTLE.enrageAfter + BATTLE.enrageDoubling)).toBeCloseTo(2);
-    expect(enrageFactor(BATTLE.enrageAfter + 2 * BATTLE.enrageDoubling)).toBeCloseTo(4);
+  it('Wut verdoppelt den Schaden erst nach Sonnenaufgang', () => {
+    expect(enrageFactor(-10)).toBe(1);
+    expect(enrageFactor(SIEGE.enrageDoubling)).toBeCloseTo(2);
+    expect(enrageFactor(2 * SIEGE.enrageDoubling)).toBeCloseTo(4);
   });
 });
 

@@ -10,7 +10,7 @@ import { Graphics, type Container } from 'pixi.js';
 import { BATTLE } from '../data/enemies';
 import type { Effects } from './effects';
 
-const POOL = 24;
+const POOL = 90;
 /** Flugzeit in Sekunden – dieselbe wie in der Logik, dort zählt der Schaden beim Einschlag. */
 const FLIGHT = BATTLE.shotFlight;
 /** Schwerkraft für den Pfeilbogen (Logik-Pixel / s²). */

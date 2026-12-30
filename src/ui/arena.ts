@@ -8,6 +8,7 @@
  * Einheiten haben keine eigenen Lebenspunkte – der Messingbalken zeigt die Erfahrung.
  */
 import { BATTLE } from '../data/enemies';
+import { SIEGE } from '../data/siege';
 import { CLASSES, type ClassId } from '../data/units';
 import { t, tk } from '../i18n';
 import figuresUrl from '../assets/sprites/figures.png';
@@ -108,7 +109,11 @@ export function arenaHudHtml(state: GameState): string {
       `<img src="${i < wave ? (uiIcon('gear-on') ?? gearOn) : (uiIcon('gear-off') ?? gearOff)}" alt="">`,
   ).join('');
 
-  const wallPct = Math.max(0, b.wallHp / b.wallMaxHp);
+  // Solange die Mauer steht, zählt sie; danach zeigt der Balken den Bergfried.
+  const keep = Object.values(b.structures).find((s) => s.keep);
+  const breached = b.wallHp <= 0 && !!keep;
+  const [barHp, barMax] = breached ? [keep.hp, keep.max] : [b.wallHp, b.wallMaxHp];
+  const wallPct = Math.max(0, barHp / barMax);
   const endurance = troops(state).reduce((s, u) => s + attributesOf(u).end, 0);
   const wallTip = t('battle.wallTip', {
     base: BATTLE.wallBaseHp,
@@ -118,16 +123,16 @@ export function arenaHudHtml(state: GameState): string {
     skill: pct(skillBonus(state, 'knight', 'wallHpMult')),
   });
 
-  // Sanduhr: läuft bis zur Wut ab, danach glüht sie rot.
-  const rage = enrageFactor(b.elapsed);
-  const left = BATTLE.enrageAfter - b.elapsed;
+  // Sanduhr: läuft bis Sonnenaufgang ab. Hält ein Elitegegner die Nacht fest, glüht sie rot.
+  const rage = enrageFactor(b.elapsed - b.night);
+  const left = Math.max(0, b.night - b.elapsed);
+  const clock = `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}`;
   const glass =
     rage > 1
       ? (uiIcon('hourglass-angry') ?? hgAngry)
-      : (uiIcon('hourglass') ?? HOURGLASS[Math.min(4, Math.floor((b.elapsed / BATTLE.enrageAfter) * 5))]!);
-  const rageText =
-    rage > 1 ? t('battle.enrage', { x: num(rage, 1) }) : t('hud.rageIn', { s: Math.ceil(left) });
-  const rageTip = t('battle.enrageTip', { after: BATTLE.enrageAfter, doubling: BATTLE.enrageDoubling });
+      : (uiIcon('hourglass') ?? HOURGLASS[Math.min(4, Math.floor((b.elapsed / b.night) * 5))]!);
+  const rageText = rage > 1 ? t('battle.enrage', { x: num(rage, 1) }) : t('hud.sunrise', { time: clock });
+  const rageTip = t('battle.enrageTip', { doubling: SIEGE.enrageDoubling });
 
   return `<div class="ribbon">${esc(t('battle.siege', { siege: b.siege + 1 }))}</div>
     <div class="hud-line waves" ${tip(t('battle.wave', { wave, total: BATTLE.wavesPerBattle }))}>
@@ -135,10 +140,11 @@ export function arenaHudHtml(state: GameState): string {
     </div>
     <div class="hud-line" ${tip(wallTip)}>
       <span class="stonebar ${wallPct < 0.3 ? 'low' : ''}"><i style="width:${(wallPct * 100).toFixed(1)}%"></i></span>
-      <span>${esc(t('battle.wall', { hp: Math.ceil(b.wallHp), max: b.wallMaxHp }))}</span>
+      <span>${esc(t(breached ? 'battle.keep' : 'battle.wall', { hp: Math.ceil(barHp), max: Math.round(barMax) }))}</span>
     </div>
     <div class="hud-line ${rage > 1 ? 'angry' : ''}" ${tip(rageTip)}><img class="hg" src="${glass}" alt=""><span>${esc(rageText)}</span></div>
     <div class="hud-line loot" ${tip(t('hud.lootTip'))}><img class="pouch" src="${uiIcon('res-gold') ?? pouchUrl}" alt=""><span>${esc(t('hud.loot', { gold: num(b.goldEarned) }))}</span></div>
+    <div class="hud-line horde" ${tip(t('hud.hordeTip'))}><span class="horde-count">${esc(t('hud.horde', { kills: num(b.kills), left: num(b.enemies.length) }))}</span></div>
     ${extras.join('')}
     <div class="hud-foot">
       <span class="hud-note" ${tip(t('battle.clickTip', { base: BATTLE.clickDamage, keep: keepLevel(state) }))}>${esc(
